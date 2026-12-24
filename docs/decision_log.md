@@ -1,0 +1,14 @@
+# Decision Log
+
+| Date | ID | Decision | Rationale |
+| --- | --- | --- | --- |
+| 2026-12-25 | D001 | Use `uv` + Python 3.12 local `.venv` with `uv.lock` | Only `uv` provides real Python 3.12 on this machine (`python.exe` is an MS Store stub); reproducible lockfile. |
+| 2026-12-25 | D002 | Use official `sarvamai` SDK (`0.1.52`) `client.chat.completions_v2` | Verified present in installed SDK; matches `POST /v2/chat/completions` for `sarvam-105b` and Token Factory models. |
+| 2026-12-25 | D003 | Do not use standalone `/transliterate` endpoint | `docs.sarvam.ai` confirms `/transliterate` does **not** support `ur-IN`. |
+| 2026-12-25 | D004 | Keep `sarvam-prism` marked unverified for Urdu | `docs.sarvam.ai` lists English, 10 Indian languages, and Hinglish; requires empirical test in M4. |
+| 2026-12-25 | D005 | Avoid empty placeholder directories/modules | Keep M0 lean and maintainable; add `engine/`, `linguistics/`, `services/` in M2/M5 with real code. |
+| 2026-12-25 | D006 | Place project-local skills in `.agents/skills/` | Confirmed as Antigravity's native workspace skill discovery path (`agy-customizations` docs). |
+| 2026-12-25 | D007 | Gate live API tests with `@pytest.mark.live` (deselected by default) | Ensures offline CI and routine tests never spend credits or require secrets. |
+| 2026-12-25 | D008 | Replace Vue 3 with React 19 + TS + Vite + Tailwind v4 + Lucide + Vitest/RTL | Architecture amendment superseding Vue instructions; preserves strict TS, native `fetch`, literary design, and zero Redux/SSR overhead. |
+| 2026-12-25 | D009 | Expose `reasoning_effort`, `finish_reason`, and `reasoning_tokens` in Sarvam wrapper | Live `sarvam-105b` smoke tests showed default/`low` reasoning consumes up to 349 tokens before text output; `none` returned clean `stop` in 563.72 ms at ₹0.001621. |
+| 2026-12-25 | D010 | Defer breaking major dev-tool upgrades (`vitest@5.1.2`, `jsdom@31.3.0`) past M0 | `npm audit --omit=dev` shows 0 production vulnerabilities; all 5 advisories are in dev/test packages with no non-breaking fixes (`--force` avoided). |

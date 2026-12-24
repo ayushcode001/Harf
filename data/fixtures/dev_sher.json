@@ -1,0 +1,38 @@
+{
+  "fixture_id": "dev_sher_001",
+  "split": "development",
+  "is_held_out_benchmark": false,
+  "convention": "rekhta-inspired-initial",
+  "notes": "Authoritative development reference supplied in the M0 specification. Never count as a held-out benchmark example and never hardcode input-to-output mappings.",
+  "input_urdu": "کیا وجہ کہیں خوں شدن دل کی پیارے\nدیکھو تو ہو آئینے میں تم جنبش لب کو",
+  "expected_devanagari": "क्या वजह कहें ख़ूँ-शुदन-ए-दिल की पियारे\nदेखो तो हो आईने में तुम जुम्बिश-ए-लब को",
+  "expected_roman_urdu": "kyā vaj.h kaheñ ḳhūñ-shudan-e-dil kī piyāre\ndekho to ho ā.īne meñ tum jumbish-e-lab ko",
+  "lines": [
+    {
+      "line_id": "misra_1",
+      "urdu": "کیا وجہ کہیں خوں شدن دل کی پیارے",
+      "devanagari": "क्या वजह कहें ख़ूँ-शुदन-ए-दिल की पियारे",
+      "roman_urdu": "kyā vaj.h kaheñ ḳhūñ-shudan-e-dil kī piyāre"
+    },
+    {
+      "line_id": "misra_2",
+      "urdu": "دیکھو تو ہو آئینے میں تم جنبش لب کو",
+      "devanagari": "देखो तो हो आईने में तुम जुम्बिश-ए-लब को",
+      "roman_urdu": "dekho to ho ā.īne meñ tum jumbish-e-lab ko"
+    }
+  ],
+  "highlighted_constructions": [
+    {
+      "surface_urdu": "جنبش لب",
+      "devanagari": "जुम्बिश-ए-लब",
+      "roman_urdu": "jumbish-e-lab",
+      "phenomenon": "implicit_izafat"
+    },
+    {
+      "surface_urdu": "خوں شدن دل",
+      "devanagari": "ख़ूँ-शुदन-ए-दिल",
+      "roman_urdu": "ḳhūñ-shudan-e-dil",
+      "phenomenon": "compound_hyphen_plus_izafat"
+    }
+  ]
+}

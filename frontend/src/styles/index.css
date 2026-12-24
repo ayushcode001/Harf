@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #f8f5ef;
+  --text-charcoal: #221f1c;
+  --accent-burgundy: #6b2434;
+  --border-muted: #dfd7ca;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-ivory);
+  color: var(--text-charcoal);
+  font-family: "EB Garamond", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-nastaliq {
+  font-family: "Noto Nastaliq Urdu", serif;
+}
+
+.font-devanagari {
+  font-family: "Noto Serif Devanagari", serif;
+}

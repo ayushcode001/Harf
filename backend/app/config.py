@@ -1,0 +1,68 @@
+"""Server-side application configuration loaded from environment variables."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    """Typed configuration for the Harf backend.
+
+    Secrets are wrapped in SecretStr so they cannot leak into logs, reprs,
+    or exception tracebacks.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    app_name: str = "Harf"
+    app_env: str = "development"
+    app_host: str = "127.0.0.1"
+    app_port: int = 8000
+    log_level: str = "INFO"
+
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    sarvam_api_key: SecretStr | None = Field(default=None)
+    sarvam_api_base_url: str = "https://api.sarvam.ai/v2"
+    sarvam_default_model: str = "sarvam-105b"
+    sarvam_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
+
+    usage_db_path: str = "local_cache/harf_usage.sqlite3"
+
+    @field_validator("sarvam_api_key", mode="before")
+    @classmethod
+    def _empty_key_to_none(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @property
+    def has_sarvam_api_key(self) -> bool:
+        """Return True when a non-empty Sarvam API key is configured."""
+        return bool(self.sarvam_api_key and self.sarvam_api_key.get_secret_value().strip())
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Parse comma-separated CORS origins."""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    def get_sarvam_api_key_value(self) -> str:
+        """Return the raw API key for server-side provider calls only."""
+        if not self.has_sarvam_api_key or self.sarvam_api_key is None:
+            raise ValueError("SARVAM_API_KEY is not configured in the server environment.")
+        return self.sarvam_api_key.get_secret_value().strip()
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return cached settings instance."""
+    return Settings()

@@ -1,0 +1,24 @@
+# Development Roadmap
+
+**Build window**: 25–30 December 2026 | **Feature freeze**: 29 December 2026 | **Cutoff**: 12:00 AM IST on 30 December 2026 (final verification & submission day: 30 Dec per project schedule — verify exact portal cutoff before submitting).
+
+| Date | Milestones | Key Deliverables |
+| --- | --- | --- |
+| **25 Dec** | **M0, M1, M2** | Repo/env/CI/Sarvam check; prior art & licensing; formal linguistic spec & IR schema |
+| **26 Dec** | **M3, M4** | 30–50 human-reviewed sher dataset (split by poem); B0/B1/B2 baselines & error analysis |
+| **27 Dec** | **M5** | Hybrid transliteration engine (candidates, disambiguation, validation, deterministic renderers) |
+| **28 Dec** | **M6, M7** | Held-out evaluation & regression tests; minimal literary web UI |
+| **29 Dec** | **M8 (freeze)** | Deployment / reproducible demo, README, video, product feedback, feature freeze |
+| **30 Dec** | Final checks | Final verification and submission |
+
+## Milestone Breakdown
+
+- **M0 — Environment & repository setup**: Audit, venv, structure, skills, security, CI, Sarvam 105B smoke test. *(Current)*
+- **M1 — Prior art & linguistic resources**: Survey systems, papers, libraries, lexicons, licensing, limitations.
+- **M2 — Linguistic specification**: Vowel inventory, Izāfat & compound rules, Romanisation, shared pronunciation schema.
+- **M3 — Evaluation dataset**: Sourced, human-reviewed, annotated, poem-level dev/test split, metrics.
+- **M4 — Baselines**: Rule-based (B0), direct `sarvam-105b` (B1), Token Factory (B2), error analysis.
+- **M5 — Hybrid transliteration engine**: Candidate generation, contextual decisions, validation, deterministic renderers, cross-script consistency.
+- **M6 — Evaluation & refinement**: Held-out evaluation, regressions, error fixes, latency & cost analysis.
+- **M7 — User interface**: Minimal responsive reading UI, Urdu input, dual-script output, copy actions, ambiguity indicators.
+- **M8 — Deployment & submission**: Live demo or reproducible local demo, docs, video, product feedback, final submission.

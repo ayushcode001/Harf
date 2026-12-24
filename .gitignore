@@ -1,0 +1,48 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local databases and caches
+*.sqlite
+*.sqlite3
+*.db
+logs/
+local_cache/
+
+# Private and raw reference data
+private/
+data/private/
+data/raw/
+Harf_Hackathon_Guide.docx
+Harf_Hackathon_Guide.pdf
+
+# Keys and certificates
+*.pem
+*.key
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+desktop.ini

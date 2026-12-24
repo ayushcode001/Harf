@@ -1,0 +1,35 @@
+"""Shared Pydantic schemas for API responses and usage accounting."""
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    """Response payload for the backend health endpoint."""
+
+    status: Literal["ok"] = "ok"
+    service: str = "Harf"
+    version: str = "0.1.0"
+    environment: str
+    sarvam_configured: bool
+    default_model: str
+
+
+class UsageRecord(BaseModel):
+    """Lightweight accounting record for a single external API call.
+
+    Private input poetry text is intentionally excluded by default.
+    """
+
+    provider: str
+    model_id: str
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    estimated_cost_inr: float | None = Field(default=None, ge=0.0)
+    timestamp: datetime
+    experiment_id: str = "unspecified"
+    success: bool
+    latency_ms: float = Field(default=0.0, ge=0.0)
+    error_type: str | None = None
