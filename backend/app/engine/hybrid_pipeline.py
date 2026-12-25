@@ -808,13 +808,40 @@ def run_hybrid_pipeline(
         if tok.review_status == ReviewStatus.PENDING_HUMAN_REVIEW:
             selection_provenance["review_required"] += 1
 
+    # M7.5: Explicit execution status so HTTP 200 never disguises degraded/failed AI Hybrid.
+    compact_status = str(compact_meta.get("status")) if use_live else "offline"
+    has_l3_issue = any(
+        w.startswith(("l3_", "provider_error:"))
+        for w in (l3_meta.get("warnings", []) if l3_meta else [])
+    )
+    has_contrastive_issue = any(c.get("status") != "ok" for c in contrastive_log)
+    if not use_live:
+        execution_status = "offline"
+    elif compact_status in {"provider_error", "invalid_response"}:
+        execution_status = "hybrid_failed"
+    elif (
+        compact_status == "partial_response"
+        or has_l3_issue
+        or has_contrastive_issue
+        or selection_provenance["fallback"] > 0
+        or bool(unresolved_tokens)
+    ):
+        execution_status = "hybrid_degraded"
+    else:
+        execution_status = "hybrid_ok"
+
     status = "partial" if unresolved_tokens else "complete"
-    if any("script_leakage" in w for w in warnings) or cross_script_issues:
+    if (
+        any("script_leakage" in w for w in warnings)
+        or cross_script_issues
+        or execution_status in {"hybrid_degraded", "hybrid_failed"}
+    ):
         status = "partial"
 
     latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
     metadata: dict[str, Any] = {
         "method": f"m6_{mode.value}",
+        "execution_status": execution_status,
         "model_id": model_id if use_live else None,
         "prompt_version": compact_meta.get("prompt_version") if use_live else None,
         "latency_ms": latency_ms,
@@ -824,7 +851,7 @@ def run_hybrid_pipeline(
         "output_tokens": total_out,
         "reasoning_tokens": total_rsn,
         "estimated_cost_inr": round(total_cost, 6),
-        "compact_status": compact_meta.get("status") if use_live else "offline",
+        "compact_status": compact_status,
         "prism_checks": prism_log if prism_log else None,
         "contrastive_checks": contrastive_log if contrastive_log else None,
         "contrastive_enabled": bool(use_live and enable_contrastive_boundary),

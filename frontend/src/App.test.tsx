@@ -345,4 +345,30 @@ describe('Harf M7 Reading Interface', () => {
     fireEvent.click(screen.getByRole('button', { name: /Reset text size/ }))
     expect(screen.getByText('100%')).toBeInTheDocument()
   })
+
+  it('defaults to AI Hybrid when live is enabled, respects manual Offline choice, and warns on degraded hybrid', async () => {
+    const degraded: TransliterateResponse = {
+      ...MOCK_RESULT,
+      status: 'partial',
+      metadata: {
+        ...MOCK_RESULT.metadata,
+        execution_status: 'hybrid_degraded',
+      },
+    }
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify(HEALTH_LIVE), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(degraded), { status: 200 }))
+
+    render(<App />)
+    const hybridBtn = await screen.findByRole('button', { name: 'AI Hybrid' })
+    await waitFor(() => expect(hybridBtn).toHaveAttribute('aria-pressed', 'true'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try an Example' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Transliterate' }))
+
+    expect(
+      await screen.findByText(/AI Hybrid partially degraded/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/AI Hybrid degraded/)).toBeInTheDocument()
+  })
 })

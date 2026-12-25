@@ -11,6 +11,7 @@ import type { TransliterateMode } from '@/types/api'
 export function App() {
   const [inputText, setInputText] = useState('')
   const [mode, setMode] = useState<TransliterateMode>('offline')
+  const [modeTouched, setModeTouched] = useState(false)
 
   const {
     prefs,
@@ -36,11 +37,20 @@ export function App() {
     clearResult,
   } = useTransliteration()
 
+  // Default to AI Hybrid when backend reports live inference enabled (never override manual choice).
+  const effectiveMode: TransliterateMode =
+    !modeTouched && health?.live_inference_enabled ? 'hybrid' : mode
+
+  const handleModeChange = useCallback((next: TransliterateMode) => {
+    setModeTouched(true)
+    setMode(next)
+  }, [])
+
   const handleSubmit = useCallback(
     (textOverride?: string, modeOverride?: TransliterateMode) => {
-      void submit(textOverride ?? inputText, modeOverride ?? mode)
+      void submit(textOverride ?? inputText, modeOverride ?? effectiveMode)
     },
-    [inputText, mode, submit],
+    [inputText, effectiveMode, submit],
   )
 
   const handleEditInput = useCallback(() => {
@@ -69,12 +79,12 @@ export function App() {
           <>
             <UrduInput
               value={inputText}
-              mode={mode}
+              mode={effectiveMode}
               loading={loading}
               health={health}
               healthError={healthError}
               onChange={setInputText}
-              onModeChange={setMode}
+              onModeChange={handleModeChange}
               onSubmit={handleSubmit}
               onClear={() => {
                 setInputText('')
@@ -95,7 +105,7 @@ export function App() {
                 canRetryOffline={error.canRetryOffline}
                 onRetry={() => handleSubmit(inputText, activeMode)}
                 onRetryOffline={() => {
-                  setMode('offline')
+                  handleModeChange('offline')
                   handleSubmit(inputText, 'offline')
                 }}
               />

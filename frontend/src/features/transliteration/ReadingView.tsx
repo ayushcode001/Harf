@@ -83,8 +83,19 @@ export function ReadingView({
   const showUrdu = scriptFilter === 'all' || scriptFilter === 'urdu'
   const showDeva = scriptFilter === 'all' || scriptFilter === 'deva'
   const showRoman = scriptFilter === 'all' || scriptFilter === 'roman'
+  const execStatus = result.metadata.execution_status
   const isLive = Boolean(result.metadata.model_id)
   const prov = result.metadata.selection_provenance
+  const statusLabel =
+    execStatus === 'hybrid_failed'
+      ? `AI Hybrid failed — lexical fallback`
+      : execStatus === 'hybrid_degraded'
+        ? `AI Hybrid degraded (${result.metadata.model_id ?? 'live'})`
+        : execStatus === 'hybrid_ok'
+          ? `AI Hybrid (${result.metadata.model_id})`
+          : isLive
+            ? `AI Hybrid (${result.metadata.model_id})`
+            : 'Offline lexicon'
 
   return (
     <section aria-label="Transliterated reading view" className="mt-6">
@@ -213,16 +224,24 @@ export function ReadingView({
         </div>
 
         <span className="font-mono-label text-[0.72rem] text-[var(--harf-ink-secondary)]">
-          {isLive
-            ? `AI Hybrid (${result.metadata.model_id})`
-            : 'Offline lexicon'}
+          {statusLabel}
           {' · '}
           {result.status === 'complete' ? 'Structurally complete' : 'Partial reading'}
         </span>
       </div>
 
-      {/* Status notice for partial results or cross-script warnings */}
-      {result.status !== 'complete' || result.unresolved.length > 0 ? (
+      {/* Status notice for degraded/failed Hybrid, partial results, or cross-script warnings */}
+      {execStatus === 'hybrid_failed' || execStatus === 'hybrid_degraded' ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-4 rounded border-l-2 border-[var(--harf-warn)] bg-[var(--harf-warn-soft)] px-4 py-2.5 text-[0.84rem] text-[var(--harf-ink)]"
+        >
+          {execStatus === 'hybrid_failed'
+            ? 'AI Hybrid could not complete this request. Showing trusted local lexicon readings instead — retry or switch to Offline mode.'
+            : 'AI Hybrid partially degraded (some decisions used local lexical fallback or could not be validated). Review flagged items carefully.'}
+        </div>
+      ) : result.status !== 'complete' || result.unresolved.length > 0 ? (
         <div
           role="status"
           aria-live="polite"

@@ -2,11 +2,24 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M7 — Frontend Design System, Literary Reading Experience & Production Engine Integration (**complete; local commit created**)
-- **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M8 — Deployment / Reproducible Demo, Video, Product Feedback & Final Submission (Feature freeze: 29 Dec)
+- **Current milestone**: M7.5 — AI Hybrid Diagnostics, Real-World Regression Audit & Reliability Fixes (**complete; local commit created**)
+- **Last updated**: 2026-12-26 (IST)
+- **Next recommended milestone**: M8 — Persian `-hā-e-` (`ہائے`) + source-aware Roman normaliser, HarfBench review, deployment / reproducible demo, video & final submission
 
-## Completed (M7)
+## Completed (M7.5)
+- **Root cause confirmed**: Local `.env` had `SARVAM_API_KEY` but lacked `ALLOW_LIVE_INFERENCE`, so `GET /api/health` returned `live_inference_enabled: false` and disabled `AI Hybrid` in the browser. Enabled `ALLOW_LIVE_INFERENCE=true` in local gitignored `.env` only (committed defaults/CI remain `false`).
+- **Verified fixes**:
+  - Added explicit `metadata["execution_status"]` (`offline`, `hybrid_ok`, `hybrid_degraded`, `hybrid_failed`) and forced `status="partial"` + honest UI warning banner on degraded/failed live runs (`hybrid_pipeline.py`, `ReadingView.tsx`, `types/api.ts`).
+  - Defaulted UI mode to `AI Hybrid` when backend reports `live_inference_enabled: true` (never auto-submits, never overrides manual `Offline` choice; `App.tsx`).
+  - Added `U+0658` (`ARABIC MARK NOON GHUNNA`) to `VOCALISATION_MARKS` (`unicode_utils.py`) to stop falsely rejecting valid L3 vocalisations like `چن٘گ`.
+- **Direct API vs. Vite proxy & regression audit** (`docs/m7_5_hybrid_audit.md`, **`₹0.378405` ex-GST** — 7.6% of ₹5.00 ceiling; zero reference answers sent):
+  - `dev_sher.json`: identical `200 OK`, `execution_status: "hybrid_ok"`, exact match, `₹0.057782` via both direct API and Vite proxy.
+  - `REG01` (`hybrid` contrastive): nailed `सामान-ए-ऐश-ओ-जाह`, `हुआ (huā)`, `जाम-ए-ज़ुमुर्रुद`, `दाग़-ए-पलंग`, `tadbīr`, eliminated false `ने-ए-`!
+  - `REG02` (`hybrid` contrastive): nailed `'असद'`, consecutive Izāfat `आहंग-ए-शौक़-ए-यार`, `चंग`/`chang`, eliminated false `भी-ए-`; remaining miss: `خمیدن ہائے چنگ` (`ख़मीदन हाय चंग` vs `ख़मीदन-हा-ए-चंग`).
+  - Diagnosed `āxir`/`xālī`/`dāġ`/`'aiś` as raw upstream L2 Wiktionary/Kaikki Romanisation (Devanagari is accurate) and `tdbīr`/`ohsht`/`khmīdn`/`chng` as Offline OOV character fallback (resolved by L3 in Hybrid).
+- **Verification**: Ruff clean, `pytest -q` **77 passed, 1 deselected**, ESLint clean, Vitest **6 passed**, `tsc --noEmit && vite build` clean.
+
+## Completed (M7 — local commit `e0a5d90`)
 - **Design exploration & skills**: Installed `frontend-design`, `web-design-guidelines`, and `vercel-react-best-practices` under `.agents/skills/` (`Safe / 0 alerts`) plus custom `harf-literary-design` skill. Built & visually reviewed 3 isolated design prototypes (9 screenshots); owner selected **Recommended Blend** (Design A warm ivory light default + Design C graphite dark mode + Stacked/Line-by-Line toggle + script visibility filter).
 - **Phase 5 production API integration** (`config.py`, `schemas/common.py`, `api/health.py`, `api/transliterate.py`, `engine/hybrid_pipeline.py`):
   - Wired `enable_contrastive_boundary=True` (`R5_contrastive_ds`, `deepseekv4.1-flash-1017`) into `POST /api/transliterate` live `hybrid` mode!
@@ -121,4 +134,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹1.860090 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; **M7: ₹0.057782**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹2.238495 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; **M7.5: ₹0.378405**; actual Indus billing not yet reconciled).

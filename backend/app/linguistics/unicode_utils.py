@@ -20,6 +20,7 @@ VOCALISATION_MARKS = frozenset(
         "\u0652",  # sukun / jazm
         "\u0654",  # combining hamza above
         "\u0656",  # subscript alef
+        "\u0658",  # mark noon ghunna (combining nasalisation mark)
         "\u0670",  # superscript alef
     }
 )

@@ -418,3 +418,38 @@ def test_m7_api_hybrid_wires_contrastive_boundary_by_default() -> None:
         assert any(s["kind"] == "boundary" and s["boundary_type"] == "IZAFAT" for s in segs)
     finally:
         app.dependency_overrides.clear()
+
+
+def test_m7_5_noon_ghunna_mark_allowed_in_vocalisation_skeleton() -> None:
+    from app.linguistics.unicode_utils import consonantal_skeleton
+
+    assert consonantal_skeleton("چن\u0658گ") == consonantal_skeleton("چنگ")
+
+
+def test_m7_5_execution_status_distinguishes_failed_and_degraded_hybrid() -> None:
+    store = _make_store()
+    # Provider timeout -> hybrid_failed + status=partial (NEVER silent "complete")
+    mock_fail = _SeqMockProvider([SarvamProviderError("timeout", error_type="timeout")])
+    res_fail = run_hybrid_pipeline(
+        "کیا وجہ",
+        mode=PipelineMode.HYBRID,
+        store=store,
+        provider=mock_fail,  # type: ignore[arg-type]
+        enable_fallback_fix=True,
+    )
+    assert res_fail.metadata["execution_status"] == "hybrid_failed"
+    assert res_fail.status == "partial"
+    assert res_fail.roman == "kyā vaj.h"
+
+    # Malformed b array -> hybrid_degraded + status=partial (preserves valid r)
+    mock_deg = _SeqMockProvider(['{"r":[0,0],"b":["S","S","S"]}'])
+    res_deg = run_hybrid_pipeline(
+        "جنبش لب",
+        mode=PipelineMode.HYBRID,
+        store=store,
+        provider=mock_deg,  # type: ignore[arg-type]
+        enable_fallback_fix=True,
+    )
+    assert res_deg.metadata["execution_status"] == "hybrid_degraded"
+    assert res_deg.status == "partial"
+    assert res_deg.roman == "jumbish lab"

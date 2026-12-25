@@ -95,8 +95,11 @@ export interface TransliterateDiagnostics {
   lines: DiagnosticLine[]
 }
 
+export type ExecutionStatus = 'offline' | 'hybrid_ok' | 'hybrid_degraded' | 'hybrid_failed'
+
 export interface TransliterateMetadata {
   method: string
+  execution_status?: ExecutionStatus
   model_id: string | null
   prompt_version: string | null
   latency_ms: number
