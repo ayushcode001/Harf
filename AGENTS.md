@@ -29,9 +29,9 @@ Before modifying code in any session, read:
 
 ## 4. Security & Budget Controls
 - Never print, log, commit, or expose `SARVAM_API_KEY` (even partially). Keep secrets in root `.env` (gitignored) and load via `app.config.Settings` (`SecretStr`).
-- Total credit ceiling: **1,100 credits**. See `docs/budget.md` before running any live experiment.
+- Approved inference budget: existing **1,100 Sarvam credits**. Any suitable model/product available within our Sarvam account (`sarvam-105b`, `sarvam-prism`, Token Factory, Document AI) is permitted when justified. Additional external paid APIs/subscriptions are prohibited. See `docs/budget.md` before running any live experiment.
 - Disable uncontrolled retries (`max_retries=0`) and enforce explicit timeouts on API calls.
-- Never publish social posts, submit hackathon forms, create public remotes, or push to GitHub without explicit user permission.
+- The human project owner independently handles all external hackathon forms, leaderboard checkpoints, social posts, Discord updates, feedback submissions, and final submissions. Never publish social posts, submit forms, create public remotes, or push to GitHub without explicit user permission.
 
 ## 5. Git Discipline & Definition of Done
 - Use conventional commits (`chore:`, `feat:`, `fix:`, `docs:`, `test:`).

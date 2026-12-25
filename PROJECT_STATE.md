@@ -2,13 +2,18 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M0 — Project Initialisation, Environment Setup, Repository Architecture, Agent Configuration and API Validation (**complete; local commit created**)
+- **Current milestone**: M1 — Prior Art, Linguistic Research & Architecture Feasibility (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M1 — Prior Art & Linguistic Resources
+- **Next recommended milestone**: M2 — Linguistic Specification & Shared IR Schema
 
-## Completed (M0)
-- Workspace & tool audit (OS, `uv`, Python 3.12.16, Node v26.15.0, npm 11.21.3, Git 2.56.1).
-- Git initialised on `main`, repo-local identity configured (`Ayush Patel`), remote `origin` set to `https://github.com/ayushcode001/Harf.git` (not pushed).
+## Completed (M1)
+- Completed focused prior-art, lexicon, prosody, Sarvam product, routing, ablation, and HarfBench design suite under `docs/research/` (11 files, `README.md` + `01`–`10`), with **20 verified references** (2 explicitly labelled unverified leads).
+- Zero live API calls executed during M1 (`₹0.00` new spend); zero production code or dependency changes; `data/fixtures/dev_sher.json` unchanged.
+- Recorded decisions `D011`–`D014` in `docs/decision_log.md` and updated `AGENTS.md`, `README.md`, `docs/architecture.md`, `docs/research_plan.md`, `docs/evaluation_protocol.md`, `docs/budget.md`, and `docs/roadmap.md`.
+- Key recommendations locked for M2: combined structured token + phonemic/orthographic IR with separate 5-class boundary enum (`SPACE`, `COMPOUND`, `IZAFAT`, `ATF`, `UNRESOLVED`), `qmmughal/urdu-open-lexicon` + Kaikki.org Urdu + CLE `UrduPhoneticInventory` as primary resources (verify raw card/licence before ingest), `sarvam-105b` JSON-schema selector (`reasoning_effort="none"` default), conditional `sarvam-prism` + `deepseekv4.1-flash-1017` / `glm5.3-flash` verification in M4, and GPL-3.0 warning against vendoring `aruuz-nigar`.
+
+## Completed (M0 — pushed as `d1a49b6`)
+- Git initialised on `main`, pushed to `https://github.com/ayushcode001/Harf.git` (`d1a49b661d2fd7f748d0e0cfde9b1d750f1d97cc`; GitHub Actions `CI` triggered).
 - Security baseline: `.gitignore`, `.env.example`, `.env` verified present & ignored, `SecretStr` config, prompt-injection handling rule.
 - Verified official Sarvam docs (`sarvam-105b`, Token Factory, `sarvam-prism` Decisions API, `/transliterate` lack of `ur-IN`).
 - Python environment via `uv` (`.venv` + `uv.lock`) including `fastapi`, `pydantic-settings`, `httpx`, `regex`, `sarvamai==0.1.52`, `pytest`, `ruff`.
@@ -25,7 +30,7 @@
 - **`Harf_Hackathon_Guide.docx`**: Not found in workspace directory.
 - **Dev-only npm advisories (5)**: `@vitest/mocker` (moderate), `parse5` ← `jsdom` (high), `tinypool` ← `vitest` (critical). Zero non-breaking fixes exist; fixes require breaking major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`). Not shipped to production.
 - **Raw LLM output limitation observed**: In the `sarvam-105b` smoke test, the model correctly identified Izāfat (`-e-`) but mixed Nastaliq into the Devanagari field and wrote `janbish` instead of `jumbish` — reinforcing why deterministic rendering + structured validation are needed in M5.
-- **Not pushed yet**: Push to GitHub awaits explicit user permission.
+- **Not pushed yet**: M1 commit awaits explicit user permission before pushing to GitHub.
 
 ## Confirmed Architecture Decisions
 - Monorepo layout (`backend/`, `frontend/`, `data/`, `evaluation/`, `docs/`, `scripts/`, `.agents/skills/`).
@@ -48,4 +53,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far (M0, 3 smoke calls): **₹0.015407 ex-GST** (under ₹2.00 M0 ceiling; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹0.015407 ex-GST** (M0: 3 smoke calls; **M1: ₹0.00**, zero live calls; actual Indus billing not yet reconciled).

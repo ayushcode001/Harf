@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: Proposed design documented in M0. Core engine modules (`engine/`, `linguistics/`, `services/`) will be created during M2/M5 to avoid empty placeholders.*
+*Status: Proposed M1-refined design. Core engine modules (`engine/`, `linguistics/`, `services/`) will be created during M2/M5 to avoid empty placeholders. Full rationale and algorithm comparison: [docs/research/05_architecture_recommendation.md](research/05_architecture_recommendation.md).*
 
 ## High-Level Linguistic Pipeline
 

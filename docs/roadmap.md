@@ -13,9 +13,9 @@
 
 ## Milestone Breakdown
 
-- **M0 — Environment & repository setup**: Audit, venv, structure, skills, security, CI, Sarvam 105B smoke test. *(Current)*
-- **M1 — Prior art & linguistic resources**: Survey systems, papers, libraries, lexicons, licensing, limitations.
-- **M2 — Linguistic specification**: Vowel inventory, Izāfat & compound rules, Romanisation, shared pronunciation schema.
+- **M0 — Environment & repository setup**: Audit, venv, structure, skills, security, CI, Sarvam 105B smoke test. *(Completed — `d1a49b6` pushed to GitHub)*
+- **M1 — Prior art & linguistic resources**: Survey systems, papers, libraries, lexicons, licensing, limitations, and architecture feasibility. *(Completed — see `docs/research/README.md`)*
+- **M2 — Linguistic specification**: Vowel inventory, Izāfat & compound rules, Romanisation, shared pronunciation schema. *(Next)*
 - **M3 — Evaluation dataset**: Sourced, human-reviewed, annotated, poem-level dev/test split, metrics.
 - **M4 — Baselines**: Rule-based (B0), direct `sarvam-105b` (B1), Token Factory (B2), error analysis.
 - **M5 — Hybrid transliteration engine**: Candidate generation, contextual decisions, validation, deterministic renderers, cross-script consistency.

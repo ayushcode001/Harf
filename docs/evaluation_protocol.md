@@ -28,8 +28,10 @@
 
 ## Dataset & Leakage Prevention
 
+See full ablation ladder (`E0–E10`), exact denominators, and error taxonomy in [docs/research/07_experiment_design.md](research/07_experiment_design.md) and HarfBench schema in [docs/research/08_dataset_design.md](research/08_dataset_design.md).
+
 - **Initial goal**: 30–50 human-reviewed couplets (stretch: 100–200 if quality permits).
-- **Do not download datasets during M0.**
+- **Do not download datasets during M0/M1.**
 - Separate development and held-out test examples **by poem**.
 - Deduplicate and check near-duplicate overlap across splits.
 - `data/fixtures/dev_sher.json` is strictly a development fixture and must never appear in held-out scores.

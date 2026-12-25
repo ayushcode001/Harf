@@ -20,7 +20,8 @@
 
 ## Status
 
-**Current milestone: M0 — Environment & Repository Initialisation.**
+**Current milestone: M1 — Prior Art, Linguistic Research & Architecture Feasibility (complete).**
+Next milestone: **M2 — Linguistic Specification & Shared IR Schema**.
 The transliteration engine itself is **not yet implemented** (planned for M5).
 
 ## Repository Layout
@@ -96,3 +97,4 @@ Requires `SARVAM_API_KEY` in your local `.env` or shell environment. Sends a sin
 - [Hackathon Checklist](docs/hackathon_checklist.md)
 - [API Budget](docs/budget.md)
 - [Decision Log](docs/decision_log.md)
+- [M1 Research Suite](docs/research/README.md) ([Executive Summary](docs/research/10_m1_executive_summary.md))

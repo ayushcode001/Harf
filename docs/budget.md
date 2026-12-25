@@ -35,7 +35,7 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-25 | `m0_smoke_test` (`reasoning_effort=low`, `max_tokens=350`) | sarvam | `sarvam-105b` | 83 | 350 | 0.008956 | Unverified | OK (349/350 reasoning tokens; truncated) |
 | 2026-12-25 | `m0_smoke_test` (`reasoning_effort=none`, `max_tokens=200`) | sarvam | `sarvam-105b` | 87 | 55 | 0.001621 | Unverified | OK (`finish_reason=stop`, 563.72 ms) |
 
-*Cumulative M0 estimated spend: **₹0.015407** ex-GST (actual dashboard billing not yet reconciled).*
+*Cumulative M0 estimated spend: **₹0.015407** ex-GST (actual dashboard billing not yet reconciled). M1 spend: **₹0.00** (zero live API calls). Forecast for hybrid selective routing: ~₹0.01801/sher ex-GST (50 shers ≈ ₹0.90, 500 shers ≈ ₹9.01, 1,000 shers ≈ ₹18.01) — see [docs/research/06_sarvam_inference_strategy.md](research/06_sarvam_inference_strategy.md).*
 
 ## Accounting Schema Design
 

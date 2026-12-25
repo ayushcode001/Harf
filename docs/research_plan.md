@@ -16,9 +16,9 @@ Can contextual linguistic reasoning combined with deterministic script rendering
 
 ## Milestone Research Activities
 
-- **M1**: Prior art survey, existing Urdu transliteration tools, open-source dictionaries, licensing audit.
+- **M1 (Completed)**: Prior art survey, lexicon/licence audit, prosody feasibility, Sarvam product inventory, ablation/dataset design — see [docs/research/README.md](research/README.md).
 - **M2**: Formalise spelling, vowel, Izāfat, compound, and Romanisation rules + shared representation schema.
-- **M3**: Curate 30–50 human-reviewed couplets (stretch: 100–200), split by poem, record provenance.
-- **M4**: Run B0/B1/B2 on development set and perform linguistic error taxonomy analysis.
-- **M5**: Build B3 hybrid pipeline with deterministic dual-script renderers.
-- **M6**: Evaluate on held-out split, add regression tests, compute cost & latency per sher.
+- **M3**: Curate 30–50 human-reviewed couplets (HarfBench), split by poem, record provenance.
+- **M4**: Run E0–E2 baselines & verify `sarvam-prism` / Token Factory (`deepseekv4.1-flash-1017`, `glm5.3-flash`) on dev set; error taxonomy analysis.
+- **M5**: Build E3–E5 hybrid pipeline with deterministic dual-script renderers.
+- **M6**: Evaluate E5 (and optional E6–E9) on held-out split, add regression tests, compute cost & latency per sher.
