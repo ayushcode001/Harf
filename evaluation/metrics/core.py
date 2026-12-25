@@ -258,7 +258,7 @@ def evaluate_predictions(
     confusion: dict[str, dict[str, int]] = {
         g.value: {p.value: 0 for p in _BOUNDARY_LABELS} for g in _BOUNDARY_LABELS
     }
-    iz_tp = iz_fp = iz_fn = 0
+    iz_tp = iz_fp = iz_fn = iz_fn_abstained = 0
     iz_exp_ok = iz_exp_tot = 0
     iz_imp_ok = iz_imp_tot = 0
     iz_non_tot = 0
@@ -593,16 +593,21 @@ def evaluate_predictions(
                         iz_exp_ok += 1
                     else:
                         iz_imp_ok += 1
-                elif ptype != BoundaryType.UNRESOLVED:
+                else:
+                    # End-to-end recall counts abstentions (UNRESOLVED) on gold-positive
+                    # Izafat as missed positives; selective recall excludes them separately.
                     iz_fn += 1
-                    errors.append(
-                        ErrorOccurrence(
-                            sample_id=sample.sample_id,
-                            line_id=glink.line_id,
-                            category=ErrorCategory.E05_MISSING_IZAFAT,
-                            detail=f"Predicted {ptype.value} vs IZAFAT at {glink.boundary_id}",
+                    if ptype == BoundaryType.UNRESOLVED:
+                        iz_fn_abstained += 1
+                    else:
+                        errors.append(
+                            ErrorOccurrence(
+                                sample_id=sample.sample_id,
+                                line_id=glink.line_id,
+                                category=ErrorCategory.E05_MISSING_IZAFAT,
+                                detail=f"Predicted {ptype.value} vs IZAFAT at {glink.boundary_id}",
+                            )
                         )
-                    )
             else:
                 iz_non_tot += 1
                 if ptype == BoundaryType.IZAFAT:
@@ -654,9 +659,14 @@ def evaluate_predictions(
         if sample_exact_ok:
             correct_resolved += 1
 
-    # Assemble metrics
+    # Assemble metrics (end-to-end recall includes abstentions; selective excludes them)
     iz_p = _ratio(iz_tp, iz_tp + iz_fp, zero_reason="no_predicted_izafat")
     iz_r = _ratio(iz_tp, iz_tp + iz_fn, zero_reason="no_gold_izafat")
+    iz_sel_r = _ratio(
+        iz_tp,
+        iz_tp + (iz_fn - iz_fn_abstained),
+        zero_reason="no_resolved_gold_izafat",
+    )
     iz_f1 = _ratio(2 * iz_tp, 2 * iz_tp + iz_fp + iz_fn, zero_reason="no_izafat_support")
 
     ortho = OrthographicMetrics(
@@ -708,6 +718,7 @@ def evaluate_predictions(
     gram = GrammaticalMetrics(
         izafat_precision=iz_p,
         izafat_recall=iz_r,
+        izafat_selective_recall=iz_sel_r,
         izafat_f1=iz_f1,
         explicit_izafat_preservation=_ratio(
             iz_exp_ok, iz_exp_tot, zero_reason="no_explicit_izafat"

@@ -2,11 +2,23 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M3 — HarfBench Dataset Engineering, Editorial Standardisation & Deterministic Evaluation Infrastructure (**complete; local commit created**)
+- **Current milestone**: M4 — Functional Transliteration Baselines, Lexicon Engineering & Controlled Sarvam Experiments (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M4 — Baselines (E0–E2), Token Factory & Prism Verification
+- **Next recommended milestone**: M5 — Hybrid Transliteration Engine (`qmmughal/urdu-open-lexicon` + `deepseekv4.1-flash-1017` + `sarvam-prism` + deterministic renderers)
 
-## Completed (M3)
+## Completed (M4)
+- Pre-experiment M3 audit fix: `izafat_recall` now counts `UNRESOLVED` abstentions on gold-positive Izāfat as missed positives (`FN`); `izafat_selective_recall` reported separately (`D020`).
+- Implemented linguistics core (`backend/app/linguistics/{unicode_utils,lexicon,char_map,renderer,vocalisation_validator}.py`) + 82-entry seed lexicon (`data/lexicon/seed_urdu_lexicon.json`).
+- Offline aggregate lexicon coverage on private `Harf_Reference` (zero words exposed): **`33.85%` token / `10.88%` unique** (`328/969` tok, `52/478` unique, `83` ambiguous, `641` unknown) — proves real open-lexicon import is required in M5.
+- Implemented common baseline engine (`backend/app/engine/{models,baselines}.py`: `E0`, `E1`, `E2`, `E3a`, `E3b`), budget-capped cache/ledger (`evaluation/experiments/budget_cache.py`), 16 original dev probes (`dev_probes.json`), and PowerShell CLI (`evaluation/run_baseline.py`).
+- Executed controlled live Sarvam experiments (`64` calls, `₹0.712871` ex-GST — 7.1% of ₹10.00 ceiling; zero private verses transmitted):
+  - `sarvam-105b` E2 leaked Perso-Arabic + Bengali script into Devanagari field (`dev_sher`).
+  - `sarvam-105b` E3a/E3b nested `tokens[]+boundaries[]` JSON schema truncated (`30/64` calls `invalid_json`!).
+  - **`deepseekv4.1-flash-1017` (Token Factory)**: 3/3 clean `ok`, 0 warnings, zero script leakage (`854 ms` on `dev_sher`, nailed `जुंबिश-ए-लब`/`jumbish-e-lab` and `क्या हुआ`/`kyā huā`).
+  - **`sarvam-prism` (`POST /v2/systemone`)**: **4/4 clean `ok`, 3/4 zero-shot Urdu boundary decisions** (`IZAFAT`, `ATF`, `SPACE` right; `COMPOUND`→`SPACE`), **`~73–161 ms`, `~₹0.0005/call`!**
+- Added docs: `docs/m4_baseline_results.md`, `docs/lexicon_integration.md`, `docs/m4_error_analysis.md`; recorded `D020`–`D021`.
+
+## Completed (M3 — local commit `e3eeb69`)
 - Provisional editorial standard documented in `docs/harf_transliteration_standard.md` (`1.0.0-provisional`, subject to owner review).
 - Implemented typed HarfBench v1.0 schemas (`evaluation/schemas/dataset.py`, `evaluation/schemas/evaluation.py`), local private-reference adapter (`evaluation/adapters/private_reference.py`), UTF-8-BOM formula-safe TSV review workflow (`evaluation/adapters/review_workflow.py`), and poem-level duplicate/leakage auditor (`evaluation/adapters/splits.py`).
 - Implemented deterministic 4-layer metrics engine (`evaluation/metrics/core.py`: Orthographic, Phonological, source-aligned Grammatical boundaries + confusion matrix, Structural integrity, Uncertainty/coverage) and timestamp-free JSON/Markdown reporting (`evaluation/reporting/report.py`).
@@ -48,7 +60,7 @@
 - **`Harf_Hackathon_Guide.docx`**: Not found in workspace directory.
 - **Dev-only npm advisories (5)**: `@vitest/mocker` (moderate), `parse5` ← `jsdom` (high), `tinypool` ← `vitest` (critical). Zero non-breaking fixes exist; fixes require breaking major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`). Not shipped to production.
 - **Raw LLM output limitation observed**: In the `sarvam-105b` smoke test, the model correctly identified Izāfat (`-e-`) but mixed Nastaliq into the Devanagari field and wrote `janbish` instead of `jumbish` — reinforcing why deterministic rendering + structured validation are needed in M5.
-- **Not pushed yet**: M1 (`9191b3f`), M2 (`88111ba`), and M3 commits await explicit user permission before pushing to GitHub.
+- **Not pushed yet**: M1 (`9191b3f`), M2 (`88111ba`), M3 (`e3eeb69`), and M4 commits await explicit user permission before pushing to GitHub.
 
 ## Confirmed Architecture Decisions
 - Monorepo layout (`backend/`, `frontend/`, `data/`, `evaluation/`, `docs/`, `scripts/`, `.agents/skills/`).
@@ -71,4 +83,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹0.015407 ex-GST** (M0: 3 smoke calls; **M1–M3: ₹0.00**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹0.728278 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; **M4: ₹0.712871**; actual Indus billing not yet reconciled).

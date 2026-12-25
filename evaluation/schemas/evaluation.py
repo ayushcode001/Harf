@@ -151,6 +151,7 @@ class GrammaticalMetrics(BaseModel):
 
     izafat_precision: MetricValue
     izafat_recall: MetricValue
+    izafat_selective_recall: MetricValue | None = None
     izafat_f1: MetricValue
     explicit_izafat_preservation: MetricValue
     implicit_izafat_recovery: MetricValue

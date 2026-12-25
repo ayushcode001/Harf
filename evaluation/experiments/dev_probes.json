@@ -1,0 +1,24 @@
+{
+  "probe_set_id": "harf_dev_probes_m4_v1",
+  "license_status": "original_permission_cleared_dev_only",
+  "is_held_out_benchmark": false,
+  "notes": "16 original short Urdu development probes and minimal pairs. Zero protected poetry or private reference verses. Never count as held-out evaluation.",
+  "probes": [
+    {"id": "P01", "urdu": "جنبش لب", "phenomena": ["implicit_izafat", "short_vowel"]},
+    {"id": "P02", "urdu": "نورِ چشم دل", "phenomena": ["explicit_izafat", "nested_izafat"]},
+    {"id": "P03", "urdu": "دل شاد", "phenomena": ["compound_no_izafat"]},
+    {"id": "P04", "urdu": "شب و روز", "phenomena": ["waw_e_atf"]},
+    {"id": "P05", "urdu": "ہوا چل رہی ہے", "phenomena": ["homograph_hava"]},
+    {"id": "P06", "urdu": "کیا ہوا", "phenomena": ["homograph_hua"]},
+    {"id": "P07", "urdu": "علم و ادب", "phenomena": ["homograph_ilm", "waw_e_atf"]},
+    {"id": "P08", "urdu": "علم بلند ہوا", "phenomena": ["homograph_alam", "homograph_hua"]},
+    {"id": "P09", "urdu": "کتاب میز پر ہے", "phenomena": ["negative_izafat_space"]},
+    {"id": "P10", "urdu": "گل و گلزار", "phenomena": ["homograph_gul", "waw_e_atf"]},
+    {"id": "P11", "urdu": "محبت کا یقین", "phenomena": ["tashdid", "nuqta_q"]},
+    {"id": "P12", "urdu": "خاک اور خون", "phenomena": ["nuqta_kh", "ordinary_conjunction"]},
+    {"id": "P13", "urdu": "غم کی شام", "phenomena": ["nuqta_gh", "negative_izafat_postp"]},
+    {"id": "P14", "urdu": "جہاں میں سکون", "phenomena": ["nasalisation_final_ng"]},
+    {"id": "P15", "urdu": "غالبؔ کا قلم", "phenomena": ["takhallus_mark", "nuqta_gh_q"]},
+    {"id": "P16", "urdu": "دل فگار شام", "phenomena": ["compound_plus_space"]}
+  ]
+}

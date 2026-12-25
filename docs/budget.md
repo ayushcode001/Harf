@@ -12,7 +12,7 @@ All category caps below are **ceilings**, not spending targets.
 | Optional OCR feasibility testing | 50 | 0.00 | Optional P2 |
 | Final demonstration | 50 | 0.00 | Demo & smoke verification |
 | Contingency | 200 | 0.00 | Reserve |
-| **Total** | **1,100** | **0.015407** (est. ex-GST) | **M0 live ceiling: ₹2.00** |
+| **Total** | **1,100** | **0.728278** (est. ex-GST) | **M4 live ceiling: ₹10.00 (spent ₹0.712871)** |
 
 ## Verified Pricing Reference (`docs.sarvam.ai`, checked 2026-12-25, ex-GST)
 
@@ -34,8 +34,9 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-25 | `m0_smoke_test` (default reasoning, `max_tokens=160`) | sarvam | `sarvam-105b` | 83 | 160 | 0.004830 | Unverified | OK (thinking truncated) |
 | 2026-12-25 | `m0_smoke_test` (`reasoning_effort=low`, `max_tokens=350`) | sarvam | `sarvam-105b` | 83 | 350 | 0.008956 | Unverified | OK (349/350 reasoning tokens; truncated) |
 | 2026-12-25 | `m0_smoke_test` (`reasoning_effort=none`, `max_tokens=200`) | sarvam | `sarvam-105b` | 87 | 55 | 0.001621 | Unverified | OK (`finish_reason=stop`, 563.72 ms) |
+| 2026-12-25 | `m4_baselines_and_pilots` (64 live calls: 57×`105b`, 4×`prism`, 3×`deepseekv4.1-flash-1017`) | sarvam | mixed | 24,011 | 23,615 | 0.712871 | Unverified | 34 OK / 30 `invalid_json` (E3 truncation) |
 
-*Cumulative M0 estimated spend: **₹0.015407** ex-GST (actual dashboard billing not yet reconciled). M1 spend: **₹0.00** (zero live API calls). Forecast for hybrid selective routing: ~₹0.01801/sher ex-GST (50 shers ≈ ₹0.90, 500 shers ≈ ₹9.01, 1,000 shers ≈ ₹18.01) — see [docs/research/06_sarvam_inference_strategy.md](research/06_sarvam_inference_strategy.md).*
+*Cumulative M0–M4 estimated spend: **₹0.728278** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871 — 7.1% of ₹10.00 M4 ceiling; actual Indus billing not yet reconciled).*
 
 ## Accounting Schema Design
 

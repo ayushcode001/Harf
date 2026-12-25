@@ -17,8 +17,8 @@
 - **M1 — Prior art & linguistic resources**: Survey systems, papers, libraries, lexicons, licensing, limitations, and architecture feasibility. *(Completed — see `docs/research/README.md`)*
 - **M2 — Linguistic specification**: Vowel inventory, Izāfat & compound rules, Romanisation, shared pronunciation schema. *(Completed — `88111ba`)*
 - **M3 — Evaluation dataset**: Sourced, human-reviewed, annotated, poem-level dev/test split, metrics. *(Completed infrastructure — HarfBench v1.0, adapter, review TSV, 4-layer metrics, CLI, synthetic tests; human review of private pack pending)*
-- **M4 — Baselines**: Rule-based (B0), direct `sarvam-105b` (B1), Token Factory (B2), error analysis. *(Next)*
-- **M5 — Hybrid transliteration engine**: Candidate generation, contextual decisions, validation, deterministic renderers, cross-script consistency.
+- **M4 — Baselines**: Rule-based (`E0`/`E1`), direct `sarvam-105b` (`E2`), vocalisation-first (`E3a`/`E3b`), Prism & Token Factory pilots, error analysis. *(Completed — local commit; spent ₹0.712871 ex-GST)*
+- **M5 — Hybrid transliteration engine**: Candidate generation (`qmmughal/urdu-open-lexicon`), contextual decisions (`deepseekv4.1-flash-1017` + `sarvam-prism`), validation, deterministic renderers, cross-script consistency. *(Next)*
 - **M6 — Evaluation & refinement**: Held-out evaluation, regressions, error fixes, latency & cost analysis.
 - **M7 — User interface**: Minimal responsive reading UI, Urdu input, dual-script output, copy actions, ambiguity indicators.
 - **M8 — Deployment & submission**: Live demo or reproducible local demo, docs, video, product feedback, final submission.

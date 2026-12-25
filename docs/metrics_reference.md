@@ -6,7 +6,8 @@
 - **CER** = `(S + D + I) / N` — reported separately for **Unicode code points** and **extended grapheme clusters (`\X`)**; **never capped at 100%**. Empty reference (`N = 0`) returns `available = false` (`zero_denominator`).
 - **WER** = `(S + D + I) / N` over whitespace-delimited tokens; never capped at 100%.
 - **Izāfat Precision** = `TP / (TP + FP)` (`no_predicted_izafat` if `TP + FP = 0`).
-- **Izāfat Recall** = `TP / (TP + FN)` where prediction abstentions (`UNRESOLVED`) are tracked separately in the confusion matrix and **not** collapsed into `FN` genuine negatives.
+- **Izāfat Recall (End-to-End)** = `TP / (TP + FN)` where abstentions (`UNRESOLVED`) on gold-positive Izāfat **count as missed positives (`FN`)**.
+- **Izāfat Selective Recall** = `TP / (TP + FN_non_abstained)` (reported separately so abstentions never inflate end-to-end recall).
 - **Izāfat F1** = `2·TP / (2·TP + FP + FN)`.
 - **Coverage** = `resolved_eligible / total_eligible`.
 - **Selective Accuracy** = `correct_resolved / resolved_eligible`.

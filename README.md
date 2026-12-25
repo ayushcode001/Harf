@@ -20,9 +20,8 @@
 
 ## Status
 
-**Current milestone: M3 — HarfBench Dataset Engineering, Editorial Standardisation & Deterministic Evaluation Infrastructure (complete).**
-Next milestone: **M4 — Baselines (E0–E2), Token Factory & Prism Verification**.
-The transliteration engine itself is **not yet implemented** (planned for M5).
+**Current milestone: M4 — Functional Transliteration Baselines, Lexicon Engineering & Controlled Sarvam Experiments (complete).**
+Next milestone: **M5 — Hybrid Transliteration Engine**.
 
 ## Repository Layout
 
@@ -98,5 +97,14 @@ Requires `SARVAM_API_KEY` in your local `.env` or shell environment. Sends a sin
 - [API Budget](docs/budget.md)
 - [Decision Log](docs/decision_log.md)
 - [M1 Research Suite](docs/research/README.md) ([Executive Summary](docs/research/10_m1_executive_summary.md))
+### Baseline Transliteration CLI (M4)
+
+```powershell
+.venv\Scripts\python.exe -X utf8 -m evaluation.run_baseline --method e0 --fixture data/fixtures/dev_sher.json
+.venv\Scripts\python.exe -X utf8 -m evaluation.run_baseline --method e1 --fixture data/fixtures/dev_sher.json
+.venv\Scripts\python.exe -X utf8 -m evaluation.run_baseline --method compare --fixture data/fixtures/dev_sher.json --offline
+```
+
 - [Harf Transliteration Standard v1.0 (Provisional)](docs/harf_transliteration_standard.md)
+- [M4 Baseline Results](docs/m4_baseline_results.md) | [Lexicon Integration](docs/lexicon_integration.md) | [M4 Error Analysis](docs/m4_error_analysis.md)
 - [HarfBench Specification](docs/harfbench_specification.md) | [Annotation Guidelines](docs/annotation_guidelines.md) | [Metrics Reference](docs/metrics_reference.md) | [Error Taxonomy](docs/error_taxonomy.md)

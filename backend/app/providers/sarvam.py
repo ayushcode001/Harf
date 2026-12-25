@@ -18,6 +18,9 @@ from app.schemas.common import UsageRecord
 MODEL_PRICING_INR_PER_1M: dict[str, dict[str, float]] = {
     "sarvam-105b": {"input": 10.0, "cached_input": 0.25, "output": 25.0},
     "sarvam-105b-conversations": {"input": 10.0, "cached_input": 0.25, "output": 25.0},
+    "sarvam-prism": {"input": 4.0, "cached_input": 4.0, "output": 0.0},
+    "deepseekv4.1-flash-1017": {"input": 14.0, "cached_input": 14.0, "output": 55.0},
+    "deepseekv4.1-flash-1214": {"input": 14.0, "cached_input": 14.0, "output": 55.0},
 }
 
 
@@ -48,6 +51,15 @@ class ChatCompletionResult:
     usage: UsageRecord
     finish_reason: str | None = None
     reasoning_tokens: int = 0
+
+
+@dataclass(frozen=True)
+class DecisionsResult:
+    """Structured result of a single Sarvam Prism Decisions API call."""
+
+    model: str
+    answers: dict[str, Any]
+    usage: UsageRecord
 
 
 def estimate_cost_inr(
@@ -116,6 +128,7 @@ class SarvamClient:
         temperature: float = 0.0,
         experiment_id: str = "unspecified",
         reasoning_effort: str | None = None,
+        response_format: dict[str, Any] | None = None,
     ) -> ChatCompletionResult:
         """Run one non-streaming V2 chat completion with explicit timeout and no auto-retry."""
         target_model = model or self._settings.sarvam_default_model
@@ -135,6 +148,8 @@ class SarvamClient:
         }
         if reasoning_effort is not None:
             kwargs["reasoning_effort"] = reasoning_effort
+        if response_format is not None:
+            kwargs["response_format"] = response_format
 
         started = time.perf_counter()
         try:
@@ -212,3 +227,79 @@ class SarvamClient:
             finish_reason=str(finish_reason) if finish_reason is not None else None,
             reasoning_tokens=reasoning_tokens,
         )
+
+    def decide(
+        self,
+        *,
+        state: str | dict[str, Any],
+        questions: dict[str, Any],
+        model: str = "sarvam-prism",
+        experiment_id: str = "unspecified",
+    ) -> DecisionsResult:
+        """Run one Sarvam Prism Decisions API call with explicit timeout and no auto-retry."""
+        timeout_seconds = max(1, int(self._settings.sarvam_timeout_seconds))
+        client = self._get_client()
+        started = time.perf_counter()
+        try:
+            response = client.decisions.create(
+                model=model,
+                state=state,
+                questions=questions,
+                request_options={"timeout_in_seconds": timeout_seconds, "max_retries": 0},
+            )
+        except ApiError as exc:
+            status_code = getattr(exc, "status_code", None)
+            if status_code in (401, 403):
+                raise SarvamProviderError(
+                    "Authentication failed with Sarvam Decisions API.",
+                    error_type="auth_error",
+                    status_code=status_code,
+                ) from None
+            if status_code == 429:
+                raise SarvamProviderError(
+                    "Rate limit exceeded on Sarvam Decisions API (HTTP 429).",
+                    error_type="rate_limit",
+                    status_code=status_code,
+                ) from None
+            raise SarvamProviderError(
+                f"Sarvam Decisions API failed (HTTP {status_code}).",
+                error_type="api_error",
+                status_code=status_code,
+            ) from None
+        except TimeoutError:
+            raise SarvamProviderError(
+                "Sarvam Decisions API request timed out.",
+                error_type="timeout",
+            ) from None
+        except Exception as exc:  # noqa: BLE001
+            raise SarvamProviderError(
+                f"Sarvam Decisions API call failed ({type(exc).__name__}).",
+                error_type="unexpected_error",
+            ) from None
+
+        latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        usage_obj = getattr(response, "usage", None)
+        input_tokens = int(getattr(usage_obj, "input_tokens", 0) or 0)
+        output_tokens = int(getattr(usage_obj, "output_tokens", 0) or 0)
+        raw_answers = getattr(response, "answers", None) or {}
+        answers = {
+            k: v.model_dump(mode="json") if hasattr(v, "model_dump") else v
+            for k, v in raw_answers.items()
+        }
+        resolved_model = str(getattr(response, "model", None) or model)
+        usage_record = UsageRecord(
+            provider="sarvam",
+            model_id=resolved_model,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            estimated_cost_inr=estimate_cost_inr(
+                resolved_model,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            ),
+            timestamp=datetime.now(UTC),
+            experiment_id=experiment_id,
+            success=True,
+            latency_ms=latency_ms,
+        )
+        return DecisionsResult(model=resolved_model, answers=answers, usage=usage_record)

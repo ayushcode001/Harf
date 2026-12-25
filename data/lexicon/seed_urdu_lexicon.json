@@ -1,0 +1,144 @@
+{
+  "lexicon_id": "harf_seed_urdu_m4",
+  "version": "0.1.0",
+  "provenance": "Author-curated original development seed for M4 baselines (not scraped; not derived from private target references).",
+  "compounds": [
+    ["خوں", "شدن"],
+    ["دل", "شاد"],
+    ["دل", "فگار"],
+    ["غم", "گسار"],
+    ["گل", "بدن"],
+    ["خوش", "حال"],
+    ["بد", "نصیب"],
+    ["شب", "بیدار"]
+  ],
+  "entries": [
+    {"urdu": "دل", "lookup_key": "دل", "readings": [{"reading_id": "dil_1", "vocalised_urdu": "دِل", "devanagari": "दिल", "roman": "dil", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "لب", "lookup_key": "لب", "readings": [{"reading_id": "lab_1", "vocalised_urdu": "لَب", "devanagari": "लब", "roman": "lab", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "جنبش", "lookup_key": "جنبش", "readings": [{"reading_id": "jumbish_1", "vocalised_urdu": "جُنْبِش", "devanagari": "जुम्बिश", "roman": "jumbish", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "خوں", "lookup_key": "خوں", "readings": [{"reading_id": "khun_1", "vocalised_urdu": "خُوں", "devanagari": "ख़ूँ", "roman": "ḳhūñ", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "شدن", "lookup_key": "شدن", "readings": [{"reading_id": "shudan_1", "vocalised_urdu": "شُدَن", "devanagari": "शुदन", "roman": "shudan", "pos": "verb_inf", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "وجہ", "lookup_key": "وجہ", "readings": [{"reading_id": "vajh_1", "vocalised_urdu": "وَجْہ", "devanagari": "वजह", "roman": "vaj.h", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "کیا", "lookup_key": "کیا", "readings": [
+      {"reading_id": "kya_1", "vocalised_urdu": "کْیا", "devanagari": "क्या", "roman": "kyā", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "what", "source": "harf_seed_m4"},
+      {"reading_id": "kiya_2", "vocalised_urdu": "کِیا", "devanagari": "किया", "roman": "kiyā", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "did", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "کہیں", "lookup_key": "کہیں", "readings": [{"reading_id": "kahen_1", "vocalised_urdu": "کَہیں", "devanagari": "कहें", "roman": "kaheñ", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "کی", "lookup_key": "کی", "readings": [{"reading_id": "ki_1", "vocalised_urdu": "کِی", "devanagari": "की", "roman": "kī", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "کے", "lookup_key": "کے", "readings": [{"reading_id": "ke_1", "vocalised_urdu": "کے", "devanagari": "के", "roman": "ke", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "کا", "lookup_key": "کا", "readings": [{"reading_id": "ka_1", "vocalised_urdu": "کا", "devanagari": "का", "roman": "kā", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "کو", "lookup_key": "کو", "readings": [{"reading_id": "ko_1", "vocalised_urdu": "کو", "devanagari": "को", "roman": "ko", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "میں", "lookup_key": "میں", "readings": [
+      {"reading_id": "men_1", "vocalised_urdu": "میں", "devanagari": "में", "roman": "meñ", "pos": "postp", "etymology": "Indo-Aryan", "gloss_hint": "in", "source": "harf_seed_m4"},
+      {"reading_id": "main_2", "vocalised_urdu": "مَیں", "devanagari": "मैं", "roman": "maiñ", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "I", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "سے", "lookup_key": "سے", "readings": [{"reading_id": "se_1", "vocalised_urdu": "سے", "devanagari": "से", "roman": "se", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "پر", "lookup_key": "پر", "readings": [
+      {"reading_id": "par_1", "vocalised_urdu": "پَر", "devanagari": "पर", "roman": "par", "pos": "postp", "etymology": "Indo-Aryan", "gloss_hint": "on/but/wing", "source": "harf_seed_m4"},
+      {"reading_id": "pur_2", "vocalised_urdu": "پُر", "devanagari": "पुर", "roman": "pur", "pos": "adj", "etymology": "Persian", "gloss_hint": "full", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "تو", "lookup_key": "تو", "readings": [
+      {"reading_id": "to_1", "vocalised_urdu": "تو", "devanagari": "तो", "roman": "to", "pos": "part", "etymology": "Indo-Aryan", "source": "harf_seed_m4"},
+      {"reading_id": "tu_2", "vocalised_urdu": "تُو", "devanagari": "तू", "roman": "tū", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "ہو", "lookup_key": "ہو", "readings": [{"reading_id": "ho_1", "vocalised_urdu": "ہو", "devanagari": "हो", "roman": "ho", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "ہے", "lookup_key": "ہے", "readings": [{"reading_id": "hai_1", "vocalised_urdu": "ہے", "devanagari": "है", "roman": "hai", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "ہیں", "lookup_key": "ہیں", "readings": [{"reading_id": "hain_1", "vocalised_urdu": "ہیں", "devanagari": "हैं", "roman": "haiñ", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "نہیں", "lookup_key": "نہیں", "readings": [{"reading_id": "nahin_1", "vocalised_urdu": "نَہیں", "devanagari": "नहीं", "roman": "nahīñ", "pos": "adv", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "تم", "lookup_key": "تم", "readings": [{"reading_id": "tum_1", "vocalised_urdu": "تُم", "devanagari": "तुम", "roman": "tum", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "ہم", "lookup_key": "ہم", "readings": [{"reading_id": "ham_1", "vocalised_urdu": "ہَم", "devanagari": "हम", "roman": "ham", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "وہ", "lookup_key": "وہ", "readings": [{"reading_id": "vo_1", "vocalised_urdu": "وہ", "devanagari": "वो", "roman": "vo", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "یہ", "lookup_key": "یہ", "readings": [{"reading_id": "ye_1", "vocalised_urdu": "یہ", "devanagari": "ये", "roman": "ye", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "جو", "lookup_key": "جو", "readings": [{"reading_id": "jo_1", "vocalised_urdu": "جو", "devanagari": "जो", "roman": "jo", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "اس", "lookup_key": "اس", "readings": [
+      {"reading_id": "us_1", "vocalised_urdu": "اُس", "devanagari": "उस", "roman": "us", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "that", "source": "harf_seed_m4"},
+      {"reading_id": "is_2", "vocalised_urdu": "اِس", "devanagari": "इस", "roman": "is", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "this", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "ان", "lookup_key": "ان", "readings": [
+      {"reading_id": "un_1", "vocalised_urdu": "اُن", "devanagari": "उन", "roman": "un", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"},
+      {"reading_id": "in_2", "vocalised_urdu": "اِن", "devanagari": "इन", "roman": "in", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "بھی", "lookup_key": "بھی", "readings": [{"reading_id": "bhi_1", "vocalised_urdu": "بھی", "devanagari": "भी", "roman": "bhī", "pos": "part", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "اب", "lookup_key": "اب", "readings": [{"reading_id": "ab_1", "vocalised_urdu": "اَب", "devanagari": "अब", "roman": "ab", "pos": "adv", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "کب", "lookup_key": "کب", "readings": [{"reading_id": "kab_1", "vocalised_urdu": "کَب", "devanagari": "कब", "roman": "kab", "pos": "adv", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "سب", "lookup_key": "سب", "readings": [{"reading_id": "sab_1", "vocalised_urdu": "سَب", "devanagari": "सब", "roman": "sab", "pos": "pron", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "جب", "lookup_key": "جب", "readings": [{"reading_id": "jab_1", "vocalised_urdu": "جَب", "devanagari": "जब", "roman": "jab", "pos": "adv", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "دیکھو", "lookup_key": "دیکھو", "readings": [{"reading_id": "dekho_1", "vocalised_urdu": "دیکھو", "devanagari": "देखो", "roman": "dekho", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "آئینے", "lookup_key": "آئینے", "readings": [{"reading_id": "aine_1", "vocalised_urdu": "آئینے", "devanagari": "आईने", "roman": "ā.īne", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "پیارے", "lookup_key": "پیارے", "readings": [
+      {"reading_id": "piyare_1", "vocalised_urdu": "پِیارے", "devanagari": "पियारे", "roman": "piyāre", "pos": "adj", "etymology": "Indo-Aryan", "gloss_hint": "poetic expansion", "source": "harf_seed_m4"},
+      {"reading_id": "pyare_2", "vocalised_urdu": "پْیارے", "devanagari": "प्यारे", "roman": "pyāre", "pos": "adj", "etymology": "Indo-Aryan", "gloss_hint": "standard", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "ہوا", "lookup_key": "ہوا", "readings": [
+      {"reading_id": "hava_1", "vocalised_urdu": "ہَوا", "devanagari": "हवा", "roman": "havā", "pos": "noun", "etymology": "Arabic", "gloss_hint": "wind/air", "source": "harf_seed_m4"},
+      {"reading_id": "hua_2", "vocalised_urdu": "ہُوا", "devanagari": "हुआ", "roman": "huā", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "happened", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "علم", "lookup_key": "علم", "readings": [
+      {"reading_id": "ilm_1", "vocalised_urdu": "عِلْم", "devanagari": "इल्म", "roman": "ilm", "pos": "noun", "etymology": "Arabic", "gloss_hint": "knowledge", "source": "harf_seed_m4"},
+      {"reading_id": "alam_2", "vocalised_urdu": "عَلَم", "devanagari": "अलम", "roman": "alam", "pos": "noun", "etymology": "Arabic", "gloss_hint": "flag/banner", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "شب", "lookup_key": "شب", "readings": [{"reading_id": "shab_1", "vocalised_urdu": "شَب", "devanagari": "शब", "roman": "shab", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "روز", "lookup_key": "روز", "readings": [{"reading_id": "roz_1", "vocalised_urdu": "روز", "devanagari": "रोज़", "roman": "roz", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "غم", "lookup_key": "غم", "readings": [{"reading_id": "gham_1", "vocalised_urdu": "غَم", "devanagari": "ग़म", "roman": "ġham", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "عشق", "lookup_key": "عشق", "readings": [{"reading_id": "ishq_1", "vocalised_urdu": "عِشْق", "devanagari": "इश्क़", "roman": "ishq", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "حسن", "lookup_key": "حسن", "readings": [
+      {"reading_id": "husn_1", "vocalised_urdu": "حُسْن", "devanagari": "हुस्न", "roman": "husn", "pos": "noun", "etymology": "Arabic", "gloss_hint": "beauty", "source": "harf_seed_m4"},
+      {"reading_id": "hasan_2", "vocalised_urdu": "حَسَن", "devanagari": "हसन", "roman": "hasan", "pos": "noun", "etymology": "Arabic", "gloss_hint": "name/good", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "چشم", "lookup_key": "چشم", "readings": [{"reading_id": "chashm_1", "vocalised_urdu": "چَشْم", "devanagari": "चश्म", "roman": "chashm", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "نور", "lookup_key": "نور", "readings": [{"reading_id": "noor_1", "vocalised_urdu": "نُور", "devanagari": "नूर", "roman": "nūr", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "محبت", "lookup_key": "محبت", "readings": [
+      {"reading_id": "mohabbat_1", "vocalised_urdu": "مُحَبّت", "devanagari": "मोहब्बत", "roman": "mohabbat", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"},
+      {"reading_id": "muhabbat_2", "vocalised_urdu": "مُحَبّت", "devanagari": "मुहब्बत", "roman": "muhabbat", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "خوش", "lookup_key": "خوش", "readings": [{"reading_id": "khush_1", "vocalised_urdu": "خُوش", "devanagari": "ख़ुश", "roman": "ḳhush", "pos": "adj", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "شاد", "lookup_key": "شاد", "readings": [{"reading_id": "shad_1", "vocalised_urdu": "شاد", "devanagari": "शाद", "roman": "shād", "pos": "adj", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "گل", "lookup_key": "گل", "readings": [
+      {"reading_id": "gul_1", "vocalised_urdu": "گُل", "devanagari": "गुल", "roman": "gul", "pos": "noun", "etymology": "Persian", "gloss_hint": "flower", "source": "harf_seed_m4"},
+      {"reading_id": "gil_2", "vocalised_urdu": "گِل", "devanagari": "गिल", "roman": "gil", "pos": "noun", "etymology": "Persian", "gloss_hint": "clay", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "یقین", "lookup_key": "یقین", "readings": [{"reading_id": "yaqin_1", "vocalised_urdu": "یَقِین", "devanagari": "यक़ीन", "roman": "yaqīn", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "غالب", "lookup_key": "غالب", "readings": [{"reading_id": "ghalib_1", "vocalised_urdu": "غالِب", "devanagari": "ग़ालिब", "roman": "ġhālib", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "پانی", "lookup_key": "پانی", "readings": [{"reading_id": "pani_1", "vocalised_urdu": "پانی", "devanagari": "पानी", "roman": "pānī", "pos": "noun", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "شام", "lookup_key": "شام", "readings": [{"reading_id": "sham_1", "vocalised_urdu": "شام", "devanagari": "शाम", "roman": "shām", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "صبح", "lookup_key": "صبح", "readings": [{"reading_id": "subh_1", "vocalised_urdu": "صُبْح", "devanagari": "सुबह", "roman": "sub.h", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "جہاں", "lookup_key": "جہاں", "readings": [{"reading_id": "jahan_1", "vocalised_urdu": "جَہاں", "devanagari": "जहाँ", "roman": "jahāñ", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "مکاں", "lookup_key": "مکاں", "readings": [{"reading_id": "makan_1", "vocalised_urdu": "مَکاں", "devanagari": "मकाँ", "roman": "makāñ", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "دعا", "lookup_key": "دعا", "readings": [{"reading_id": "dua_1", "vocalised_urdu": "دُعا", "devanagari": "दुआ", "roman": "duā", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "نظر", "lookup_key": "نظر", "readings": [{"reading_id": "nazar_1", "vocalised_urdu": "نَظَر", "devanagari": "नज़र", "roman": "nazar", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "بزم", "lookup_key": "بزم", "readings": [{"reading_id": "bazm_1", "vocalised_urdu": "بَزْم", "devanagari": "बज़्म", "roman": "bazm", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "شوق", "lookup_key": "شوق", "readings": [{"reading_id": "shauq_1", "vocalised_urdu": "شَوْق", "devanagari": "शौक़", "roman": "shauq", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "ذوق", "lookup_key": "ذوق", "readings": [{"reading_id": "zauq_1", "vocalised_urdu": "ذَوْق", "devanagari": "ज़ौक़", "roman": "zauq", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "کتاب", "lookup_key": "کتاب", "readings": [{"reading_id": "kitab_1", "vocalised_urdu": "کِتاب", "devanagari": "किताब", "roman": "kitāb", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "در", "lookup_key": "در", "readings": [
+      {"reading_id": "dar_1", "vocalised_urdu": "دَر", "devanagari": "दर", "roman": "dar", "pos": "noun", "etymology": "Persian", "gloss_hint": "door/in", "source": "harf_seed_m4"},
+      {"reading_id": "dur_2", "vocalised_urdu": "دُر", "devanagari": "दुर", "roman": "dur", "pos": "noun", "etymology": "Arabic", "gloss_hint": "pearl", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "بر", "lookup_key": "بر", "readings": [
+      {"reading_id": "bar_1", "vocalised_urdu": "بَر", "devanagari": "बर", "roman": "bar", "pos": "prep", "etymology": "Persian", "gloss_hint": "on/chest", "source": "harf_seed_m4"},
+      {"reading_id": "bur_2", "vocalised_urdu": "بُر", "devanagari": "बुर", "roman": "bur", "pos": "verb", "etymology": "Persian", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "و", "lookup_key": "و", "readings": [
+      {"reading_id": "waw_atf", "vocalised_urdu": "و", "devanagari": "ओ", "roman": "o", "pos": "conj", "etymology": "Persian", "gloss_hint": "atf connector", "source": "harf_seed_m4"},
+      {"reading_id": "waw_va", "vocalised_urdu": "وَ", "devanagari": "व", "roman": "va", "pos": "conj", "etymology": "Arabic", "gloss_hint": "and", "source": "harf_seed_m4"}
+    ]},
+    {"urdu": "اور", "lookup_key": "اور", "readings": [{"reading_id": "aur_1", "vocalised_urdu": "اَور", "devanagari": "और", "roman": "aur", "pos": "conj", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "خاک", "lookup_key": "خاک", "readings": [{"reading_id": "khak_1", "vocalised_urdu": "خاک", "devanagari": "ख़ाक", "roman": "ḳhāk", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "باد", "lookup_key": "باد", "readings": [{"reading_id": "bad_1", "vocalised_urdu": "باد", "devanagari": "बाद", "roman": "bād", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "ابر", "lookup_key": "ابر", "readings": [{"reading_id": "abr_1", "vocalised_urdu": "اَبْر", "devanagari": "अब्र", "roman": "abr", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "ڈوبنا", "lookup_key": "ڈوبنا", "readings": [{"reading_id": "dubna_1", "vocalised_urdu": "ڈُوبْنا", "devanagari": "डूबना", "roman": "ḍūbnā", "pos": "verb_inf", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "پھول", "lookup_key": "پھول", "readings": [{"reading_id": "phul_1", "vocalised_urdu": "پھُول", "devanagari": "फूल", "roman": "phūl", "pos": "noun", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "گھر", "lookup_key": "گھر", "readings": [{"reading_id": "ghar_1", "vocalised_urdu": "گھَر", "devanagari": "घर", "roman": "ghar", "pos": "noun", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "سفر", "lookup_key": "سفر", "readings": [{"reading_id": "safar_1", "vocalised_urdu": "سَفَر", "devanagari": "सफ़र", "roman": "safar", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "خبر", "lookup_key": "خبر", "readings": [{"reading_id": "khabar_1", "vocalised_urdu": "خَبَر", "devanagari": "ख़बर", "roman": "ḳhabar", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "قلم", "lookup_key": "قلم", "readings": [{"reading_id": "qalam_1", "vocalised_urdu": "قَلَم", "devanagari": "क़लम", "roman": "qalam", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "زخم", "lookup_key": "زخم", "readings": [{"reading_id": "zakhm_1", "vocalised_urdu": "زَخْم", "devanagari": "ज़ख़्म", "roman": "zaḳhm", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "جگر", "lookup_key": "جگر", "readings": [{"reading_id": "jigar_1", "vocalised_urdu": "جِگَر", "devanagari": "जिगर", "roman": "jigar", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "آرزو", "lookup_key": "آرزو", "readings": [{"reading_id": "arzu_1", "vocalised_urdu": "آرزُو", "devanagari": "आरज़ू", "roman": "ārzū", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "خدا", "lookup_key": "خدا", "readings": [{"reading_id": "khuda_1", "vocalised_urdu": "خُدا", "devanagari": "ख़ुदा", "roman": "ḳhudā", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "نغمہ", "lookup_key": "نغمہ", "readings": [{"reading_id": "naghma_1", "vocalised_urdu": "نَغْمَہ", "devanagari": "नग़्मा", "roman": "naġhma", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "گئے", "lookup_key": "گئے", "readings": [{"reading_id": "gae_1", "vocalised_urdu": "گَئے", "devanagari": "गए", "roman": "ga.e", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "حال", "lookup_key": "حال", "readings": [{"reading_id": "hal_1", "vocalised_urdu": "حال", "devanagari": "हाल", "roman": "hāl", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
+    {"urdu": "تلاش", "lookup_key": "تلاش", "readings": [{"reading_id": "talash_1", "vocalised_urdu": "تَلاش", "devanagari": "तलाश", "roman": "talāsh", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]}
+  ]
+}
