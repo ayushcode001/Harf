@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M1 — Prior Art, Linguistic Research & Architecture Feasibility (complete).**
-Next milestone: **M2 — Linguistic Specification & Shared IR Schema**.
+**Current milestone: M3 — HarfBench Dataset Engineering, Editorial Standardisation & Deterministic Evaluation Infrastructure (complete).**
+Next milestone: **M4 — Baselines (E0–E2), Token Factory & Prism Verification**.
 The transliteration engine itself is **not yet implemented** (planned for M5).
 
 ## Repository Layout
@@ -98,3 +98,5 @@ Requires `SARVAM_API_KEY` in your local `.env` or shell environment. Sends a sin
 - [API Budget](docs/budget.md)
 - [Decision Log](docs/decision_log.md)
 - [M1 Research Suite](docs/research/README.md) ([Executive Summary](docs/research/10_m1_executive_summary.md))
+- [Harf Transliteration Standard v1.0 (Provisional)](docs/harf_transliteration_standard.md)
+- [HarfBench Specification](docs/harfbench_specification.md) | [Annotation Guidelines](docs/annotation_guidelines.md) | [Metrics Reference](docs/metrics_reference.md) | [Error Taxonomy](docs/error_taxonomy.md)

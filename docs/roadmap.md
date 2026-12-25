@@ -15,9 +15,9 @@
 
 - **M0 — Environment & repository setup**: Audit, venv, structure, skills, security, CI, Sarvam 105B smoke test. *(Completed — `d1a49b6` pushed to GitHub)*
 - **M1 — Prior art & linguistic resources**: Survey systems, papers, libraries, lexicons, licensing, limitations, and architecture feasibility. *(Completed — see `docs/research/README.md`)*
-- **M2 — Linguistic specification**: Vowel inventory, Izāfat & compound rules, Romanisation, shared pronunciation schema. *(Next)*
-- **M3 — Evaluation dataset**: Sourced, human-reviewed, annotated, poem-level dev/test split, metrics.
-- **M4 — Baselines**: Rule-based (B0), direct `sarvam-105b` (B1), Token Factory (B2), error analysis.
+- **M2 — Linguistic specification**: Vowel inventory, Izāfat & compound rules, Romanisation, shared pronunciation schema. *(Completed — `88111ba`)*
+- **M3 — Evaluation dataset**: Sourced, human-reviewed, annotated, poem-level dev/test split, metrics. *(Completed infrastructure — HarfBench v1.0, adapter, review TSV, 4-layer metrics, CLI, synthetic tests; human review of private pack pending)*
+- **M4 — Baselines**: Rule-based (B0), direct `sarvam-105b` (B1), Token Factory (B2), error analysis. *(Next)*
 - **M5 — Hybrid transliteration engine**: Candidate generation, contextual decisions, validation, deterministic renderers, cross-script consistency.
 - **M6 — Evaluation & refinement**: Held-out evaluation, regressions, error fixes, latency & cost analysis.
 - **M7 — User interface**: Minimal responsive reading UI, Urdu input, dual-script output, copy actions, ambiguity indicators.

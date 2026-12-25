@@ -2,11 +2,21 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M2 — Linguistic Specification & Shared IR Schema (**complete; local commit created**)
+- **Current milestone**: M3 — HarfBench Dataset Engineering, Editorial Standardisation & Deterministic Evaluation Infrastructure (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M3 — Evaluation Dataset (HarfBench) & Metrics
+- **Next recommended milestone**: M4 — Baselines (E0–E2), Token Factory & Prism Verification
 
-## Completed (M2)
+## Completed (M3)
+- Provisional editorial standard documented in `docs/harf_transliteration_standard.md` (`1.0.0-provisional`, subject to owner review).
+- Implemented typed HarfBench v1.0 schemas (`evaluation/schemas/dataset.py`, `evaluation/schemas/evaluation.py`), local private-reference adapter (`evaluation/adapters/private_reference.py`), UTF-8-BOM formula-safe TSV review workflow (`evaluation/adapters/review_workflow.py`), and poem-level duplicate/leakage auditor (`evaluation/adapters/splits.py`).
+- Implemented deterministic 4-layer metrics engine (`evaluation/metrics/core.py`: Orthographic, Phonological, source-aligned Grammatical boundaries + confusion matrix, Structural integrity, Uncertainty/coverage) and timestamp-free JSON/Markdown reporting (`evaluation/reporting/report.py`).
+- Implemented offline CLI (`evaluation/cli.py`: `validate`, `export-review`, `import-review`, `audit-splits`, `evaluate`).
+- Created synthetic public demo fixtures (`evaluation/fixtures/`) and 15 comprehensive test functions covering all 28 required scenarios (`evaluation/tests/test_harfbench.py`).
+- Generated gitignored private derived artefacts under `data/private/harfbench/` (`derived/harfbench_raw.json`, `reviews/review_sheet.tsv`). Original `data/private/Harf_Reference/` unchanged.
+- Completed small public lexicon spot-check (Kaikki.org Urdu & `qmmughal/urdu-open-lexicon` metadata): confirmed useful IPA/etymology/homograph flags and inconsistent dictionary Romanisation.
+- Zero live API calls (`₹0.00` spend), zero frontend changes, zero production transliteration engine code.
+
+## Completed (M2 — local commit `88111ba`)
 - Verified `data/private/Harf_Reference/` is ignored by `.gitignore:36:data/private/` and never staged/uploaded. Audited structure & aggregates locally: `114` unique lines, `57` ordered couplets, `20` standalone shers, `5` ghazals (`9/9/6/9/4`), `4` unpaired PNGs, `0` literal connector mismatches (`-e-`/`-ए-`: `61/61`, `-o-`/`-ओ-`: `12/12`). Qualitative inspection strictly limited to `S07`, `S09`, `G02-C05`, `G04-C02`.
 - Formalised editorial policy in `docs/linguistic_specification.md` (four-layer separation, code-point span contract + JS UTF-16 note, preservation of case/dots/diacritics/hamza/takhallus, `aa↔ā`/`ii↔ī`/`uu↔ū` equivalence caveats, unresolved decisions list).
 - Implemented minimal source-aligned Pydantic v2 IR schema in `backend/app/schemas/ir.py` (`CodePointSpan`, `PhonemicFeatures`, `ReadingCandidate`, `SourceToken`, `BoundaryLink`, `MisraIR`, `SherIR`, 5-class `BoundaryType`, traceable `connector_token_id`, cross-line link guard, Perso-Arabic leakage guard, optional metre).
@@ -38,7 +48,7 @@
 - **`Harf_Hackathon_Guide.docx`**: Not found in workspace directory.
 - **Dev-only npm advisories (5)**: `@vitest/mocker` (moderate), `parse5` ← `jsdom` (high), `tinypool` ← `vitest` (critical). Zero non-breaking fixes exist; fixes require breaking major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`). Not shipped to production.
 - **Raw LLM output limitation observed**: In the `sarvam-105b` smoke test, the model correctly identified Izāfat (`-e-`) but mixed Nastaliq into the Devanagari field and wrote `janbish` instead of `jumbish` — reinforcing why deterministic rendering + structured validation are needed in M5.
-- **Not pushed yet**: M1 (`9191b3f`) and M2 commits await explicit user permission before pushing to GitHub.
+- **Not pushed yet**: M1 (`9191b3f`), M2 (`88111ba`), and M3 commits await explicit user permission before pushing to GitHub.
 
 ## Confirmed Architecture Decisions
 - Monorepo layout (`backend/`, `frontend/`, `data/`, `evaluation/`, `docs/`, `scripts/`, `.agents/skills/`).
@@ -61,4 +71,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹0.015407 ex-GST** (M0: 3 smoke calls; **M1: ₹0.00**; **M2: ₹0.00**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹0.015407 ex-GST** (M0: 3 smoke calls; **M1–M3: ₹0.00**; actual Indus billing not yet reconciled).

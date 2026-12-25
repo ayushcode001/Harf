@@ -55,7 +55,9 @@ Verified locally on `data/private/Harf_Reference/` (excluded from Git; zero priv
 - Aggregate clues: `51` lines contain literal `aa`/`ii`/`uu`; `108` contain macron `ā`/`ī`/`ū`; `4` contain explicit Urdu diacritics; `12` contain standalone `و`; `38` contain hamza forms.
 - Qualitative development-only groups inspected: `S07`, `S09`, `G02-C05`, `G04-C02`. All remaining groups stay unassigned pending provenance & human review.
 
-## 7. Unresolved Editorial Decisions (For Project Owner Review Before M3/M5)
+## 7. Unresolved Editorial Decisions (For Project Owner Review Before M4/M5)
+
+*Working provisional defaults for M3 are documented in [harf_transliteration_standard.md](harf_transliteration_standard.md) (`1.0.0-provisional`). Confirm or amend:*
 
 1. **Canonical Roman retroflexes**: Choose one canonical output (`ḍ`/`ṭ` vs `D`/`T`) while keeping supplied variants in `alternatives`.
 2. **Canonical Roman long vowels**: Standardise exclusively on macrons (`ā`/`ī`/`ū`) vs tolerating `aa`/`ii`/`uu` in accepted alternatives.

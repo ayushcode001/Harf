@@ -28,7 +28,7 @@
 
 ## Dataset & Leakage Prevention
 
-See full ablation ladder (`E0–E10`), exact denominators, and error taxonomy in [docs/research/07_experiment_design.md](research/07_experiment_design.md) and HarfBench schema in [docs/research/08_dataset_design.md](research/08_dataset_design.md).
+See full ablation ladder (`E0–E10`), exact denominators, and error taxonomy in [docs/research/07_experiment_design.md](research/07_experiment_design.md), HarfBench v1.0 schema & split rules in [docs/harfbench_specification.md](harfbench_specification.md), metric formulas in [docs/metrics_reference.md](metrics_reference.md), reviewer steps in [docs/annotation_guidelines.md](annotation_guidelines.md), and error codes in [docs/error_taxonomy.md](error_taxonomy.md).
 
 - **Initial goal**: 30–50 human-reviewed couplets (stretch: 100–200 if quality permits).
 - **Do not download datasets during M0/M1.**

@@ -23,10 +23,10 @@ jobs:
         run: uv sync --python 3.12 --frozen
 
       - name: Run Ruff lint
-        run: uv run ruff check backend scripts
+        run: uv run ruff check backend scripts evaluation
 
       - name: Run Ruff format check
-        run: uv run ruff format --check backend scripts
+        run: uv run ruff format --check backend scripts evaluation
 
       - name: Run offline pytest suite
         run: uv run pytest -v

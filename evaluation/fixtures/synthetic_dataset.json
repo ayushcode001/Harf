@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "harfbench_synthetic_demo_v1",
+  "standard_version": "1.0.0-provisional",
+  "description": "Public author-created synthetic fixture strictly for testing M3 evaluation CLI. Never represents real Harf accuracy.",
+  "is_synthetic": true,
+  "samples": [
+    {
+      "sample_id": "SYN-01",
+      "poem_group_id": "SYN_P1",
+      "source_id": "synthetic_m3",
+      "permission_status": "synthetic_public",
+      "split": "development",
+      "sher_id": "SYN-01",
+      "misra_ids": ["SYN-01-L1", "SYN-01-L2"],
+      "raw_urdu": "نورِ چشم دل\nشب و روز خوش",
+      "supplied_devanagari": "नूर-ए-चश्म-ए-दिल\nशब-ओ-रोज़ ख़ुश",
+      "supplied_roman": "nūr-e-chashm-e-dil\nshab-o-roz ḳhush",
+      "canonical_devanagari": "नूर-ए-चश्म-ए-दिल\nशब-ओ-रोज़ ख़ुश",
+      "canonical_roman": "nūr-e-chashm-e-dil\nshab-o-roz ḳhush",
+      "annotation_status": "ACCEPTED",
+      "misras": [
+        {
+          "line_id": "SYN-01-L1",
+          "order": 1,
+          "raw_urdu": "نورِ چشم دل",
+          "supplied_devanagari": "नूर-ए-चश्म-ए-दिल",
+          "supplied_roman": "nūr-e-chashm-e-dil",
+          "canonical_devanagari": "नूर-ए-चश्म-ए-दिल",
+          "canonical_roman": "nūr-e-chashm-e-dil",
+          "tokens": [
+            {"token_id": "t1", "line_id": "SYN-01-L1", "span": {"start": 0, "end": 4}, "raw_surface": "نورِ", "lookup_key": "نور"},
+            {"token_id": "t2", "line_id": "SYN-01-L1", "span": {"start": 5, "end": 8}, "raw_surface": "چشم", "lookup_key": "چشم"},
+            {"token_id": "t3", "line_id": "SYN-01-L1", "span": {"start": 9, "end": 11}, "raw_surface": "دل", "lookup_key": "دل"}
+          ],
+          "boundaries": [
+            {"boundary_id": "b1", "line_id": "SYN-01-L1", "from_token_id": "t1", "to_token_id": "t2", "boundary_type": "IZAFAT", "evidence": ["EXPLICIT_MARK"]},
+            {"boundary_id": "b2", "line_id": "SYN-01-L1", "from_token_id": "t2", "to_token_id": "t3", "boundary_type": "IZAFAT", "evidence": ["LEXICON"]}
+          ]
+        },
+        {
+          "line_id": "SYN-01-L2",
+          "order": 2,
+          "raw_urdu": "شب و روز خوش",
+          "supplied_devanagari": "शब-ओ-रोज़ ख़ुश",
+          "supplied_roman": "shab-o-roz ḳhush",
+          "canonical_devanagari": "शब-ओ-रोज़ ख़ुश",
+          "canonical_roman": "shab-o-roz ḳhush",
+          "tokens": [
+            {"token_id": "t4", "line_id": "SYN-01-L2", "span": {"start": 0, "end": 2}, "raw_surface": "شب", "lookup_key": "شب"},
+            {"token_id": "t5", "line_id": "SYN-01-L2", "span": {"start": 3, "end": 4}, "raw_surface": "و", "lookup_key": "و", "is_written_conjunction": true},
+            {"token_id": "t6", "line_id": "SYN-01-L2", "span": {"start": 5, "end": 8}, "raw_surface": "روز", "lookup_key": "روز"},
+            {"token_id": "t7", "line_id": "SYN-01-L2", "span": {"start": 9, "end": 12}, "raw_surface": "خوش", "lookup_key": "خوش"}
+          ],
+          "boundaries": [
+            {"boundary_id": "b3", "line_id": "SYN-01-L2", "from_token_id": "t4", "to_token_id": "t6", "boundary_type": "ATF", "connector_token_id": "t5", "evidence": ["EXPLICIT_MARK"]},
+            {"boundary_id": "b4", "line_id": "SYN-01-L2", "from_token_id": "t6", "to_token_id": "t7", "boundary_type": "SPACE", "evidence": ["RULE"]}
+          ]
+        }
+      ]
+    },
+    {
+      "sample_id": "SYN-02",
+      "poem_group_id": "SYN_P2",
+      "source_id": "synthetic_m3",
+      "permission_status": "synthetic_public",
+      "split": "development",
+      "sher_id": "SYN-02",
+      "misra_ids": ["SYN-02-L1", "SYN-02-L2"],
+      "raw_urdu": "دل شاد خوں\nپانی گاہ",
+      "supplied_devanagari": "दिल-शाद ख़ूँ\nपानी गाह",
+      "supplied_roman": "dil-shād ḳhūñ\npānī gāh",
+      "canonical_devanagari": "दिल-शाद ख़ूँ\nपानी गाह",
+      "canonical_roman": "dil-shād ḳhūñ\npānī gāh",
+      "annotation_status": "ACCEPTED",
+      "misras": [
+        {
+          "line_id": "SYN-02-L1",
+          "order": 1,
+          "raw_urdu": "دل شاد خوں",
+          "supplied_devanagari": "दिल-शाद ख़ूँ",
+          "supplied_roman": "dil-shād ḳhūñ",
+          "canonical_devanagari": "दिल-शाद ख़ूँ",
+          "canonical_roman": "dil-shād ḳhūñ",
+          "tokens": [
+            {"token_id": "u1", "line_id": "SYN-02-L1", "span": {"start": 0, "end": 2}, "raw_surface": "دل", "lookup_key": "دل"},
+            {"token_id": "u2", "line_id": "SYN-02-L1", "span": {"start": 3, "end": 6}, "raw_surface": "شاد", "lookup_key": "شاد"},
+            {"token_id": "u3", "line_id": "SYN-02-L1", "span": {"start": 7, "end": 10}, "raw_surface": "خوں", "lookup_key": "خوں"}
+          ],
+          "boundaries": [
+            {"boundary_id": "bu1", "line_id": "SYN-02-L1", "from_token_id": "u1", "to_token_id": "u2", "boundary_type": "COMPOUND", "evidence": ["LEXICON"]},
+            {"boundary_id": "bu2", "line_id": "SYN-02-L1", "from_token_id": "u2", "to_token_id": "u3", "boundary_type": "SPACE", "evidence": ["RULE"]}
+          ]
+        },
+        {
+          "line_id": "SYN-02-L2",
+          "order": 2,
+          "raw_urdu": "پانی گاہ",
+          "supplied_devanagari": "पानी गाह",
+          "supplied_roman": "pānī gāh",
+          "canonical_devanagari": "पानी गाह",
+          "canonical_roman": "pānī gāh",
+          "tokens": [
+            {"token_id": "u4", "line_id": "SYN-02-L2", "span": {"start": 0, "end": 4}, "raw_surface": "پانی", "lookup_key": "پانی"},
+            {"token_id": "u5", "line_id": "SYN-02-L2", "span": {"start": 5, "end": 8}, "raw_surface": "گاہ", "lookup_key": "گاہ"}
+          ],
+          "boundaries": [
+            {"boundary_id": "bu3", "line_id": "SYN-02-L2", "from_token_id": "u4", "to_token_id": "u5", "boundary_type": "SPACE", "evidence": ["RULE"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

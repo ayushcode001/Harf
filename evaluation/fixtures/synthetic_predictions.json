@@ -1,0 +1,29 @@
+{
+  "baseline_id": "synthetic_demo_pred",
+  "model_id": "none_offline_fixture",
+  "predictions": [
+    {
+      "sample_id": "SYN-01",
+      "status": "OK",
+      "predicted_devanagari": "नूर-ए-चश्म-ए-दिल\nशब-ओ-रोज़ ख़ुश",
+      "predicted_roman": "nūr-e-chashm-e-dil\nshab-o-roz ḳhush",
+      "predicted_boundaries": [
+        {"boundary_id": "b1", "line_id": "SYN-01-L1", "from_token_id": "t1", "to_token_id": "t2", "boundary_type": "IZAFAT"},
+        {"boundary_id": "b2", "line_id": "SYN-01-L1", "from_token_id": "t2", "to_token_id": "t3", "boundary_type": "IZAFAT"},
+        {"boundary_id": "b3", "line_id": "SYN-01-L2", "from_token_id": "t4", "to_token_id": "t6", "boundary_type": "ATF", "connector_token_id": "t5"},
+        {"boundary_id": "b4", "line_id": "SYN-01-L2", "from_token_id": "t6", "to_token_id": "t7", "boundary_type": "SPACE"}
+      ]
+    },
+    {
+      "sample_id": "SYN-02",
+      "status": "OK",
+      "predicted_devanagari": "दिल-ए-शाद खूं\nपानी गाह",
+      "predicted_roman": "dil-e-shād khūñ\npānī gāh",
+      "predicted_boundaries": [
+        {"boundary_id": "bu1", "line_id": "SYN-02-L1", "from_token_id": "u1", "to_token_id": "u2", "boundary_type": "IZAFAT"},
+        {"boundary_id": "bu2", "line_id": "SYN-02-L1", "from_token_id": "u2", "to_token_id": "u3", "boundary_type": "SPACE"},
+        {"boundary_id": "bu3", "line_id": "SYN-02-L2", "from_token_id": "u4", "to_token_id": "u5", "boundary_type": "SPACE"}
+      ]
+    }
+  ]
+}
