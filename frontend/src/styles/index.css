@@ -1,24 +1,264 @@
 @import "tailwindcss";
 
+/*
+ * Harf Design Tokens — Recommended Blend:
+ *   Light default: Design A (Contemporary Literary — ivory, charcoal, burgundy)
+ *   Dark mode:     Design C (Technical Literary — graphite, warm off-white, emerald & amber)
+ * Uses Modern Web Guidance `<meta name="color-scheme">` syncing + `light-dark()`.
+ */
 :root {
-  --bg-ivory: #f8f5ef;
-  --text-charcoal: #221f1c;
-  --accent-burgundy: #6b2434;
-  --border-muted: #dfd7ca;
+  color-scheme: light dark;
+
+  --harf-bg: #f7f3ec;
+  --harf-surface: #efeae0;
+  --harf-surface-elevated: #fcfaf6;
+  --harf-ink: #1e1b18;
+  --harf-ink-secondary: #5c534b;
+  --harf-ink-placeholder: #8a7f73;
+  --harf-accent: #6b2434;
+  --harf-accent-hover: #531a27;
+  --harf-accent-ink: #faf7f2;
+  --harf-accent-soft: rgba(107, 36, 52, 0.1);
+  --harf-compound: #8a5624;
+  --harf-compound-soft: rgba(138, 86, 36, 0.12);
+  --harf-atf: #285b52;
+  --harf-atf-soft: rgba(40, 91, 82, 0.1);
+  --harf-warn: #8a4b10;
+  --harf-warn-soft: rgba(138, 75, 16, 0.11);
+  --harf-error: #8c1d18;
+  --harf-error-soft: rgba(140, 29, 24, 0.08);
+  --harf-rule: #dad0c1;
+  --harf-focus: #6b2434;
+
+  --harf-font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --harf-font-urdu: "Noto Nastaliq Urdu", serif;
+  --harf-font-deva: "Noto Serif Devanagari", serif;
+  --harf-font-roman: "EB Garamond", Georgia, serif;
+  --harf-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --harf-scale: 1;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --harf-bg: #14171a;
+  --harf-surface: #1b1f24;
+  --harf-surface-elevated: #22272e;
+  --harf-ink: #edeae2;
+  --harf-ink-secondary: #a2aab4;
+  --harf-ink-placeholder: #707882;
+  --harf-accent: #52c49a;
+  --harf-accent-hover: #6ad3ab;
+  --harf-accent-ink: #0f1714;
+  --harf-accent-soft: rgba(82, 196, 154, 0.15);
+  --harf-compound: #e3af61;
+  --harf-compound-soft: rgba(227, 175, 97, 0.16);
+  --harf-atf: #76b7e8;
+  --harf-atf-soft: rgba(118, 183, 232, 0.15);
+  --harf-warn: #e5b25d;
+  --harf-warn-soft: rgba(229, 178, 93, 0.14);
+  --harf-error: #f08a80;
+  --harf-error-soft: rgba(240, 138, 128, 0.12);
+  --harf-rule: #2a3037;
+  --harf-focus: #52c49a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) {
+    --harf-bg: #14171a;
+    --harf-surface: #1b1f24;
+    --harf-surface-elevated: #22272e;
+    --harf-ink: #edeae2;
+    --harf-ink-secondary: #a2aab4;
+    --harf-ink-placeholder: #707882;
+    --harf-accent: #52c49a;
+    --harf-accent-hover: #6ad3ab;
+    --harf-accent-ink: #0f1714;
+    --harf-accent-soft: rgba(82, 196, 154, 0.15);
+    --harf-compound: #e3af61;
+    --harf-compound-soft: rgba(227, 175, 97, 0.16);
+    --harf-atf: #76b7e8;
+    --harf-atf-soft: rgba(118, 183, 232, 0.15);
+    --harf-warn: #e5b25d;
+    --harf-warn-soft: rgba(229, 178, 93, 0.14);
+    --harf-error: #f08a80;
+    --harf-error-soft: rgba(240, 138, 128, 0.12);
+    --harf-rule: #2a3037;
+    --harf-focus: #52c49a;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--harf-bg);
+  color: var(--harf-ink);
+  font-family: var(--harf-font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 body {
   margin: 0;
-  background-color: var(--bg-ivory);
-  color: var(--text-charcoal);
-  font-family: "EB Garamond", Georgia, serif;
-  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  background-color: var(--harf-bg);
+  color: var(--harf-ink);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 .font-nastaliq {
-  font-family: "Noto Nastaliq Urdu", serif;
+  font-family: var(--harf-font-urdu);
+  letter-spacing: 0;
 }
 
 .font-devanagari {
-  font-family: "Noto Serif Devanagari", serif;
+  font-family: var(--harf-font-deva);
+}
+
+.font-roman {
+  font-family: var(--harf-font-roman);
+}
+
+.font-mono-label {
+  font-family: var(--harf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Independent optical scales per script (with extra mobile Nastaliq clearance) */
+.harf-verse-urdu {
+  font-family: var(--harf-font-urdu);
+  font-size: calc(1.75rem * var(--harf-scale));
+  line-height: 2.45;
+  direction: rtl;
+  text-align: right;
+  padding: 0.2rem 0.45rem 0.5rem;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+.harf-verse-deva {
+  font-family: var(--harf-font-deva);
+  font-size: calc(1.38rem * var(--harf-scale));
+  line-height: 1.95;
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.harf-verse-roman {
+  font-family: var(--harf-font-roman);
+  font-size: calc(1.48rem * var(--harf-scale));
+  line-height: 1.65;
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 640px) {
+  .harf-verse-urdu {
+    font-size: calc(1.34rem * var(--harf-scale));
+    line-height: 2.42;
+    padding-inline: 0.45rem;
+  }
+  .harf-verse-deva {
+    font-size: calc(1.16rem * var(--harf-scale));
+    line-height: 1.92;
+  }
+  .harf-verse-roman {
+    font-size: calc(1.22rem * var(--harf-scale));
+    line-height: 1.65;
+  }
+}
+
+/* Connector-only linguistic highlights (never distort surrounding shaping) */
+.harf-conn-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: 1.25;
+  padding: 0 2px;
+  border-radius: 2px;
+  cursor: help;
+  touch-action: manipulation;
+  display: inline;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.harf-conn-izafat {
+  color: var(--harf-accent);
+  background: var(--harf-accent-soft);
+  box-shadow: inset 0 -1.5px 0 var(--harf-accent);
+}
+
+.harf-conn-compound {
+  color: var(--harf-compound);
+  background: var(--harf-compound-soft);
+  box-shadow: inset 0 -1.5px 0 var(--harf-compound);
+  padding-inline: 3px;
+}
+
+.harf-conn-atf {
+  color: var(--harf-atf);
+  background: var(--harf-atf-soft);
+  box-shadow: inset 0 -1.5px 0 var(--harf-atf);
+}
+
+.harf-tok-uncertain {
+  appearance: none;
+  border: 0;
+  background: var(--harf-warn-soft);
+  color: inherit;
+  font: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+  text-decoration: underline wavy var(--harf-warn);
+  text-underline-offset: 4px;
+  cursor: help;
+  touch-action: manipulation;
+}
+
+.harf-interactive:focus-visible {
+  outline: 2px solid var(--harf-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.harf-btn {
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.harf-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background: var(--harf-accent);
+  color: var(--harf-accent-ink);
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.harf-skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harf-conn-btn,
+  .harf-btn {
+    transition: none;
+  }
 }

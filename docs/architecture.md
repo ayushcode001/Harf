@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M6 implemented (`backend/app/{linguistics,engine,api}/` with fallback preservation, provenance auditing, Tier A/B SQLite store, MWE index, lemma-backed morphology, contrastive boundary selection, cross-script validator, optional known-Bahr DP matcher, and backward-compatible `POST /api/transliterate` diagnostics). React reading UI planned for M7.*
+*Status: M7 implemented (React 19 literary reading UI consuming FastAPI `POST /api/transliterate` with contrastive `deepseekv4.1-flash-1017` wired by default for live `hybrid` mode and backend-driven `diagnostics.lines[].segments[]` annotations). Deployment & final submission prep planned for M8.*
 
 ## High-Level Linguistic Pipeline
 

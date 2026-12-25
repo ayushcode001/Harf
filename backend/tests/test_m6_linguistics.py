@@ -363,6 +363,58 @@ def test_m6_api_backward_compatible_and_diagnostic_mode() -> None:
         assert b2["diagnostics"] is not None
         assert len(b2["diagnostics"]["tokens"]) == 2
         assert b2["diagnostics"]["prosody_check"]["status"] == "unsupported"
+        assert "lines" in b2["diagnostics"]
+        assert len(b2["diagnostics"]["lines"][0]["segments"]) >= 3
         assert "api_key" not in str(b2).lower()
+
+        # Offline mode with explicit include_diagnostics=True returns line segments
+        r3 = client.post(
+            "/api/transliterate",
+            json={"text": "خوں شدن", "mode": "offline", "include_diagnostics": True},
+        )
+        assert r3.status_code == 200
+        b3 = r3.json()
+        assert b3["diagnostics"] is not None
+        segs = b3["diagnostics"]["lines"][0]["segments"]
+        assert any(s["kind"] == "boundary" and s["boundary_type"] == "COMPOUND" for s in segs)
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_m7_api_hybrid_wires_contrastive_boundary_by_default() -> None:
+    store = _make_store()
+    # 1 compact call + 1 contrastive call on "جنبش لب"
+    mock = _SeqMockProvider(
+        [
+            '{"r":[0,0],"b":["S"]}',
+            '{"pick":"B"}',
+        ]
+    )
+
+    def override_settings() -> Settings:
+        return Settings(
+            _env_file=None,
+            allow_live_inference=True,
+            sarvam_api_key="test-mock-key-never-real",
+            enable_contrastive_boundary=True,
+        )
+
+    app.dependency_overrides[get_settings] = override_settings
+    app.dependency_overrides[get_lexical_store] = lambda: store
+    app.dependency_overrides[get_optional_provider] = lambda: mock
+    try:
+        client = TestClient(app)
+        resp = client.post(
+            "/api/transliterate",
+            json={"text": "جنبش لب", "mode": "hybrid", "include_diagnostics": True},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["metadata"]["contrastive_enabled"] is True
+        assert body["roman"] == "jumbish-e-lab"
+        assert body["devanagari"] == "जुम्बिश-ए-लब"
+        assert mock.chat_calls == 2
+        segs = body["diagnostics"]["lines"][0]["segments"]
+        assert any(s["kind"] == "boundary" and s["boundary_type"] == "IZAFAT" for s in segs)
     finally:
         app.dependency_overrides.clear()

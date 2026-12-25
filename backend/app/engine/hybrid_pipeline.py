@@ -174,33 +174,137 @@ def _build_safe_diagnostics(
     prosody_check: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Build UI-safe structured diagnostics (never exposes prompts, keys, or raw traces)."""
+    from app.linguistics.renderers import (
+        _BOUNDARY_DEVA,
+        _BOUNDARY_ROMAN,
+        _select_candidate_text,
+    )
+
     tokens_out: list[dict[str, Any]] = []
     boundaries_out: list[dict[str, Any]] = []
+    lines_out: list[dict[str, Any]] = []
     for line in sher.lines:
         cand_map = {c.candidate_id: c for c in line.candidates}
-        for tok in line.tokens:
-            if tok.is_punctuation:
+        tok_map = {t.token_id: t for t in line.tokens}
+        boundary_after = {b.from_token_id: b for b in line.boundaries}
+        skip_tokens = {
+            b.connector_token_id
+            for b in line.boundaries
+            if b.boundary_type == BoundaryType.ATF and b.connector_token_id is not None
+        }
+        segments: list[dict[str, Any]] = []
+        line_deva_parts: list[str] = []
+        line_roman_parts: list[str] = []
+
+        for idx, tok in enumerate(line.tokens):
+            if tok.token_id in skip_tokens:
                 continue
-            sel = cand_map.get(tok.selected_candidate_id) if tok.selected_candidate_id else None
-            cmeta = cand_meta_by_id.get(tok.selected_candidate_id or "", {})
-            tokens_out.append(
-                {
-                    "token_id": tok.token_id,
-                    "line_id": tok.line_id,
-                    "raw_surface": tok.raw_surface,
-                    "selected_roman": sel.roman if sel else None,
-                    "selected_devanagari": sel.devanagari if sel else None,
-                    "level": cmeta.get("level"),
-                    "tier": cmeta.get("tier"),
-                    "pos": cmeta.get("pos"),
-                    "etymology": cmeta.get("etymology"),
-                    "decision_source": tok.decision_source.value,
-                    "uncertainty": tok.uncertainty.value,
-                    "review_required": tok.review_status == ReviewStatus.PENDING_HUMAN_REVIEW,
-                    "candidate_count": len(tok.candidate_ids),
-                    "morph_hints": morph_hint_by_tok.get(tok.token_id, []),
-                }
-            )
+            if tok.is_punctuation:
+                if (
+                    segments
+                    and segments[-1]["kind"] == "boundary"
+                    and segments[-1]["boundary_type"] == BoundaryType.SPACE.value
+                ):
+                    segments.pop()
+                    line_deva_parts.pop()
+                    line_roman_parts.pop()
+                pd, _ = _select_candidate_text(tok.raw_surface, None, script="deva")
+                pr, _ = _select_candidate_text(tok.raw_surface, None, script="roman")
+                segments.append(
+                    {
+                        "kind": "punctuation",
+                        "token_id": tok.token_id,
+                        "text_deva": pd,
+                        "text_roman": pr,
+                    }
+                )
+                line_deva_parts.append(pd)
+                line_roman_parts.append(pr)
+            else:
+                sel = cand_map.get(tok.selected_candidate_id) if tok.selected_candidate_id else None
+                cmeta = cand_meta_by_id.get(tok.selected_candidate_id or "", {})
+                td, _ = _select_candidate_text(tok.raw_surface, sel, script="deva")
+                tr, _ = _select_candidate_text(tok.raw_surface, sel, script="roman")
+                tokens_out.append(
+                    {
+                        "token_id": tok.token_id,
+                        "line_id": tok.line_id,
+                        "raw_surface": tok.raw_surface,
+                        "selected_roman": sel.roman if sel else None,
+                        "selected_devanagari": sel.devanagari if sel else None,
+                        "level": cmeta.get("level"),
+                        "tier": cmeta.get("tier"),
+                        "pos": cmeta.get("pos"),
+                        "etymology": cmeta.get("etymology"),
+                        "decision_source": tok.decision_source.value,
+                        "uncertainty": tok.uncertainty.value,
+                        "review_required": tok.review_status == ReviewStatus.PENDING_HUMAN_REVIEW,
+                        "candidate_count": len(tok.candidate_ids),
+                        "morph_hints": morph_hint_by_tok.get(tok.token_id, []),
+                    }
+                )
+                segments.append(
+                    {
+                        "kind": "token",
+                        "token_id": tok.token_id,
+                        "raw_surface": tok.raw_surface,
+                        "text_deva": td,
+                        "text_roman": tr,
+                        "span_start": tok.span.start,
+                        "span_end": tok.span.end,
+                        "level": cmeta.get("level"),
+                        "tier": cmeta.get("tier"),
+                        "pos": cmeta.get("pos"),
+                        "etymology": cmeta.get("etymology"),
+                        "decision_source": tok.decision_source.value,
+                        "uncertainty": tok.uncertainty.value,
+                        "review_required": tok.review_status == ReviewStatus.PENDING_HUMAN_REVIEW,
+                        "candidate_count": len(tok.candidate_ids),
+                        "morph_hints": morph_hint_by_tok.get(tok.token_id, []),
+                    }
+                )
+                line_deva_parts.append(td)
+                line_roman_parts.append(tr)
+
+            if idx + 1 < len(line.tokens):
+                lnk = boundary_after.get(tok.token_id)
+                if lnk is not None:
+                    bd = _BOUNDARY_DEVA[lnk.boundary_type]
+                    br = _BOUNDARY_ROMAN[lnk.boundary_type]
+                    from_tok = tok_map.get(lnk.from_token_id)
+                    to_tok = tok_map.get(lnk.to_token_id)
+                    segments.append(
+                        {
+                            "kind": "boundary",
+                            "boundary_id": lnk.boundary_id,
+                            "boundary_type": lnk.boundary_type.value,
+                            "text_deva": bd,
+                            "text_roman": br,
+                            "from_surface": from_tok.raw_surface if from_tok else "",
+                            "to_surface": to_tok.raw_surface if to_tok else "",
+                            "evidence": [e.value for e in lnk.evidence],
+                            "decision_source": lnk.decision_source.value,
+                        }
+                    )
+                    line_deva_parts.append(bd)
+                    line_roman_parts.append(br)
+                else:
+                    segments.append(
+                        {
+                            "kind": "boundary",
+                            "boundary_id": f"{line.line_id}_sp_{idx}",
+                            "boundary_type": BoundaryType.SPACE.value,
+                            "text_deva": " ",
+                            "text_roman": " ",
+                            "from_surface": "",
+                            "to_surface": "",
+                            "evidence": [],
+                            "decision_source": DecisionSource.NONE.value,
+                        }
+                    )
+                    line_deva_parts.append(" ")
+                    line_roman_parts.append(" ")
+
         for lnk in line.boundaries:
             boundaries_out.append(
                 {
@@ -213,6 +317,15 @@ def _build_safe_diagnostics(
                     "decision_source": lnk.decision_source.value,
                 }
             )
+        lines_out.append(
+            {
+                "line_id": line.line_id,
+                "original": line.raw_text,
+                "devanagari": "".join(line_deva_parts).strip(),
+                "roman": "".join(line_roman_parts).strip(),
+                "segments": segments,
+            }
+        )
     return {
         "selection_provenance": selection_provenance,
         "cross_script_issues": cross_script_issues,
@@ -220,6 +333,7 @@ def _build_safe_diagnostics(
         "prosody_check": prosody_check,
         "tokens": tokens_out,
         "boundaries": boundaries_out,
+        "lines": lines_out,
     }
 
 
@@ -275,6 +389,7 @@ def run_hybrid_pipeline(
     contrastive_model_id: str | None = None,
     contrastive_rotate: int = 0,
     max_contrastive_calls: int = 6,
+    include_diagnostics: bool = False,
     allowed_tiers: tuple[str, ...] = ("A", "B"),
     verified_bahr: str | None = None,
     candidate_weights: str | None = None,
@@ -712,6 +827,7 @@ def run_hybrid_pipeline(
         "compact_status": compact_meta.get("status") if use_live else "offline",
         "prism_checks": prism_log if prism_log else None,
         "contrastive_checks": contrastive_log if contrastive_log else None,
+        "contrastive_enabled": bool(use_live and enable_contrastive_boundary),
         "l3_cache_hits": l3_meta.get("cache_hits", 0) if l3_meta else 0,
         "selection_provenance": selection_provenance,
         "mwe_matches_count": len(mwe_summary),
@@ -728,7 +844,7 @@ def run_hybrid_pipeline(
             mwe_summary,
             prosody_check,
         )
-        if mode == PipelineMode.DIAGNOSTIC
+        if (mode == PipelineMode.DIAGNOSTIC or include_diagnostics)
         else None
     )
     return PipelineResult(

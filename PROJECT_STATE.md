@@ -2,11 +2,27 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M6 — Implicit Izāfat Reconstruction, Linguistic Refinement, Morphological Coverage & Prosody-Assisted Candidate Ranking (**complete; local commit created**)
+- **Current milestone**: M7 — Frontend Design System, Literary Reading Experience & Production Engine Integration (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M7 — Minimal Literary React Reading UI (consuming `POST /api/transliterate`)
+- **Next recommended milestone**: M8 — Deployment / Reproducible Demo, Video, Product Feedback & Final Submission (Feature freeze: 29 Dec)
 
-## Completed (M6)
+## Completed (M7)
+- **Design exploration & skills**: Installed `frontend-design`, `web-design-guidelines`, and `vercel-react-best-practices` under `.agents/skills/` (`Safe / 0 alerts`) plus custom `harf-literary-design` skill. Built & visually reviewed 3 isolated design prototypes (9 screenshots); owner selected **Recommended Blend** (Design A warm ivory light default + Design C graphite dark mode + Stacked/Line-by-Line toggle + script visibility filter).
+- **Phase 5 production API integration** (`config.py`, `schemas/common.py`, `api/health.py`, `api/transliterate.py`, `engine/hybrid_pipeline.py`):
+  - Wired `enable_contrastive_boundary=True` (`R5_contrastive_ds`, `deepseekv4.1-flash-1017`) into `POST /api/transliterate` live `hybrid` mode!
+  - Added safe capability fields to `GET /api/health` (`live_inference_enabled`, `hybrid_model`, `max_transliterate_chars`, `max_transliterate_lines`).
+  - Added `include_diagnostics: bool = False` returning backend-driven `diagnostics.lines[].segments[]` (100% IR-aligned, zero regex guesswork!).
+  - Verified live `POST /api/transliterate` (`dev_sher.json`, `contrastive_enabled: true`, **`₹0.057782` ex-GST**, exact match, 0 warnings, 0 leakage).
+- **Phases 6–11 React 19 literary reading UI** (`frontend/src/`):
+  - Warm ivory / burgundy light default + graphite / emerald dark mode synced via `<meta name="color-scheme">` + FOUC-prevention script.
+  - RTL Urdu input (`Paste`, `Clear`, `Try an Example` — zero auto API calls, `Ctrl+Enter`), Offline vs AI Hybrid mode toggle with privacy notice, dynamic limits from `/api/health`.
+  - Stacked & Line-by-Line (Interlinear) views, script filter (`All`/`Urdu`/`Devanagari`/`Roman`), font size `A−`/`100%`/`A+`/reset, independent Copy buttons, connector-only linguistic annotations (`-e-`/`-ए-`, `-`, `-o-`/`-ओ-`) + unresolved token underlines, RTL-safe explanation banner, explicit `Try Offline Instead` fallback on 503.
+  - Only harmless preferences persisted in `localStorage` (**never** submitted poetry).
+  - Visual refinement pass fixed: hid wavy underlines on model-resolved multi-candidate words, labeled Interlinear copy buttons, wrapped Urdu pairs in `dir="rtl"` in explanation panel, verified true dark mode (`m7_dark_mode.png`).
+- **Verification**: Ruff clean, `pytest -q` **75 passed, 1 deselected**, ESLint clean, Vitest **5 passed**, `tsc --noEmit && vite build` clean.
+- Docs created/updated: `docs/m7_design_system.md`, `PROJECT_STATE.md`, `README.md`, `docs/architecture.md`, `docs/decision_log.md` (`D027`–`D028`), `docs/budget.md`, `docs/roadmap.md`.
+
+## Completed (M6 — local commit `3a80341`, docs pushed `f881eae`)
 - **M6.1 Fallback preservation fix** (`compact_selector.py`, `hybrid_pipeline.py`): `r` and `b` validate independently; invalid `b` length or provider timeout NEVER degrades known lexical words to `E0` (verified live on `R1_sarvam105b`: `invalid_r_length:16!=17`, `invalid_b_length:16!=15` yet `status=complete` with all 17 L1/L2 words preserved).
 - **M6.2 Provenance auditing & API diagnostics** (`hybrid_pipeline.py`, `api/transliterate.py`): tracks `selection_provenance` (`trusted_l1`, `open_l2_tier_a`, `open_l2_tier_b`, `model_selected`, `model_l3`, `morph_hint`, `fallback`, `unresolved`, `review_required`), cross-script consistency (`validate_cross_script_consistency`), and optional UI-safe `diagnostics` payload in `mode="diagnostic"` (backward compatible).
 - **M6.3–M6.5 Tier B lexicon recovery, morphology & MWE index** (`lexical_store.py`, `morphology.py`, `mwe.py`, `scripts/import_lexicon.py`): expanded `local_cache/lexicon.sqlite3` from `8,623` → **`13,811` readings** (`97` L1 + `8,513` Tier A + `5,201` Tier B) + **`215` MWE phrases** (`169` compound, `40` Izāfat, `6` Atf). Private `Harf_Reference` aggregate coverage jumped: token **`71.52%` → `78.22%`** (`758/969`), unique **`55.86%` → `62.34%`** (`298/478`), plus **`39` morph-reachable tokens** (`82.25%` combined reach).
@@ -105,4 +121,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹1.802308 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; **M6: ₹0.669678**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹1.860090 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; **M7: ₹0.057782**; actual Indus billing not yet reconciled).

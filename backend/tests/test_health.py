@@ -25,7 +25,11 @@ def test_health_endpoint_without_credentials() -> None:
         "version": "0.1.0",
         "environment": "test",
         "sarvam_configured": False,
+        "live_inference_enabled": False,
         "default_model": "sarvam-105b",
+        "hybrid_model": "deepseekv4.1-flash-1017",
+        "max_transliterate_chars": 2000,
+        "max_transliterate_lines": 20,
     }
 
 

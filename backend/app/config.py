@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     hybrid_default_model: str = "deepseekv4.1-flash-1017"
     sarvam_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
     allow_live_inference: bool = False
+    enable_contrastive_boundary: bool = True
+    max_contrastive_calls: int = Field(default=12, ge=0, le=32)
     enable_prism_boundary: bool = False
     max_transliterate_chars: int = Field(default=2000, gt=0, le=10000)
     max_transliterate_lines: int = Field(default=20, gt=0, le=100)

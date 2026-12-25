@@ -2,12 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14171A" media="(prefers-color-scheme: dark)" />
+    <script>
+      try {
+        var s = localStorage.getItem('harf:color-scheme')
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', s)
+        }
+      } catch (e) {}
+    </script>
     <title>Harf — حرف | हर्फ़</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400&family=Noto+Nastaliq+Urdu:wght@400..600&family=Noto+Serif+Devanagari:wght@400..600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>

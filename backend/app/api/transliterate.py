@@ -22,6 +22,7 @@ class TransliterateRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     mode: Literal["offline", "hybrid", "hybrid_prism", "diagnostic"] = "offline"
     verified_bahr: str | None = Field(default=None, max_length=120)
+    include_diagnostics: bool = False
 
 
 class TransliterateResponse(BaseModel):
@@ -100,6 +101,10 @@ async def transliterate_endpoint(
         include_grammar_constraints=True,
         enable_mwe_evidence=True,
         enable_morph_hints=True,
+        enable_contrastive_boundary=settings.enable_contrastive_boundary,
+        contrastive_model_id=settings.hybrid_default_model,
+        max_contrastive_calls=settings.max_contrastive_calls,
+        include_diagnostics=payload.include_diagnostics,
         verified_bahr=payload.verified_bahr,
         experiment_id="api_transliterate",
     )

@@ -1,8 +1,36 @@
-import type { HealthResponse } from '@/types/api'
+import type {
+  HealthResponse,
+  TransliterateRequest,
+  TransliterateResponse,
+} from '@/types/api'
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly detail: string
+
+  constructor(status: number, detail: string) {
+    super(detail)
+    this.name = 'ApiError'
+    this.status = status
+    this.detail = detail
+  }
+}
+
+async function readErrorDetail(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { detail?: unknown }
+    if (typeof body.detail === 'string' && body.detail.trim()) {
+      return body.detail
+    }
+  } catch {
+    // Fall back to status-based message
+  }
+  return `Request failed with status ${response.status}.`
+}
 
 /**
- * Fetch backend health metadata via the same-origin `/api` proxy.
- * External provider credentials are never handled in the browser.
+ * Fetch backend health & capability limits via same-origin `/api/health`.
+ * Server credentials are never exposed to the browser.
  */
 export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
   const response = await fetch('/api/health', {
@@ -11,7 +39,29 @@ export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse>
     signal,
   })
   if (!response.ok) {
-    throw new Error(`Health check failed with status ${response.status}.`)
+    throw new ApiError(response.status, await readErrorDetail(response))
   }
   return (await response.json()) as HealthResponse
+}
+
+/**
+ * Execute Urdu poetry transliteration via `POST /api/transliterate`.
+ */
+export async function postTransliterate(
+  payload: TransliterateRequest,
+  signal?: AbortSignal,
+): Promise<TransliterateResponse> {
+  const response = await fetch('/api/transliterate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal,
+  })
+  if (!response.ok) {
+    throw new ApiError(response.status, await readErrorDetail(response))
+  }
+  return (await response.json()) as TransliterateResponse
 }

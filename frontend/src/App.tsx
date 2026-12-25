@@ -1,72 +1,125 @@
-import { BookOpen } from 'lucide-react'
-import { cn } from '@/lib/utils'
-
-interface ScriptMark {
-  label: string
-  value: string
-  dir: 'rtl' | 'ltr'
-  lang: string
-  className: string
-}
-
-const SCRIPT_MARKS: ScriptMark[] = [
-  {
-    label: 'Urdu',
-    value: 'حرف',
-    dir: 'rtl',
-    lang: 'ur',
-    className: 'font-nastaliq text-3xl leading-[2.2]',
-  },
-  {
-    label: 'Devanagari',
-    value: 'हर्फ़',
-    dir: 'ltr',
-    lang: 'hi',
-    className: 'font-devanagari text-2xl leading-relaxed',
-  },
-  {
-    label: 'Roman Urdu',
-    value: 'Harf',
-    dir: 'ltr',
-    lang: 'ur-Latn',
-    className: 'text-2xl tracking-wide leading-relaxed',
-  },
-]
+import { useCallback, useState } from 'react'
+import { AppHeader } from '@/components/AppHeader'
+import { ErrorState } from '@/components/ErrorState'
+import { LoadingState } from '@/components/LoadingState'
+import { ReadingView } from '@/features/transliteration/ReadingView'
+import { UrduInput } from '@/features/transliteration/UrduInput'
+import { useReadingPreferences } from '@/hooks/useReadingPreferences'
+import { useTransliteration } from '@/hooks/useTransliteration'
+import type { TransliterateMode } from '@/types/api'
 
 export function App() {
+  const [inputText, setInputText] = useState('')
+  const [mode, setMode] = useState<TransliterateMode>('offline')
+
+  const {
+    prefs,
+    resolvedTheme,
+    toggleTheme,
+    increaseFont,
+    decreaseFont,
+    resetFont,
+    setScriptFilter,
+    setLayout,
+    toggleHighlights,
+  } = useReadingPreferences()
+
+  const {
+    health,
+    healthError,
+    result,
+    loading,
+    error,
+    activeMode,
+    submit,
+    cancel,
+    clearResult,
+  } = useTransliteration()
+
+  const handleSubmit = useCallback(
+    (textOverride?: string, modeOverride?: TransliterateMode) => {
+      void submit(textOverride ?? inputText, modeOverride ?? mode)
+    },
+    [inputText, mode, submit],
+  )
+
+  const handleEditInput = useCallback(() => {
+    clearResult()
+  }, [clearResult])
+
+  const handleStartAgain = useCallback(() => {
+    setInputText('')
+    clearResult()
+  }, [clearResult])
+
   return (
-    <main className="min-h-screen flex items-center justify-center px-6 py-16">
-      <section
-        aria-labelledby="harf-title"
-        className="w-full max-w-2xl border-t border-b border-[var(--border-muted)] py-12 text-center"
-      >
-        <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[var(--accent-burgundy)] mb-8">
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          Milestone 0 · Environment Ready
-        </p>
+    <div className="mx-auto min-h-screen w-full max-w-[780px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
+      <a href="#harf-main" className="harf-skip-link">
+        Skip to content
+      </a>
 
-        <div className="flex flex-wrap items-end justify-center gap-10 mb-8">
-          {SCRIPT_MARKS.map((mark) => (
-            <div key={mark.label} className="flex flex-col items-center">
-              <span dir={mark.dir} lang={mark.lang} className={cn(mark.className)}>
-                {mark.value}
-              </span>
-              <span className="text-xs uppercase tracking-[0.18em] opacity-60 mt-1">
-                {mark.label}
-              </span>
-            </div>
-          ))}
-        </div>
+      <AppHeader
+        resolvedTheme={resolvedTheme}
+        onToggleTheme={toggleTheme}
+        onResetHome={result ? handleEditInput : undefined}
+      />
 
-        <h1 id="harf-title" className="text-3xl font-normal tracking-wide mb-3">
-          One language. Three scripts.
-        </h1>
-        <p className="text-lg opacity-80 max-w-lg mx-auto leading-relaxed">
-          Context-aware Urdu poetry transliteration into Devanagari and Roman Urdu.
-          Core transliteration engine scheduled for M5; reading interface scheduled for M7.
-        </p>
-      </section>
-    </main>
+      <main id="harf-main">
+        {!result ? (
+          <>
+            <UrduInput
+              value={inputText}
+              mode={mode}
+              loading={loading}
+              health={health}
+              healthError={healthError}
+              onChange={setInputText}
+              onModeChange={setMode}
+              onSubmit={handleSubmit}
+              onClear={() => {
+                setInputText('')
+                clearResult()
+              }}
+            />
+
+            {loading ? (
+              <LoadingState
+                modeLabel={activeMode === 'hybrid' ? 'AI Hybrid' : 'Offline'}
+                onCancel={cancel}
+              />
+            ) : null}
+
+            {error ? (
+              <ErrorState
+                message={error.message}
+                canRetryOffline={error.canRetryOffline}
+                onRetry={() => handleSubmit(inputText, activeMode)}
+                onRetryOffline={() => {
+                  setMode('offline')
+                  handleSubmit(inputText, 'offline')
+                }}
+              />
+            ) : null}
+          </>
+        ) : (
+          <ReadingView
+            result={result}
+            fontScale={prefs.fontScale}
+            scriptFilter={prefs.scriptFilter}
+            layout={prefs.layout}
+            highlightsEnabled={prefs.highlightsEnabled}
+            onScriptFilterChange={setScriptFilter}
+            onLayoutChange={setLayout}
+            onToggleHighlights={toggleHighlights}
+            onIncreaseFont={increaseFont}
+            onDecreaseFont={decreaseFont}
+            onResetFont={resetFont}
+            onEditInput={handleEditInput}
+            onStartAgain={handleStartAgain}
+          />
+        )}
+      </main>
+    </div>
   )
 }
 

@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M6 — Implicit Izāfat Reconstruction, Linguistic Refinement, Morphological Coverage & Controlled Ablations (complete).**
-Next milestone: **M7 — Minimal Literary React Reading UI** (consuming `POST /api/transliterate`).
+**Current milestone: M7 — Literary Reading Interface & Production Engine Integration (complete).**
+Next milestone: **M8 — Deployment / Reproducible Demo, Video & Final Submission** (feature freeze: 29 December 2026).
 
 ## Architecture Overview
 
@@ -82,7 +82,7 @@ Verified against live Indus API calls (cumulative M0–M6 estimated spend: **₹
 - **Compound boundaries**: contrastive `deepseekv4.1-flash-1017` missed `3/6` compounds without curated lexicon hints (`B11`, `B13`, `B16`); `sarvam-prism` scored `0/6`.
 - **Remaining OOV tokens**: `211` private tokens (`180` unique) remain unknown in the `13,811`-reading store.
 - **Prosody is optional P2 only**: `backend/app/linguistics/prosody.py` requires an explicitly supplied target Bahr and syllable weights; automatic Taqti is not implemented.
-- **Frontend UI pending (M7)**: current React 19 workspace is a minimal shell; reading UI comes in M7.
+- **M7 Literary Reading UI**: Built with React 19 + Tailwind CSS v4 (warm ivory/burgundy light mode, graphite/emerald dark mode, Stacked & Line-by-Line Interlinear views, script visibility filter, backend-driven connector-only linguistic annotations, offline/AI Hybrid mode switch with explicit 503 fallback). See [M7 Design System](docs/m7_design_system.md).
 
 ## Repository Layout
 
@@ -192,5 +192,5 @@ Requires `SARVAM_API_KEY` in `.env` or shell environment. Sends one bounded requ
 ## Documentation
 
 - **Core Specs**: [Problem Statement](docs/problem_statement.md) · [Architecture](docs/architecture.md) · [Linguistic Specification](docs/linguistic_specification.md) · [Harf Transliteration Standard v1.0 (Provisional)](docs/harf_transliteration_standard.md)
-- **Research & Results**: [M1 Research Suite](docs/research/README.md) · [M4 Baseline Results](docs/m4_baseline_results.md) · [M5 Hybrid Results](docs/m5_hybrid_results.md) · [M6 Boundary Results](docs/m6_boundary_results.md) · [M6 Error Analysis](docs/m6_error_analysis.md) · [M6 Prosody Feasibility](docs/m6_prosody_feasibility.md)
+- **Research & Results**: [M1 Research Suite](docs/research/README.md) · [M4 Baseline Results](docs/m4_baseline_results.md) · [M5 Hybrid Results](docs/m5_hybrid_results.md) · [M6 Boundary Results](docs/m6_boundary_results.md) · [M6 Error Analysis](docs/m6_error_analysis.md) · [M6 Prosody Feasibility](docs/m6_prosody_feasibility.md) · [M7 Design System](docs/m7_design_system.md)
 - **Evaluation & Ops**: [HarfBench Spec](docs/harfbench_specification.md) · [Annotation Guidelines](docs/annotation_guidelines.md) · [Metrics Reference](docs/metrics_reference.md) · [Error Taxonomy](docs/error_taxonomy.md) · [Lexicon Integration](docs/lexicon_integration.md) · [API Budget](docs/budget.md) · [Decision Log](docs/decision_log.md) · [Roadmap](docs/roadmap.md) · [Hackathon Checklist](docs/hackathon_checklist.md)

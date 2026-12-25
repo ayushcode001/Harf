@@ -14,7 +14,11 @@ class HealthResponse(BaseModel):
     version: str = "0.1.0"
     environment: str
     sarvam_configured: bool
+    live_inference_enabled: bool = False
     default_model: str
+    hybrid_model: str = "deepseekv4.1-flash-1017"
+    max_transliterate_chars: int = 2000
+    max_transliterate_lines: int = 20
 
 
 class UsageRecord(BaseModel):
