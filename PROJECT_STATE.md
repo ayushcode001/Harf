@@ -2,11 +2,19 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M1 — Prior Art, Linguistic Research & Architecture Feasibility (**complete; local commit created**)
+- **Current milestone**: M2 — Linguistic Specification & Shared IR Schema (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M2 — Linguistic Specification & Shared IR Schema
+- **Next recommended milestone**: M3 — Evaluation Dataset (HarfBench) & Metrics
 
-## Completed (M1)
+## Completed (M2)
+- Verified `data/private/Harf_Reference/` is ignored by `.gitignore:36:data/private/` and never staged/uploaded. Audited structure & aggregates locally: `114` unique lines, `57` ordered couplets, `20` standalone shers, `5` ghazals (`9/9/6/9/4`), `4` unpaired PNGs, `0` literal connector mismatches (`-e-`/`-ए-`: `61/61`, `-o-`/`-ओ-`: `12/12`). Qualitative inspection strictly limited to `S07`, `S09`, `G02-C05`, `G04-C02`.
+- Formalised editorial policy in `docs/linguistic_specification.md` (four-layer separation, code-point span contract + JS UTF-16 note, preservation of case/dots/diacritics/hamza/takhallus, `aa↔ā`/`ii↔ī`/`uu↔ū` equivalence caveats, unresolved decisions list).
+- Implemented minimal source-aligned Pydantic v2 IR schema in `backend/app/schemas/ir.py` (`CodePointSpan`, `PhonemicFeatures`, `ReadingCandidate`, `SourceToken`, `BoundaryLink`, `MisraIR`, `SherIR`, 5-class `BoundaryType`, traceable `connector_token_id`, cross-line link guard, Perso-Arabic leakage guard, optional metre).
+- Added offline tests in `backend/tests/test_ir_schema.py` using synthetic author-created examples only (optional local aggregate check skips cleanly in CI).
+- Verified public licence/provenance for `qmmughal/urdu-open-lexicon` (`CC BY-SA 4.0`, built from English Wiktionary/Kaikki + `urwiktionary`, ~190,548 rows) and `kaikki.org` (`CC BY-SA 4.0` / GFDL, attribution + Ylonen LREC 2022 citation). Bulk import deferred.
+- Zero live API calls (`₹0.00` spend), zero UI changes, zero transliteration engine code yet.
+
+## Completed (M1 — local commit `9191b3f`)
 - Completed focused prior-art, lexicon, prosody, Sarvam product, routing, ablation, and HarfBench design suite under `docs/research/` (11 files, `README.md` + `01`–`10`), with **20 verified references** (2 explicitly labelled unverified leads).
 - Zero live API calls executed during M1 (`₹0.00` new spend); zero production code or dependency changes; `data/fixtures/dev_sher.json` unchanged.
 - Recorded decisions `D011`–`D014` in `docs/decision_log.md` and updated `AGENTS.md`, `README.md`, `docs/architecture.md`, `docs/research_plan.md`, `docs/evaluation_protocol.md`, `docs/budget.md`, and `docs/roadmap.md`.
@@ -30,7 +38,7 @@
 - **`Harf_Hackathon_Guide.docx`**: Not found in workspace directory.
 - **Dev-only npm advisories (5)**: `@vitest/mocker` (moderate), `parse5` ← `jsdom` (high), `tinypool` ← `vitest` (critical). Zero non-breaking fixes exist; fixes require breaking major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`). Not shipped to production.
 - **Raw LLM output limitation observed**: In the `sarvam-105b` smoke test, the model correctly identified Izāfat (`-e-`) but mixed Nastaliq into the Devanagari field and wrote `janbish` instead of `jumbish` — reinforcing why deterministic rendering + structured validation are needed in M5.
-- **Not pushed yet**: M1 commit awaits explicit user permission before pushing to GitHub.
+- **Not pushed yet**: M1 (`9191b3f`) and M2 commits await explicit user permission before pushing to GitHub.
 
 ## Confirmed Architecture Decisions
 - Monorepo layout (`backend/`, `frontend/`, `data/`, `evaluation/`, `docs/`, `scripts/`, `.agents/skills/`).
@@ -53,4 +61,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹0.015407 ex-GST** (M0: 3 smoke calls; **M1: ₹0.00**, zero live calls; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹0.015407 ex-GST** (M0: 3 smoke calls; **M1: ₹0.00**; **M2: ₹0.00**; actual Indus billing not yet reconciled).
