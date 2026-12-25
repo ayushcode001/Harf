@@ -34,7 +34,14 @@ class Settings(BaseSettings):
     sarvam_api_key: SecretStr | None = Field(default=None)
     sarvam_api_base_url: str = "https://api.sarvam.ai/v2"
     sarvam_default_model: str = "sarvam-105b"
+    hybrid_default_model: str = "deepseekv4.1-flash-1017"
     sarvam_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
+    allow_live_inference: bool = False
+    enable_prism_boundary: bool = False
+    max_transliterate_chars: int = Field(default=2000, gt=0, le=10000)
+    max_transliterate_lines: int = Field(default=20, gt=0, le=100)
+    lexicon_db_path: str = "local_cache/lexicon.sqlite3"
+    seed_lexicon_path: str = "data/lexicon/seed_urdu_lexicon.json"
 
     usage_db_path: str = "local_cache/harf_usage.sqlite3"
 

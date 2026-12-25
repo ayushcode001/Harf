@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: Proposed M1-refined design. Core engine modules (`engine/`, `linguistics/`, `services/`) will be created during M2/M5 to avoid empty placeholders. Full rationale and algorithm comparison: [docs/research/05_architecture_recommendation.md](research/05_architecture_recommendation.md).*
+*Status: M5 implemented (`backend/app/{linguistics,engine,api}/`). Full benchmark evaluation & POS/etymology boundary refinement planned for M6; React reading UI planned for M7.*
 
 ## High-Level Linguistic Pipeline
 

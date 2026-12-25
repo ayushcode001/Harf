@@ -13,6 +13,10 @@
 | `dev_probes.json` (16 probes) | 47 | 37 | `80.85%` (38) | `75.68%` (28) | 13 / 8 | 9 / 9 |
 | **Private `Harf_Reference`** *(aggregate only)* | **969** | **478** | **`33.85%` (328)** | **`10.88%` (52)** | **83 / 10** | **641 / 426** |
 
-## 3. Conclusion & M5 Action
-- An 82-word seed hits only **33.85%** of tokens (**10.88%** unique) on unseen classical poetry.
-- For **M5**, import a filtered, attribution-compliant subset of **`qmmughal/urdu-open-lexicon`** (`CC BY-SA 4.0`, Kaikki/Wiktionary provenance, ~190k rows) — keeping raw downloads in gitignored `data/raw/` — and supplement with `Kaikki.org` Urdu etymology/IPA where helpful.
+## 3. M5 Expansion Implemented (`qmmughal/urdu-open-lexicon`, CC BY-SA 4.0)
+- **Importer**: `scripts/import_lexicon.py` (`uv run --with pyarrow python -X utf8 scripts/import_lexicon.py`).
+- **Revision / Size**: `e5aa30a90211fdb46e4ed7145e5a12215b1eedb2`, `3.42 MB` raw parquets (gitignored `data/raw/urdu_open_lexicon/`).
+- **SQLite Store** (`local_cache/lexicon.sqlite3`, gitignored): **`8,623` clean readings** (`97` L1 + `8,526` L2); isolated `l3_fallback_cache` table never auto-promotes unverified model proposals.
+- **Rejected noise**: `31,579` inflections without Devanagari, `9` script-contaminated Devanagari rows, `28` empty pronunciations, `9,005` duplicates, `2,707` multiword phrases.
+- **Private `Harf_Reference` coverage jump (aggregate only)**: token **`33.85%` → `71.52%`** (`328` → `693/969`), unique **`10.88%` → `55.86%`** (`52` → `267/478`), unknown reduced **`641` → `276`** (`426` → `211` unique).
+- **Attribution**: Derived from English Wiktionary (via Kaikki.org / `wiktextract`, Ylonen LREC 2022) and Urdu Wiktionary (`urwiktionary`), packaged in `qmmughal/urdu-open-lexicon` under **CC BY-SA 4.0**.

@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M4 — Functional Transliteration Baselines, Lexicon Engineering & Controlled Sarvam Experiments (complete).**
-Next milestone: **M5 — Hybrid Transliteration Engine**.
+**Current milestone: M5 — Hybrid Linguistic Transliteration Engine, Lexicon Expansion & Constrained Candidate Selection (complete).**
+Next milestone: **M6 — Evaluation & Boundary Refinement** (and **M7 — Literary Reading UI**).
 
 ## Repository Layout
 
@@ -106,5 +106,17 @@ Requires `SARVAM_API_KEY` in your local `.env` or shell environment. Sends a sin
 ```
 
 - [Harf Transliteration Standard v1.0 (Provisional)](docs/harf_transliteration_standard.md)
-- [M4 Baseline Results](docs/m4_baseline_results.md) | [Lexicon Integration](docs/lexicon_integration.md) | [M4 Error Analysis](docs/m4_error_analysis.md)
+### Transliteration API (`POST /api/transliterate`, M5)
+
+```powershell
+# Start local backend (offline mode requires no API key; set ALLOW_LIVE_INFERENCE=true in .env for live hybrid)
+.venv\Scripts\uvicorn.exe app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+
+# Call endpoint from PowerShell
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/transliterate" `
+  -ContentType "application/json; charset=utf-8" `
+  -Body '{"text":"خوں شدن","mode":"offline"}'
+```
+
+- [M5 Hybrid Results](docs/m5_hybrid_results.md) | [M5 Error Analysis](docs/m5_error_analysis.md) | [M4 Baseline Results](docs/m4_baseline_results.md) | [Lexicon Integration](docs/lexicon_integration.md)
 - [HarfBench Specification](docs/harfbench_specification.md) | [Annotation Guidelines](docs/annotation_guidelines.md) | [Metrics Reference](docs/metrics_reference.md) | [Error Taxonomy](docs/error_taxonomy.md)

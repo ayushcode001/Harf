@@ -12,7 +12,7 @@ All category caps below are **ceilings**, not spending targets.
 | Optional OCR feasibility testing | 50 | 0.00 | Optional P2 |
 | Final demonstration | 50 | 0.00 | Demo & smoke verification |
 | Contingency | 200 | 0.00 | Reserve |
-| **Total** | **1,100** | **0.728278** (est. ex-GST) | **M4 live ceiling: ₹10.00 (spent ₹0.712871)** |
+| **Total** | **1,100** | **1.132630** (est. ex-GST) | **M5 live ceiling: ₹25.00 (spent ₹0.404352)** |
 
 ## Verified Pricing Reference (`docs.sarvam.ai`, checked 2026-12-25, ex-GST)
 
@@ -35,8 +35,9 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-25 | `m0_smoke_test` (`reasoning_effort=low`, `max_tokens=350`) | sarvam | `sarvam-105b` | 83 | 350 | 0.008956 | Unverified | OK (349/350 reasoning tokens; truncated) |
 | 2026-12-25 | `m0_smoke_test` (`reasoning_effort=none`, `max_tokens=200`) | sarvam | `sarvam-105b` | 87 | 55 | 0.001621 | Unverified | OK (`finish_reason=stop`, 563.72 ms) |
 | 2026-12-25 | `m4_baselines_and_pilots` (64 live calls: 57×`105b`, 4×`prism`, 3×`deepseekv4.1-flash-1017`) | sarvam | mixed | 24,011 | 23,615 | 0.712871 | Unverified | 34 OK / 30 `invalid_json` (E3 truncation) |
+| 2026-12-25 | `m5_hybrid_h0_h4_and_prism_order` (92 live calls: 17×`105b`, 51×`deepseek`+`prism`, 24×`prism` fwd/rev) | sarvam | mixed | 28,726 | 1,682 | 0.404352 | Unverified | 100% H2–H4 valid compact; 12/12 Prism order-invariant |
 
-*Cumulative M0–M4 estimated spend: **₹0.728278** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871 — 7.1% of ₹10.00 M4 ceiling; actual Indus billing not yet reconciled).*
+*Cumulative M0–M5 estimated spend: **₹1.132630** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352 — 1.6% of ₹25.00 M5 ceiling; actual Indus billing not yet reconciled).*
 
 ## Accounting Schema Design
 

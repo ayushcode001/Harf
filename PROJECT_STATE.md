@@ -2,11 +2,22 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M4 — Functional Transliteration Baselines, Lexicon Engineering & Controlled Sarvam Experiments (**complete; local commit created**)
+- **Current milestone**: M5 — Hybrid Linguistic Transliteration Engine, Lexicon Expansion & Constrained Candidate Selection (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M5 — Hybrid Transliteration Engine (`qmmughal/urdu-open-lexicon` + `deepseekv4.1-flash-1017` + `sarvam-prism` + deterministic renderers)
+- **Next recommended milestone**: M6 — Evaluation & Boundary Refinement (POS/etymology-enriched implicit Izāfat + human-reviewed HarfBench eval)
 
-## Completed (M4)
+## Completed (M5)
+- Downloaded & imported `qmmughal/urdu-open-lexicon` (`CC BY-SA 4.0`, pinned `e5aa30a90211fdb46e4ed7145e5a12215b1eedb2`, `3.42 MB` raw in gitignored `data/raw/`) via `scripts/import_lexicon.py` into SQLite (`local_cache/lexicon.sqlite3`, **`8,623` clean readings**: `97` L1 + `8,526` L2; isolated `l3_fallback_cache`).
+- Private `Harf_Reference` aggregate coverage jumped: token **`33.85%` → `71.52%`** (`328` → `693/969`), unique **`10.88%` → `55.86%`** (`52` → `267/478`), unknown cut `641` → `276` (`426` → `211` unique).
+- Implemented three-level store (`lexical_store.py`), IR-compatible candidate generator (`candidates.py`), compact `{"r":[...],"b":[...]}` contextual selector (`compact_selector.py`), bounded L3 unknown-word fallback (`unknown_resolver.py`), independent dual-script deterministic renderers (`renderers.py`), integrated pipeline (`hybrid_pipeline.py`), and **`POST /api/transliterate`** FastAPI endpoint (`backend/app/api/transliterate.py`).
+- Executed controlled live `H0`–`H4` + 12-case Prism order-sensitivity experiments (`92` calls, **`₹0.404352` ex-GST** — 1.6% of ₹25.00 ceiling; zero private data transmitted):
+  - `H2`/`H4` (`deepseekv4.1-flash-1017`): **`16/16 (100%)` valid compact JSON**, **`0` script leakage**, `H4` **`16/16 complete`, `0` unresolved**.
+  - `H1` (`sarvam-105b`): `13/16 (81.25%)` valid compact (`invalid_b_length:17!=15` on `dev_sher`).
+  - `sarvam-prism` 12-case test: **`12/12` option-order invariant**, `7/12` accurate (`ATF` `3/3`, `IZAFAT` `2/3`, `SPACE` `2/3`, `COMPOUND` `0/3`) → kept experimental (`hybrid_prism`), disabled in default `hybrid` path (`D022`).
+  - Remaining `dev_sher` error honestly recorded: `H2`/`H4` nailed every word pronunciation (`kyā vaj.h kaheñ ḳhūñ-shudan dil kī piyāre / dekho to ho ā.īne meñ tum jumbish lab ko`), missing only implicit Izāfat on `شدن دل` and `جنبش لب` (primary M6 fix: inject POS/etymology into compact boundary pairs).
+- Docs created/updated: `docs/m5_hybrid_results.md`, `docs/m5_error_analysis.md`, `docs/lexicon_integration.md`, `docs/decision_log.md` (`D022`–`D023`), `docs/budget.md`, `docs/roadmap.md`, `docs/architecture.md`, `README.md`.
+
+## Completed (M4 — local commit `5143769`)
 - Pre-experiment M3 audit fix: `izafat_recall` now counts `UNRESOLVED` abstentions on gold-positive Izāfat as missed positives (`FN`); `izafat_selective_recall` reported separately (`D020`).
 - Implemented linguistics core (`backend/app/linguistics/{unicode_utils,lexicon,char_map,renderer,vocalisation_validator}.py`) + 82-entry seed lexicon (`data/lexicon/seed_urdu_lexicon.json`).
 - Offline aggregate lexicon coverage on private `Harf_Reference` (zero words exposed): **`33.85%` token / `10.88%` unique** (`328/969` tok, `52/478` unique, `83` ambiguous, `641` unknown) — proves real open-lexicon import is required in M5.
@@ -60,7 +71,7 @@
 - **`Harf_Hackathon_Guide.docx`**: Not found in workspace directory.
 - **Dev-only npm advisories (5)**: `@vitest/mocker` (moderate), `parse5` ← `jsdom` (high), `tinypool` ← `vitest` (critical). Zero non-breaking fixes exist; fixes require breaking major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`). Not shipped to production.
 - **Raw LLM output limitation observed**: In the `sarvam-105b` smoke test, the model correctly identified Izāfat (`-e-`) but mixed Nastaliq into the Devanagari field and wrote `janbish` instead of `jumbish` — reinforcing why deterministic rendering + structured validation are needed in M5.
-- **Not pushed yet**: M1 (`9191b3f`), M2 (`88111ba`), M3 (`e3eeb69`), and M4 commits await explicit user permission before pushing to GitHub.
+- **Not pushed yet**: M1–M5 commits await explicit user permission before pushing to GitHub.
 
 ## Confirmed Architecture Decisions
 - Monorepo layout (`backend/`, `frontend/`, `data/`, `evaluation/`, `docs/`, `scripts/`, `.agents/skills/`).
@@ -83,4 +94,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹0.728278 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; **M4: ₹0.712871**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹1.132630 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; **M5: ₹0.404352**; actual Indus billing not yet reconciled).

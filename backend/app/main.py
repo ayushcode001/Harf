@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.health import router as health_router
+from app.api.transliterate import router as transliterate_router
 from app.config import get_settings
 
 
@@ -26,6 +27,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health_router, prefix="/api")
+    app.include_router(transliterate_router, prefix="/api")
     return app
 
 
