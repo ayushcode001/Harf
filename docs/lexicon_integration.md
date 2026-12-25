@@ -20,3 +20,12 @@
 - **Rejected noise**: `31,579` inflections without Devanagari, `9` script-contaminated Devanagari rows, `28` empty pronunciations, `9,005` duplicates, `2,707` multiword phrases.
 - **Private `Harf_Reference` coverage jump (aggregate only)**: token **`33.85%` → `71.52%`** (`328` → `693/969`), unique **`10.88%` → `55.86%`** (`52` → `267/478`), unknown reduced **`641` → `276`** (`426` → `211` unique).
 - **Attribution**: Derived from English Wiktionary (via Kaikki.org / `wiktextract`, Ylonen LREC 2022) and Urdu Wiktionary (`urwiktionary`), packaged in `qmmughal/urdu-open-lexicon` under **CC BY-SA 4.0**.
+
+## 4. M6 Tier B Recovery, Morphology & MWE Expansion
+- **SQLite Store** (`local_cache/lexicon.sqlite3`, gitignored): **`13,811` readings** (`97` L1 + `8,513` Tier A + `5,201` Tier B vocalised inflections requiring explicit diacritics & length sanity check) + **`215` MWE phrases** (`169` `compound_phrase`, `40` `izafat_phrase`, `6` `atf_phrase`).
+- **Private `Harf_Reference` aggregate coverage (M4 → M5 → M6)**:
+  - Token coverage: **`33.85%` → `71.52%` → `78.22%`** (`758/969`: `693` Tier A, `65` Tier B, `211` unknown).
+  - Unique coverage: **`10.88%` → `55.86%` → `62.34%`** (`298/478`, `180` unique unknown).
+  - Lemma-backed morphology hints: **`39` additional tokens** (`797/969 = 82.25%` combined lexical + morph reach).
+- **Dev probes (`dev_probes.json`)**: `44/47` tokens (**`93.62%`**), `34/37` unique (**`91.89%`**), `43` Tier A, `1` Tier B, `3` unknown.
+- **Known L2 Romanisation caveat**: Raw Wiktionary/Kaikki entries are not fully uniform across Harf's provisional standard (e.g., `خون` carries `xūn` instead of `ḳhūn`, while Devanagari `ख़ून` is correct). Never perform blind global replacement.

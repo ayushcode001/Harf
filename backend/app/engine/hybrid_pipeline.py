@@ -1,4 +1,6 @@
-"""M5.8 — Integrated hybrid Urdu transliteration pipeline."""
+"""M5/M6 — Integrated hybrid Urdu transliteration pipeline with fallback preservation,
+provenance auditing, MWE evidence, grammar constraints, contrastive boundary selection,
+and cross-script consistency validation."""
 
 from __future__ import annotations
 
@@ -8,11 +10,26 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.engine.compact_selector import assemble_line_boundaries, run_compact_selector
+from app.engine.compact_selector import (
+    _POSTPOSITIONS_AND_AUX,
+    assemble_line_boundaries,
+    run_compact_selector,
+)
+from app.engine.contrastive_selector import (
+    build_contrastive_candidates,
+    select_contrastive_boundary,
+)
 from app.engine.unknown_resolver import resolve_unknown_tokens
 from app.linguistics.candidates import generate_token_candidates
 from app.linguistics.lexical_store import LexicalStore
-from app.linguistics.renderers import render_devanagari, render_roman
+from app.linguistics.morphology import analyse_morphological_candidates
+from app.linguistics.mwe import find_mwe_matches
+from app.linguistics.prosody import check_known_bahr_compatibility
+from app.linguistics.renderers import (
+    render_devanagari,
+    render_roman,
+    validate_cross_script_consistency,
+)
 from app.linguistics.unicode_utils import has_explicit_izafat_mark, tokenise_misra
 from app.providers.sarvam import SarvamClient, SarvamProviderError
 from app.schemas.ir import (
@@ -48,6 +65,7 @@ class PipelineResult(BaseModel):
     unresolved: list[str] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
     ir: SherIR | None = None
+    diagnostics: dict[str, Any] | None = None
 
 
 def _prism_check_boundary(
@@ -56,7 +74,7 @@ def _prism_check_boundary(
     right: SourceToken,
     provider: SarvamClient,
     *,
-    experiment_id: str = "m5_prism",
+    experiment_id: str = "m6_prism",
 ) -> tuple[BoundaryType | None, dict[str, Any]]:
     try:
         res = provider.decide(
@@ -96,6 +114,147 @@ def _prism_check_boundary(
         return None, {"error": exc.error_type}
 
 
+def _extract_mwe_boundaries(
+    content_tokens: list[SourceToken],
+    store: LexicalStore,
+) -> tuple[dict[tuple[str, str], tuple[BoundaryType, str]], list[dict[str, Any]]]:
+    """Convert MWE phrase matches into pairwise boundary evidence (longest match wins)."""
+    matches = find_mwe_matches(content_tokens, store, max_ngram=4)
+    mwe_map: dict[tuple[str, str], tuple[BoundaryType, str]] = {}
+    summary: list[dict[str, Any]] = []
+    code_map = {
+        "I": BoundaryType.IZAFAT,
+        "IZAFAT": BoundaryType.IZAFAT,
+        "C": BoundaryType.COMPOUND,
+        "COMPOUND": BoundaryType.COMPOUND,
+        "A": BoundaryType.ATF,
+        "ATF": BoundaryType.ATF,
+        "S": BoundaryType.SPACE,
+        "SPACE": BoundaryType.SPACE,
+    }
+    for m in matches:
+        rec = m.record
+        summary.append(
+            {
+                "span": [m.start_idx, m.end_idx],
+                "evidence_type": rec.evidence_type,
+                "pattern": rec.boundary_pattern,
+                "provenance": rec.provenance,
+            }
+        )
+        pat = rec.boundary_pattern
+        # Written 3-token ATF phrase: left و right -> (left, right) ATF
+        if (
+            rec.token_count == 3
+            and pat in (["A"], ["ATF"])
+            and content_tokens[m.start_idx + 1].is_written_conjunction
+        ):
+            pair = (content_tokens[m.start_idx].token_id, content_tokens[m.start_idx + 2].token_id)
+            mwe_map.setdefault(pair, (BoundaryType.ATF, rec.provenance))
+            continue
+        if len(pat) == m.end_idx - m.start_idx - 1:
+            for offset, code in enumerate(pat):
+                bt = code_map.get(code)
+                if bt is not None:
+                    pair = (
+                        content_tokens[m.start_idx + offset].token_id,
+                        content_tokens[m.start_idx + offset + 1].token_id,
+                    )
+                    mwe_map.setdefault(pair, (bt, rec.provenance))
+    return mwe_map, summary
+
+
+def _build_safe_diagnostics(
+    sher: SherIR,
+    cand_meta_by_id: dict[str, dict[str, str | None]],
+    morph_hint_by_tok: dict[str, list[str]],
+    selection_provenance: dict[str, int],
+    cross_script_issues: list[str],
+    mwe_summary: list[dict[str, Any]],
+    prosody_check: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Build UI-safe structured diagnostics (never exposes prompts, keys, or raw traces)."""
+    tokens_out: list[dict[str, Any]] = []
+    boundaries_out: list[dict[str, Any]] = []
+    for line in sher.lines:
+        cand_map = {c.candidate_id: c for c in line.candidates}
+        for tok in line.tokens:
+            if tok.is_punctuation:
+                continue
+            sel = cand_map.get(tok.selected_candidate_id) if tok.selected_candidate_id else None
+            cmeta = cand_meta_by_id.get(tok.selected_candidate_id or "", {})
+            tokens_out.append(
+                {
+                    "token_id": tok.token_id,
+                    "line_id": tok.line_id,
+                    "raw_surface": tok.raw_surface,
+                    "selected_roman": sel.roman if sel else None,
+                    "selected_devanagari": sel.devanagari if sel else None,
+                    "level": cmeta.get("level"),
+                    "tier": cmeta.get("tier"),
+                    "pos": cmeta.get("pos"),
+                    "etymology": cmeta.get("etymology"),
+                    "decision_source": tok.decision_source.value,
+                    "uncertainty": tok.uncertainty.value,
+                    "review_required": tok.review_status == ReviewStatus.PENDING_HUMAN_REVIEW,
+                    "candidate_count": len(tok.candidate_ids),
+                    "morph_hints": morph_hint_by_tok.get(tok.token_id, []),
+                }
+            )
+        for lnk in line.boundaries:
+            boundaries_out.append(
+                {
+                    "boundary_id": lnk.boundary_id,
+                    "line_id": lnk.line_id,
+                    "from_token_id": lnk.from_token_id,
+                    "to_token_id": lnk.to_token_id,
+                    "boundary_type": lnk.boundary_type.value,
+                    "evidence": [e.value for e in lnk.evidence],
+                    "decision_source": lnk.decision_source.value,
+                }
+            )
+    return {
+        "selection_provenance": selection_provenance,
+        "cross_script_issues": cross_script_issues,
+        "mwe_matches": mwe_summary,
+        "prosody_check": prosody_check,
+        "tokens": tokens_out,
+        "boundaries": boundaries_out,
+    }
+
+
+def _apply_lexical_fallback(
+    tokens: list[SourceToken],
+    fallback_ids: set[str],
+) -> None:
+    """M6.1 invariant: preserve best trusted lexical reading (L1 -> Tier A -> Tier B)
+    rather than degrading known words to character-level E0."""
+    for tok in tokens:
+        if tok.selected_candidate_id is None and tok.candidate_ids:
+            tok.selected_candidate_id = tok.candidate_ids[0]
+            tok.decision_source = DecisionSource.LEXICON
+            if len(tok.candidate_ids) == 1:
+                tok.uncertainty = UncertaintyStatus.CERTAIN
+            else:
+                tok.uncertainty = UncertaintyStatus.AMBIGUOUS
+                tok.review_status = ReviewStatus.PENDING_HUMAN_REVIEW
+            fallback_ids.add(tok.token_id)
+
+
+def _format_meta_tag(meta_list: list[dict[str, str | None]]) -> str | None:
+    parts: list[str] = []
+    seen: set[str] = set()
+    for m in meta_list:
+        pos = m.get("pos") or ""
+        etym = m.get("etymology") or ""
+        tier = m.get("tier") or ""
+        tag = "/".join(x for x in (pos, etym, f"T{tier}" if tier else "") if x)
+        if tag and tag not in seen:
+            seen.add(tag)
+            parts.append(tag)
+    return ";".join(parts[:2]) if parts else None
+
+
 def run_hybrid_pipeline(
     source_text: str,
     *,
@@ -107,7 +266,19 @@ def run_hybrid_pipeline(
     enable_l3_fallback: bool = True,
     max_candidates: int = 5,
     max_prism_calls: int = 4,
-    experiment_id: str = "m5_pipeline",
+    enable_fallback_fix: bool = True,
+    include_lexical_meta: bool = False,
+    include_grammar_constraints: bool = False,
+    enable_mwe_evidence: bool = False,
+    enable_morph_hints: bool = False,
+    enable_contrastive_boundary: bool = False,
+    contrastive_model_id: str | None = None,
+    contrastive_rotate: int = 0,
+    max_contrastive_calls: int = 6,
+    allowed_tiers: tuple[str, ...] = ("A", "B"),
+    verified_bahr: str | None = None,
+    candidate_weights: str | None = None,
+    experiment_id: str = "m6_pipeline",
 ) -> PipelineResult:
     """Execute the end-to-end Harf hybrid pipeline without cyclic fallbacks."""
     started = time.perf_counter()
@@ -122,31 +293,59 @@ def run_hybrid_pipeline(
     all_content_tokens: list[SourceToken] = []
     all_pairs: list[tuple[SourceToken, SourceToken]] = []
     cand_labels: dict[str, list[str]] = {}
+    cand_meta_by_id: dict[str, dict[str, str | None]] = {}
+    token_meta_by_tok: dict[str, str] = {}
+    token_first_meta: dict[str, dict[str, str | None]] = {}
+    morph_hint_by_tok: dict[str, list[str]] = {}
     unknown_tokens: list[SourceToken] = []
     known_compounds: set[tuple[str, str]] = set()
+    mwe_boundaries: dict[tuple[str, str], tuple[BoundaryType, str]] = {}
+    mwe_summary: list[dict[str, Any]] = []
 
     for line_idx, raw_line in enumerate(raw_lines, start=1):
         line_id = f"L{line_idx}"
         tokens = tokenise_misra(raw_line, line_id)
         line_cands: list[ReadingCandidate] = []
         for tok in tokens:
-            tset = generate_token_candidates(tok, store, max_candidates=max_candidates)
+            tset = generate_token_candidates(
+                tok,
+                store,
+                max_candidates=max_candidates,
+                allowed_tiers=allowed_tiers,
+            )
             pruned_total += tset.pruned_count
             line_cands.extend(tset.candidates)
+            for cand, cmeta in zip(tset.candidates, tset.candidate_meta, strict=False):
+                cand_meta_by_id[cand.candidate_id] = cmeta
             if not tok.is_punctuation:
                 all_content_tokens.append(tok)
                 if tset.is_unknown:
                     unknown_tokens.append(tok)
+                    if enable_morph_hints:
+                        hints = analyse_morphological_candidates(tok.raw_surface, store)
+                        if hints:
+                            morph_hint_by_tok[tok.token_id] = [
+                                f"{h.stem}+{h.suffix}({h.rule_name})" for h in hints[:3]
+                            ]
                 cand_labels[tok.token_id] = [
                     c.phonemic_reading + (f" ({c.roman})" if c.roman else "")
                     for c in tset.candidates
                 ]
+                if tset.candidate_meta:
+                    token_first_meta[tok.token_id] = tset.candidate_meta[0]
+                    mtag = _format_meta_tag(tset.candidate_meta)
+                    if mtag:
+                        token_meta_by_tok[tok.token_id] = mtag
         content_only = [t for t in tokens if not t.is_punctuation]
         for i in range(len(content_only) - 1):
             a, b = content_only[i], content_only[i + 1]
             all_pairs.append((a, b))
             if store.is_known_compound(a.raw_surface, b.raw_surface):
                 known_compounds.add((a.lookup_key, b.lookup_key))
+        if enable_mwe_evidence and content_only:
+            line_mwe, line_summary = _extract_mwe_boundaries(content_only, store)
+            mwe_boundaries.update(line_mwe)
+            mwe_summary.extend(line_summary)
         line_records.append((line_id, raw_line, tokens, line_cands))
 
     if pruned_total > 0:
@@ -154,11 +353,13 @@ def run_hybrid_pipeline(
 
     model_decisions: dict[tuple[str, str], BoundaryType] = {}
     compact_meta: dict[str, Any] = {}
+    fallback_tok_ids: set[str] = set()
+    l3_tok_ids: set[str] = set()
     use_live = mode in {PipelineMode.HYBRID, PipelineMode.HYBRID_PRISM} and provider is not None
     if mode in {PipelineMode.HYBRID, PipelineMode.HYBRID_PRISM} and provider is None:
         warnings.append("live_provider_unavailable_degraded_to_offline")
 
-    # Step 1: Compact contextual selector (only when live enabled & tokens exist)
+    # Step 1: Compact contextual selector
     if use_live and all_content_tokens and provider is not None:
         api_calls += 1
         r_vals, b_vals, compact_meta = run_compact_selector(
@@ -169,6 +370,8 @@ def run_hybrid_pipeline(
             provider=provider,
             model_id=model_id,
             reasoning_effort=reasoning_effort,
+            token_meta_by_tok=token_meta_by_tok if include_lexical_meta else None,
+            include_grammar_rules=include_grammar_constraints,
             experiment_id=experiment_id,
         )
         total_in += compact_meta.get("input_tokens", 0)
@@ -177,22 +380,44 @@ def run_hybrid_pipeline(
         total_cost += compact_meta.get("estimated_cost_inr", 0.0)
         warnings.extend(compact_meta.get("warnings", []))
 
-        if r_vals is not None and b_vals is not None:
-            for tok, idx in zip(all_content_tokens, r_vals, strict=True):
-                if idx >= 0 and idx < len(tok.candidate_ids):
-                    tok.selected_candidate_id = tok.candidate_ids[idx]
-                    tok.decision_source = DecisionSource.TOKEN_FACTORY
-                    tok.uncertainty = (
-                        UncertaintyStatus.CERTAIN
-                        if len(tok.candidate_ids) == 1
-                        else UncertaintyStatus.AMBIGUOUS
-                    )
-            for pair, btype in zip(all_pairs, b_vals, strict=True):
-                model_decisions[(pair[0].token_id, pair[1].token_id)] = btype
+        if enable_fallback_fix:
+            # M6.1: Validate and apply r and b independently.
+            if r_vals is not None:
+                for tok, idx in zip(all_content_tokens, r_vals, strict=True):
+                    if 0 <= idx < len(tok.candidate_ids):
+                        tok.selected_candidate_id = tok.candidate_ids[idx]
+                        tok.decision_source = DecisionSource.TOKEN_FACTORY
+                        tok.uncertainty = (
+                            UncertaintyStatus.CERTAIN
+                            if len(tok.candidate_ids) == 1
+                            else UncertaintyStatus.AMBIGUOUS
+                        )
+            if b_vals is not None:
+                for pair, btype in zip(all_pairs, b_vals, strict=True):
+                    model_decisions[(pair[0].token_id, pair[1].token_id)] = btype
+            if r_vals is None and b_vals is None:
+                warnings.append("compact_selector_failed_using_deterministic_defaults")
+            elif b_vals is None:
+                warnings.append("compact_selector_partial_b_invalid_preserved_r")
+            elif r_vals is None:
+                warnings.append("compact_selector_partial_r_invalid_preserved_b")
         else:
-            warnings.append("compact_selector_failed_using_deterministic_defaults")
+            # Frozen M5 R0 behaviour (both required or neither applied)
+            if r_vals is not None and b_vals is not None:
+                for tok, idx in zip(all_content_tokens, r_vals, strict=True):
+                    if 0 <= idx < len(tok.candidate_ids):
+                        tok.selected_candidate_id = tok.candidate_ids[idx]
+                        tok.decision_source = DecisionSource.TOKEN_FACTORY
+                        tok.uncertainty = (
+                            UncertaintyStatus.CERTAIN
+                            if len(tok.candidate_ids) == 1
+                            else UncertaintyStatus.AMBIGUOUS
+                        )
+                for pair, btype in zip(all_pairs, b_vals, strict=True):
+                    model_decisions[(pair[0].token_id, pair[1].token_id)] = btype
+            else:
+                warnings.append("compact_selector_failed_using_deterministic_defaults")
     else:
-        # Offline deterministic selection: first candidate (flagging ambiguity)
         for tok in all_content_tokens:
             if tok.candidate_ids:
                 tok.selected_candidate_id = tok.candidate_ids[0]
@@ -233,18 +458,96 @@ def run_hybrid_pipeline(
                             notes=info["source"],
                         )
                     )
+                    cand_meta_by_id[cid] = {
+                        "level": "L3",
+                        "tier": "L3",
+                        "source": info["source"],
+                        "pos": None,
+                        "etymology": None,
+                        "review_status": ReviewStatus.PENDING_HUMAN_REVIEW.value,
+                    }
                     tok.candidate_ids.append(cid)
                     tok.selected_candidate_id = cid
                     tok.decision_source = DecisionSource.TOKEN_FACTORY
                     tok.uncertainty = UncertaintyStatus.AMBIGUOUS
                     tok.review_status = ReviewStatus.PENDING_HUMAN_REVIEW
+                    l3_tok_ids.add(tok.token_id)
 
-    # Ensure offline single-candidate fallback if compact selector returned -1
-    for tok in all_content_tokens:
-        if tok.selected_candidate_id is None and len(tok.candidate_ids) == 1:
-            tok.selected_candidate_id = tok.candidate_ids[0]
-            tok.decision_source = DecisionSource.LEXICON
-            tok.uncertainty = UncertaintyStatus.CERTAIN
+    # Preserve best trusted lexical reading when selector failed or returned -1
+    if enable_fallback_fix:
+        _apply_lexical_fallback(all_content_tokens, fallback_tok_ids)
+    else:
+        for tok in all_content_tokens:
+            if tok.selected_candidate_id is None and len(tok.candidate_ids) == 1:
+                tok.selected_candidate_id = tok.candidate_ids[0]
+                tok.decision_source = DecisionSource.LEXICON
+                tok.uncertainty = UncertaintyStatus.CERTAIN
+
+    # Step 2b (M6.7): Optional contrastive boundary selection for ambiguous non-explicit pairs
+    contrastive_log: list[dict[str, Any]] = []
+    contrastive_calls = 0
+    if use_live and enable_contrastive_boundary and provider is not None:
+        c_model = contrastive_model_id or model_id
+        for _line_id, raw_line, tokens, line_cands in line_records:
+            cmap = {c.candidate_id: c for c in line_cands}
+            content_only = [t for t in tokens if not t.is_punctuation]
+            roman_toks: list[str] = []
+            for t in content_only:
+                sc = cmap.get(t.selected_candidate_id) if t.selected_candidate_id else None
+                roman_toks.append(sc.roman if sc and sc.roman else t.raw_surface)
+            for i in range(len(content_only) - 1):
+                if contrastive_calls >= max_contrastive_calls:
+                    break
+                left, right = content_only[i], content_only[i + 1]
+                if left.is_written_conjunction or right.is_written_conjunction:
+                    continue
+                if has_explicit_izafat_mark(left.raw_surface):
+                    continue
+                if (left.lookup_key, right.lookup_key) in known_compounds:
+                    continue
+                if (left.token_id, right.token_id) in mwe_boundaries:
+                    continue
+                if include_grammar_constraints and right.lookup_key in _POSTPOSITIONS_AND_AUX:
+                    continue
+                cur = model_decisions.get((left.token_id, right.token_id))
+                # Only query contrastive selector on plausible non-trivial pairs
+                if cur in {BoundaryType.IZAFAT, BoundaryType.COMPOUND, BoundaryType.UNRESOLVED} or (
+                    cur == BoundaryType.SPACE
+                    and left.lookup_key not in _POSTPOSITIONS_AND_AUX
+                    and right.lookup_key not in _POSTPOSITIONS_AND_AUX
+                ):
+                    cands = build_contrastive_candidates(
+                        roman_toks,
+                        i,
+                        rotate=contrastive_rotate,
+                    )
+                    lm = {"tok": left.raw_surface, **(token_first_meta.get(left.token_id) or {})}
+                    rm = {"tok": right.raw_surface, **(token_first_meta.get(right.token_id) or {})}
+                    api_calls += 1
+                    contrastive_calls += 1
+                    picked, cmeta = select_contrastive_boundary(
+                        urdu_line=raw_line,
+                        left_meta=lm,
+                        right_meta=rm,
+                        candidates=cands,
+                        provider=provider,
+                        model_id=c_model,
+                        reasoning_effort=reasoning_effort,
+                        experiment_id=f"{experiment_id}_contrastive",
+                    )
+                    total_in += int(cmeta.get("input_tokens", 0) or 0)
+                    total_out += int(cmeta.get("output_tokens", 0) or 0)
+                    total_cost += float(cmeta.get("estimated_cost_inr", 0.0) or 0.0)
+                    contrastive_log.append(
+                        {
+                            "pair": f"{left.token_id}->{right.token_id}",
+                            "prev": str(cur),
+                            "picked": picked.value,
+                            **cmeta,
+                        }
+                    )
+                    if picked != BoundaryType.UNRESOLVED:
+                        model_decisions[(left.token_id, right.token_id)] = picked
 
     # Step 3: Conditional Sarvam Prism verification on ambiguous non-explicit boundaries
     prism_calls = 0
@@ -261,7 +564,6 @@ def run_hybrid_pipeline(
                 if (left.lookup_key, right.lookup_key) in known_compounds:
                     continue
                 cur = model_decisions.get((left.token_id, right.token_id))
-                # Trigger Prism only on non-trivial / unresolved / Izafat-candidate pairs
                 if cur in {BoundaryType.UNRESOLVED, BoundaryType.IZAFAT, BoundaryType.COMPOUND}:
                     api_calls += 1
                     prism_calls += 1
@@ -287,6 +589,8 @@ def run_hybrid_pipeline(
                 content_only,
                 model_decisions,
                 known_compounds=known_compounds,
+                mwe_boundaries=mwe_boundaries if enable_mwe_evidence else None,
+                apply_grammar_constraints=include_grammar_constraints,
                 source=DecisionSource.TOKEN_FACTORY,
             )
             warnings.extend(b_warns)
@@ -296,9 +600,10 @@ def run_hybrid_pipeline(
                 content_only,
                 {},
                 known_compounds=known_compounds,
+                mwe_boundaries=mwe_boundaries if enable_mwe_evidence else None,
+                apply_grammar_constraints=include_grammar_constraints,
                 source=DecisionSource.RULE,
             )
-            # In offline mode, default non-explicit/non-compound boundaries to SPACE
             clean_links: list[BoundaryLink] = []
             for lnk in b_links:
                 if lnk.boundary_type == BoundaryType.UNRESOLVED:
@@ -321,24 +626,80 @@ def run_hybrid_pipeline(
                 tokens=tokens,
                 boundaries=b_links,
                 candidates=line_cands,
+                verified_bahr=verified_bahr,
             )
         )
 
-    sher_ir = SherIR(sher_id=f"{mode.value.upper()}_IR", raw_text=source_text, lines=misras)
+    sher_ir = SherIR(
+        sher_id=f"{mode.value.upper()}_IR",
+        raw_text=source_text,
+        lines=misras,
+        verified_bahr=verified_bahr,
+    )
 
-    # Step 5: Independent deterministic dual-script renderers
+    # Step 5: Independent deterministic dual-script renderers + cross-script validation
     devanagari, d_warns = render_devanagari(sher_ir)
     roman, r_warns = render_roman(sher_ir)
     warnings.extend(d_warns)
     warnings.extend(r_warns)
+    cross_script_issues = validate_cross_script_consistency(devanagari, roman)
+    warnings.extend(cross_script_issues)
+
+    # Optional M6.9 known-Bahr check (only when explicitly supplied)
+    prosody_check: dict[str, Any] | None = None
+    if verified_bahr is not None:
+        if candidate_weights is not None:
+            pa = check_known_bahr_compatibility(candidate_weights, verified_bahr)
+            prosody_check = {
+                "target_bahr": pa.target_bahr,
+                "status": pa.status,
+                "compatible": pa.compatible,
+                "alignment_distance": pa.alignment_distance,
+                "reason": pa.reason,
+            }
+        else:
+            prosody_check = {
+                "target_bahr": verified_bahr,
+                "status": "unsupported",
+                "compatible": False,
+                "alignment_distance": -1,
+                "reason": "syllable_weights_not_supplied",
+            }
+
+    # M6.2: Selection provenance counts (no private text leaked)
+    selection_provenance = {
+        "trusted_l1": 0,
+        "open_l2_tier_a": 0,
+        "open_l2_tier_b": 0,
+        "model_selected": 0,
+        "model_l3": len(l3_tok_ids),
+        "morph_hint": len(morph_hint_by_tok),
+        "fallback": len(fallback_tok_ids),
+        "unresolved": len(unresolved_tokens),
+        "review_required": 0,
+    }
+    for tok in all_content_tokens:
+        cmeta = cand_meta_by_id.get(tok.selected_candidate_id or "", {})
+        lvl = cmeta.get("level")
+        tier = cmeta.get("tier")
+        if lvl == "L1":
+            selection_provenance["trusted_l1"] += 1
+        elif lvl == "L2" and tier == "A":
+            selection_provenance["open_l2_tier_a"] += 1
+        elif lvl == "L2" and tier == "B":
+            selection_provenance["open_l2_tier_b"] += 1
+        if tok.decision_source == DecisionSource.TOKEN_FACTORY and tok.token_id not in l3_tok_ids:
+            selection_provenance["model_selected"] += 1
+        if tok.review_status == ReviewStatus.PENDING_HUMAN_REVIEW:
+            selection_provenance["review_required"] += 1
 
     status = "partial" if unresolved_tokens else "complete"
-    if any("script_leakage" in w for w in warnings):
+    if any("script_leakage" in w for w in warnings) or cross_script_issues:
         status = "partial"
 
     latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
     metadata: dict[str, Any] = {
-        "method": f"m5_{mode.value}",
+        "method": f"m6_{mode.value}",
         "model_id": model_id if use_live else None,
         "prompt_version": compact_meta.get("prompt_version") if use_live else None,
         "latency_ms": latency_ms,
@@ -350,8 +711,26 @@ def run_hybrid_pipeline(
         "estimated_cost_inr": round(total_cost, 6),
         "compact_status": compact_meta.get("status") if use_live else "offline",
         "prism_checks": prism_log if prism_log else None,
+        "contrastive_checks": contrastive_log if contrastive_log else None,
         "l3_cache_hits": l3_meta.get("cache_hits", 0) if l3_meta else 0,
+        "selection_provenance": selection_provenance,
+        "mwe_matches_count": len(mwe_summary),
+        "cross_script_issues": cross_script_issues,
+        "prosody_check": prosody_check,
     }
+    diag_payload = (
+        _build_safe_diagnostics(
+            sher_ir,
+            cand_meta_by_id,
+            morph_hint_by_tok,
+            selection_provenance,
+            cross_script_issues,
+            mwe_summary,
+            prosody_check,
+        )
+        if mode == PipelineMode.DIAGNOSTIC
+        else None
+    )
     return PipelineResult(
         original=source_text,
         devanagari=devanagari,
@@ -361,4 +740,5 @@ def run_hybrid_pipeline(
         unresolved=unresolved_tokens,
         metadata=metadata,
         ir=sher_ir if mode == PipelineMode.DIAGNOSTIC else None,
+        diagnostics=diag_payload,
     )

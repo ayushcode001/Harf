@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M5 — Hybrid Linguistic Transliteration Engine, Lexicon Expansion & Constrained Candidate Selection (complete).**
-Next milestone: **M6 — Evaluation & Boundary Refinement** (and **M7 — Literary Reading UI**).
+**Current milestone: M6 — Implicit Izāfat Reconstruction, Linguistic Refinement & Controlled Ablations (complete).**
+Next milestone: **M7 — Literary Reading UI** (React 19 consuming `POST /api/transliterate`).
 
 ## Repository Layout
 

@@ -21,6 +21,7 @@ class TransliterateRequest(BaseModel):
 
     text: str = Field(min_length=1, max_length=2000)
     mode: Literal["offline", "hybrid", "hybrid_prism", "diagnostic"] = "offline"
+    verified_bahr: str | None = Field(default=None, max_length=120)
 
 
 class TransliterateResponse(BaseModel):
@@ -33,6 +34,7 @@ class TransliterateResponse(BaseModel):
     warnings: list[str]
     unresolved: list[str]
     metadata: dict[str, object]
+    diagnostics: dict[str, object] | None = None
 
 
 @lru_cache(maxsize=1)
@@ -93,6 +95,12 @@ async def transliterate_endpoint(
         store=store,
         provider=provider,
         model_id=settings.hybrid_default_model,
+        enable_fallback_fix=True,
+        include_lexical_meta=True,
+        include_grammar_constraints=True,
+        enable_mwe_evidence=True,
+        enable_morph_hints=True,
+        verified_bahr=payload.verified_bahr,
         experiment_id="api_transliterate",
     )
     return TransliterateResponse(
@@ -103,4 +111,5 @@ async def transliterate_endpoint(
         warnings=result.warnings,
         unresolved=result.unresolved,
         metadata=result.metadata,
+        diagnostics=result.diagnostics,
     )

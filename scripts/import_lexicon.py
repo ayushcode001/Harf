@@ -22,8 +22,11 @@ BACKEND_DIR = PROJECT_ROOT / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.linguistics.lexical_store import LexicalStore  # noqa: E402
-from app.linguistics.unicode_utils import normalise_lookup_key  # noqa: E402
+from app.linguistics.lexical_store import LexicalStore, MwePhraseRecord  # noqa: E402
+from app.linguistics.unicode_utils import (  # noqa: E402
+    VOCALISATION_MARKS,
+    normalise_lookup_key,
+)
 
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "urdu_open_lexicon"
 SEED_PATH = PROJECT_ROOT / "data" / "lexicon" / "seed_urdu_lexicon.json"
@@ -140,16 +143,70 @@ def main() -> int:
                 etym,
                 gloss,
                 "L2",
+                "A",
                 "qmmughal/urdu-open-lexicon:lexicon",
                 "open_lexicon_headword",
                 "unreviewed",
                 "[]",
             )
         )
-        accepted_by_cfg["lexicon"] += 1
+        accepted_by_cfg["lexicon_tier_A"] += 1
 
-    # 2. Secondary: `transliteration` config (ONLY clean headwords + dual-script inflections
-    #    to filter noisy Wiktionary inflection mismatches like کیا -> kaun with empty Deva)
+    # 1b. Multiword Expression (MWE) recovery from `lexicon` config
+    mwe_records: list[MwePhraseRecord] = []
+    seen_mwe: set[tuple[str, tuple[str, ...]]] = set()
+    for row in pq.read_table(lex_p).to_pylist():
+        urdu = _clean_str(row.get("word"))
+        rom = _normalise_roman_wiktionary(_clean_str(row.get("romanization")))
+        if " " not in urdu or not rom:
+            continue
+        ur_toks = [normalise_lookup_key(t) for t in urdu.split() if t.strip()]
+        if not (2 <= len(ur_toks) <= 4):
+            rejected["mwe:length_out_of_range"] += 1
+            continue
+        # Extract reliable explicit connector patterns only from clean 2- or 3-token phrases
+        pattern: list[str] | None = None
+        ev_type = ""
+        if len(ur_toks) == 2 and "-e-" in rom:
+            pattern = ["IZAFAT"]
+            ev_type = "izafat_phrase"
+        elif len(ur_toks) == 3 and ur_toks[1] == "و" and "-o-" in rom:
+            pattern = ["ATF"]
+            ev_type = "atf_phrase"
+        elif (
+            len(ur_toks) == 2
+            and "-" in rom
+            and "-e-" not in rom
+            and "-o-" not in rom
+            # Exclude Arabic al- phrases like bait-ul-muqaddas from naive COMPOUND
+            and not any(tag in rom for tag in ("-ul-", "-ud-", "-ur-", "-us-", "-un-", "-i "))
+        ):
+            pattern = ["COMPOUND"]
+            ev_type = "compound_phrase"
+        if pattern is None:
+            rejected["mwe:no_clean_boundary_pattern"] += 1
+            continue
+        norm_phrase = " ".join(ur_toks)
+        key = (norm_phrase, tuple(pattern))
+        if key in seen_mwe:
+            rejected["mwe:duplicate"] += 1
+            continue
+        seen_mwe.add(key)
+        mwe_records.append(
+            MwePhraseRecord(
+                source_phrase=urdu,
+                norm_phrase=norm_phrase,
+                token_count=len(ur_toks),
+                boundary_pattern=pattern,
+                roman_hint=rom,
+                evidence_type=ev_type,
+                provenance="qmmughal/urdu-open-lexicon:lexicon_mwe",
+                verification_level="open_lexicon_unreviewed",
+            )
+        )
+        accepted_by_cfg[f"mwe:{ev_type}"] += 1
+
+    # 2. Secondary: `transliteration` config — Tier A (dual-script) & clean Tier B (vocalised+Roman)
     for split in ("train", "validation", "test"):
         tp = RAW_DIR / "data" / "transliteration" / f"{split}-00000-of-00001.parquet"
         if not tp.exists():
@@ -157,16 +214,24 @@ def main() -> int:
         for row in pq.read_table(tp).to_pylist():
             stype = _clean_str(row.get("source_type"))
             urdu = _clean_str(row.get("urdu"))
-            voc = _clean_str(row.get("urdu_diacritized")) or urdu
+            raw_voc = _clean_str(row.get("urdu_diacritized"))
+            voc = raw_voc or urdu
             rom = _normalise_roman_wiktionary(_clean_str(row.get("roman_urdu")))
             deva = _clean_str(row.get("devanagari"))
-            if stype == "inflection" and not deva:
-                rejected["transliteration:noisy_inflection_no_deva"] += 1
-                continue
             err = _validate_entry(urdu, rom, deva)
             if err:
                 rejected[f"transliteration:{err}"] += 1
                 continue
+            tier = "A" if deva else "B"
+            if tier == "B":
+                # Strict Tier-B quality filter: must have explicit diacritics in urdu_diacritized
+                # and plausible length ratio to reject noisy alignments like کیا -> kaun
+                if not raw_voc or not any(ch in VOCALISATION_MARKS for ch in raw_voc):
+                    rejected["transliteration:tier_b_no_diacritics"] += 1
+                    continue
+                if len(rom) < max(1, len(normalise_lookup_key(urdu)) - 1):
+                    rejected["transliteration:tier_b_short_roman"] += 1
+                    continue
             lkey = normalise_lookup_key(urdu)
             sig = (lkey, voc, rom, deva)
             if sig in seen_sigs:
@@ -188,27 +253,31 @@ def main() -> int:
                     etym,
                     None,
                     "L2",
+                    tier,
                     f"qmmughal/urdu-open-lexicon:transliteration:{stype}",
-                    "open_lexicon_headword" if stype == "headword" else "open_lexicon_inflection",
+                    "open_lexicon_headword" if tier == "A" else "open_lexicon_tier_b_inflection",
                     "unreviewed",
                     "[]",
                 )
             )
-            accepted_by_cfg["transliteration"] += 1
+            accepted_by_cfg[f"transliteration_tier_{tier}"] += 1
 
-    # Replace all L2 rows atomically
+    # Replace all L2 rows & MWE phrases atomically
     store._conn.execute("DELETE FROM lex_entries WHERE level = 'L2'")
     store._conn.executemany(
         """
         INSERT INTO lex_entries(
             urdu, lookup_key, vocalised_urdu, phonemic_reading,
             devanagari, roman, pos, etymology, gloss_hint,
-            level, source, confidence_category, review_status, variants_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            level, tier, source, confidence_category, review_status, variants_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         rows_to_insert,
     )
     store._conn.commit()
+    mwe_count = store.replace_mwe_phrases(
+        mwe_records, provenance="qmmughal/urdu-open-lexicon:lexicon_mwe"
+    )
     store.set_meta("l2_source", manifest["source"])
     store.set_meta("l2_revision", manifest["revision"])
     store.set_meta("l2_license", manifest["license"])
@@ -219,7 +288,9 @@ def main() -> int:
         "license": manifest["license"],
         "download_total_bytes": sum(f["bytes"] for f in manifest["files"]),
         "l1_seed_readings": l1_count,
-        "l2_inserted_readings": len(rows_to_insert),
+        "l2_tier_a_readings": store.count_entries("L2", tier="A"),
+        "l2_tier_b_readings": store.count_entries("L2", tier="B"),
+        "mwe_phrases_inserted": mwe_count,
         "accepted_by_config": dict(accepted_by_cfg),
         "rejected_counts": dict(sorted(rejected.items())),
         "total_db_readings": store.count_entries(),

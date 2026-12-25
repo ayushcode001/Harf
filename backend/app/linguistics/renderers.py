@@ -125,3 +125,27 @@ def render_roman(sher: SherIR) -> tuple[str, list[str]]:
         lines.append(txt)
         warnings.extend(warns)
     return "\n".join(lines), warnings
+
+
+def validate_cross_script_consistency(deva: str, roman: str) -> list[str]:
+    """M6.14 — Structural cross-script boundary & contamination validation.
+
+    NOTE: Structural agreement between scripts does NOT guarantee linguistic
+    correctness (both scripts can agree on a wrong pronunciation).
+    """
+    issues: list[str] = []
+    d_lines = deva.split("\n")
+    r_lines = roman.split("\n")
+    if len(d_lines) != len(r_lines):
+        issues.append(f"line_count_mismatch:{len(d_lines)}!={len(r_lines)}")
+        return issues
+    for idx, (dl, rl) in enumerate(zip(d_lines, r_lines, strict=True), start=1):
+        if dl.count("-ए-") != rl.count("-e-"):
+            issues.append(f"L{idx}:izafat_count_mismatch:{dl.count('-ए-')}!={rl.count('-e-')}")
+        if dl.count("-ओ-") != rl.count("-o-"):
+            issues.append(f"L{idx}:atf_count_mismatch:{dl.count('-ओ-')}!={rl.count('-o-')}")
+        if _PERSO_ARABIC_RE.search(dl) or _BENGALI_RE.search(dl):
+            issues.append(f"L{idx}:script_leakage_in_devanagari")
+        if _PERSO_ARABIC_RE.search(rl) or _DEVANAGARI_RE.search(rl) or _BENGALI_RE.search(rl):
+            issues.append(f"L{idx}:script_leakage_in_roman")
+    return issues

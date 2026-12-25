@@ -2,11 +2,22 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M5 — Hybrid Linguistic Transliteration Engine, Lexicon Expansion & Constrained Candidate Selection (**complete; local commit created**)
+- **Current milestone**: M6 — Implicit Izāfat Reconstruction, Linguistic Refinement, Morphological Coverage & Prosody-Assisted Candidate Ranking (**complete; local commit created**)
 - **Last updated**: 2026-12-25 (IST)
-- **Next recommended milestone**: M6 — Evaluation & Boundary Refinement (POS/etymology-enriched implicit Izāfat + human-reviewed HarfBench eval)
+- **Next recommended milestone**: M7 — Minimal Literary React Reading UI (consuming `POST /api/transliterate`)
 
-## Completed (M5)
+## Completed (M6)
+- **M6.1 Fallback preservation fix** (`compact_selector.py`, `hybrid_pipeline.py`): `r` and `b` validate independently; invalid `b` length or provider timeout NEVER degrades known lexical words to `E0` (verified live on `R1_sarvam105b`: `invalid_r_length:16!=17`, `invalid_b_length:16!=15` yet `status=complete` with all 17 L1/L2 words preserved).
+- **M6.2 Provenance auditing & API diagnostics** (`hybrid_pipeline.py`, `api/transliterate.py`): tracks `selection_provenance` (`trusted_l1`, `open_l2_tier_a`, `open_l2_tier_b`, `model_selected`, `model_l3`, `morph_hint`, `fallback`, `unresolved`, `review_required`), cross-script consistency (`validate_cross_script_consistency`), and optional UI-safe `diagnostics` payload in `mode="diagnostic"` (backward compatible).
+- **M6.3–M6.5 Tier B lexicon recovery, morphology & MWE index** (`lexical_store.py`, `morphology.py`, `mwe.py`, `scripts/import_lexicon.py`): expanded `local_cache/lexicon.sqlite3` from `8,623` → **`13,811` readings** (`97` L1 + `8,513` Tier A + `5,201` Tier B) + **`215` MWE phrases** (`169` compound, `40` Izāfat, `6` Atf). Private `Harf_Reference` aggregate coverage jumped: token **`71.52%` → `78.22%`** (`758/969`), unique **`55.86%` → `62.34%`** (`298/478`), plus **`39` morph-reachable tokens** (`82.25%` combined reach).
+- **M6.6–M6.8 Contrastive boundary selection & `R0`–`R7` live ablations** (`contrastive_selector.py`, `scripts/run_m6_experiments.py`, **`₹0.669678` ex-GST** — 2.2% of ₹30.00 ceiling; zero private verses sent):
+  - **`R5_contrastive_ds` (`deepseekv4.1-flash-1017`)** achieved an **exact match on `dev_sher.json`** (`kyā vaj.h kaheñ ḳhūñ-shudan-e-dil kī piyāre / dekho to ho ā.īne meñ tum jumbish-e-lab ko`, ₹0.057782, 0 warnings, 0 hardcoded couplets).
+  - **32-case contrastive suite** (`m6_boundary_suite.json`): `deepseekv4.1-flash-1017` **`29/32 (90.62%)`** `rot_0` / **`28/32 (87.50%)`** `rot_1` (`rot_agree=30/32`, `IZAFAT 13/13`, `SPACE 9/9`, `COMPOUND 3/6`); `sarvam-105b` `16/32` / `21/32` (`rot_agree=24/32`); `sarvam-prism` `21/32 (65.62%)` (`32/32` order-invariant, **`COMPOUND 0/6`**, 5 Izāfat FP on postpositions).
+  - **`R4` on `dev_probes.json`**: `16/16 complete`, `0 unresolved`, `0 script leakage` (fixed `P01`, `P02`, `P05`; honest remaining errors: `P08` `ilm`→`alam`, `P12` L2 `xūn`→`ḳhūn`).
+- **M6.9 Clean-room known-Bahr DP matcher** (`prosody.py`): optional P2 feasibility check; zero GPL-3.0 code vendored.
+- Docs created/updated: `docs/m6_boundary_results.md`, `docs/m6_error_analysis.md`, `docs/m6_prosody_feasibility.md`, `docs/lexicon_integration.md`, `docs/decision_log.md` (`D024`–`D026`), `docs/budget.md`, `docs/architecture.md`, `docs/roadmap.md`, `README.md`.
+
+## Completed (M5 — local commit `788e758`)
 - Downloaded & imported `qmmughal/urdu-open-lexicon` (`CC BY-SA 4.0`, pinned `e5aa30a90211fdb46e4ed7145e5a12215b1eedb2`, `3.42 MB` raw in gitignored `data/raw/`) via `scripts/import_lexicon.py` into SQLite (`local_cache/lexicon.sqlite3`, **`8,623` clean readings**: `97` L1 + `8,526` L2; isolated `l3_fallback_cache`).
 - Private `Harf_Reference` aggregate coverage jumped: token **`33.85%` → `71.52%`** (`328` → `693/969`), unique **`10.88%` → `55.86%`** (`52` → `267/478`), unknown cut `641` → `276` (`426` → `211` unique).
 - Implemented three-level store (`lexical_store.py`), IR-compatible candidate generator (`candidates.py`), compact `{"r":[...],"b":[...]}` contextual selector (`compact_selector.py`), bounded L3 unknown-word fallback (`unknown_resolver.py`), independent dual-script deterministic renderers (`renderers.py`), integrated pipeline (`hybrid_pipeline.py`), and **`POST /api/transliterate`** FastAPI endpoint (`backend/app/api/transliterate.py`).
@@ -94,4 +105,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹1.132630 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; **M5: ₹0.404352**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹1.802308 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; **M6: ₹0.669678**; actual Indus billing not yet reconciled).

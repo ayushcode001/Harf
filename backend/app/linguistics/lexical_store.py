@@ -1,9 +1,14 @@
-"""Three-level SQLite-backed lexical store for Harf (M5).
+"""Three-level, quality-tiered SQLite lexical & MWE store for Harf (M5/M6).
 
 Levels:
   L1 — Harf curated seed lexicon (`data/lexicon/seed_urdu_lexicon.json`)
   L2 — Open-licensed external lexicon (`qmmughal/urdu-open-lexicon`, CC BY-SA 4.0)
-  L3 — Separate unverified contextual fallback cache (never auto-promoted to L1/L2)
+  L3 — Separate unverified contextual fallback cache (never auto-promoted)
+
+Quality tiers:
+  A — Reliable pronunciation with both Devanagari & Roman target renderings
+  B — Reliable pronunciation with one missing target rendering (e.g., vocalised + Roman)
+  C — Morphological / lexical evidence only (no complete pronunciation)
 """
 
 from __future__ import annotations
@@ -31,6 +36,7 @@ CREATE TABLE IF NOT EXISTS lex_entries (
     etymology TEXT,
     gloss_hint TEXT,
     level TEXT NOT NULL,           -- 'L1' or 'L2'
+    tier TEXT NOT NULL DEFAULT 'A', -- 'A', 'B', 'C'
     source TEXT NOT NULL,
     confidence_category TEXT NOT NULL,
     review_status TEXT NOT NULL,
@@ -45,6 +51,19 @@ CREATE TABLE IF NOT EXISTS lex_compounds (
     source TEXT NOT NULL,
     PRIMARY KEY (left_key, right_key)
 );
+
+CREATE TABLE IF NOT EXISTS mwe_phrases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    norm_phrase TEXT NOT NULL,
+    source_phrase TEXT NOT NULL,
+    token_count INTEGER NOT NULL,
+    boundary_pattern_json TEXT NOT NULL,
+    roman_hint TEXT,
+    evidence_type TEXT NOT NULL,
+    provenance TEXT NOT NULL,
+    verification_level TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mwe_norm ON mwe_phrases(norm_phrase);
 
 CREATE TABLE IF NOT EXISTS lex_meta (
     key TEXT PRIMARY KEY,
@@ -66,7 +85,7 @@ CREATE TABLE IF NOT EXISTS l3_fallback_cache (
 
 
 class StoredReading(BaseModel):
-    """One lexical reading returned from SQLite with full provenance."""
+    """One lexical reading returned from SQLite with full provenance and tier."""
 
     reading_id: str
     urdu: str
@@ -79,20 +98,37 @@ class StoredReading(BaseModel):
     etymology: str | None = None
     gloss_hint: str | None = None
     level: str
+    tier: str = "A"
     source: str
     confidence_category: str
     review_status: str
 
 
+class MwePhraseRecord(BaseModel):
+    """One multiword expression record providing boundary evidence."""
+
+    source_phrase: str
+    norm_phrase: str
+    token_count: int
+    boundary_pattern: list[str]
+    roman_hint: str | None = None
+    evidence_type: str
+    provenance: str
+    verification_level: str
+
+
 class DetailedCoverageStats(BaseModel):
-    """Aggregate coverage report separating surface-form vs usable pronunciation hits."""
+    """Aggregate coverage report separating surface, usable, morphological & tier hits."""
 
     total_tokens: int
     unique_tokens: int
     surface_covered_tokens: int
     surface_covered_unique: int
+    tier_a_tokens: int = 0
+    tier_b_tokens: int = 0
     usable_pronunciation_tokens: int
     usable_pronunciation_unique: int
+    morph_covered_tokens: int = 0
     ambiguous_tokens: int
     ambiguous_unique: int
     unknown_tokens: int
@@ -103,7 +139,7 @@ class DetailedCoverageStats(BaseModel):
 
 
 class LexicalStore:
-    """Thread-safe local SQLite store for L1 + L2 entries and isolated L3 cache."""
+    """Thread-safe local SQLite store for L1 + L2 entries, MWE phrases, and isolated L3 cache."""
 
     def __init__(self, db_path: Path | str = ":memory:") -> None:
         self._db_path = str(db_path)
@@ -112,17 +148,32 @@ class LexicalStore:
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(_SCHEMA_SQL)
+        self._migrate_tier_column()
+
+    def _migrate_tier_column(self) -> None:
+        cols = {row[1] for row in self._conn.execute("PRAGMA table_info(lex_entries)").fetchall()}
+        if "tier" not in cols:
+            self._conn.execute("ALTER TABLE lex_entries ADD COLUMN tier TEXT NOT NULL DEFAULT 'A'")
+            self._conn.commit()
 
     def close(self) -> None:
         self._conn.close()
 
-    def count_entries(self, level: str | None = None) -> int:
-        if level is None:
-            row = self._conn.execute("SELECT COUNT(*) FROM lex_entries").fetchone()
-        else:
-            row = self._conn.execute(
-                "SELECT COUNT(*) FROM lex_entries WHERE level = ?", (level,)
-            ).fetchone()
+    def count_entries(self, level: str | None = None, *, tier: str | None = None) -> int:
+        clauses: list[str] = []
+        params: list[str] = []
+        if level is not None:
+            clauses.append("level = ?")
+            params.append(level)
+        if tier is not None:
+            clauses.append("tier = ?")
+            params.append(tier)
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        row = self._conn.execute(f"SELECT COUNT(*) FROM lex_entries{where}", params).fetchone()
+        return int(row[0])
+
+    def count_mwe_phrases(self) -> int:
+        row = self._conn.execute("SELECT COUNT(*) FROM mwe_phrases").fetchone()
         return int(row[0])
 
     def set_meta(self, key: str, value: str) -> None:
@@ -156,6 +207,7 @@ class LexicalStore:
                         r.get("etymology"),
                         r.get("gloss_hint"),
                         "L1",
+                        "A",
                         str(r.get("source", "harf_seed_m4")),
                         "curated_seed",
                         str(r.get("verification_status", "development_seed")),
@@ -167,8 +219,8 @@ class LexicalStore:
             INSERT INTO lex_entries(
                 urdu, lookup_key, vocalised_urdu, phonemic_reading,
                 devanagari, roman, pos, etymology, gloss_hint,
-                level, source, confidence_category, review_status, variants_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                level, tier, source, confidence_category, review_status, variants_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             rows,
         )
@@ -186,34 +238,103 @@ class LexicalStore:
         self._conn.commit()
         return len(rows)
 
-    def insert_l2_rows(self, rows: list[tuple[Any, ...]], *, source_name: str) -> int:
+    def insert_l2_rows(
+        self,
+        rows: list[tuple[Any, ...]],
+        *,
+        source_name: str,
+        tier: str = "A",
+    ) -> int:
         """Replace L2 rows atomically with validated open-lexicon entries."""
         self._conn.execute(
             "DELETE FROM lex_entries WHERE level = 'L2' AND source = ?", (source_name,)
         )
+        full_rows: list[tuple[Any, ...]] = []
+        for r in rows:
+            if len(r) == 14:
+                # Backward-compatible 14-tuple without explicit tier
+                full_rows.append((*r[:10], tier, *r[10:]))
+            else:
+                full_rows.append(r)
         self._conn.executemany(
             """
             INSERT INTO lex_entries(
                 urdu, lookup_key, vocalised_urdu, phonemic_reading,
                 devanagari, roman, pos, etymology, gloss_hint,
-                level, source, confidence_category, review_status, variants_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                level, tier, source, confidence_category, review_status, variants_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            full_rows,
+        )
+        self._conn.commit()
+        return len(full_rows)
+
+    def replace_mwe_phrases(self, records: list[MwePhraseRecord], *, provenance: str) -> int:
+        """Replace MWE phrase records for a given provenance atomically."""
+        self._conn.execute("DELETE FROM mwe_phrases WHERE provenance = ?", (provenance,))
+        rows = [
+            (
+                rec.norm_phrase,
+                rec.source_phrase,
+                rec.token_count,
+                json.dumps(rec.boundary_pattern),
+                rec.roman_hint,
+                rec.evidence_type,
+                rec.provenance,
+                rec.verification_level,
+            )
+            for rec in records
+        ]
+        self._conn.executemany(
+            """
+            INSERT INTO mwe_phrases(
+                norm_phrase, source_phrase, token_count, boundary_pattern_json,
+                roman_hint, evidence_type, provenance, verification_level
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             rows,
         )
         self._conn.commit()
         return len(rows)
 
-    def lookup(self, surface: str, *, prefer_l1: bool = True) -> list[StoredReading]:
-        """Fetch matching readings preserving distinct homographs (L1 ordered before L2)."""
-        lkey = normalise_lookup_key(surface)
+    def lookup_mwe(self, norm_phrase: str) -> list[MwePhraseRecord]:
         rows = self._conn.execute(
-            """
+            "SELECT * FROM mwe_phrases WHERE norm_phrase = ?", (norm_phrase,)
+        ).fetchall()
+        return [
+            MwePhraseRecord(
+                source_phrase=str(r["source_phrase"]),
+                norm_phrase=str(r["norm_phrase"]),
+                token_count=int(r["token_count"]),
+                boundary_pattern=json.loads(r["boundary_pattern_json"]),
+                roman_hint=r["roman_hint"],
+                evidence_type=str(r["evidence_type"]),
+                provenance=str(r["provenance"]),
+                verification_level=str(r["verification_level"]),
+            )
+            for r in rows
+        ]
+
+    def lookup(
+        self,
+        surface: str,
+        *,
+        prefer_l1: bool = True,
+        allowed_tiers: tuple[str, ...] = ("A", "B"),
+    ) -> list[StoredReading]:
+        """Fetch matching readings ordered L1 -> Tier A -> Tier B, preserving homographs."""
+        lkey = normalise_lookup_key(surface)
+        placeholders = ",".join("?" for _ in allowed_tiers)
+        rows = self._conn.execute(
+            f"""
             SELECT * FROM lex_entries
-            WHERE urdu = ? OR lookup_key = ?
-            ORDER BY CASE WHEN level = 'L1' THEN 0 ELSE 1 END, id ASC
+            WHERE (urdu = ? OR lookup_key = ?) AND tier IN ({placeholders})
+            ORDER BY
+                CASE WHEN level = 'L1' THEN 0 ELSE 1 END,
+                CASE WHEN tier = 'A' THEN 0 WHEN tier = 'B' THEN 1 ELSE 2 END,
+                id ASC
             """,
-            (surface, lkey),
+            (surface, lkey, *allowed_tiers),
         ).fetchall()
         results: list[StoredReading] = []
         seen_sig: set[tuple[str, str | None, str | None]] = set()
@@ -235,12 +356,22 @@ class LexicalStore:
                     etymology=row["etymology"],
                     gloss_hint=row["gloss_hint"],
                     level=str(row["level"]),
+                    tier=str(row["tier"]),
                     source=str(row["source"]),
                     confidence_category=str(row["confidence_category"]),
                     review_status=str(row["review_status"]),
                 )
             )
         return results
+
+    def has_lemma(self, stem: str) -> bool:
+        """Fast check whether a normalised stem exists as a Tier A/B lexical entry."""
+        lkey = normalise_lookup_key(stem)
+        row = self._conn.execute(
+            "SELECT 1 FROM lex_entries WHERE lookup_key = ? AND tier IN ('A', 'B') LIMIT 1",
+            (lkey,),
+        ).fetchone()
+        return row is not None
 
     def is_known_compound(self, left_surface: str, right_surface: str) -> bool:
         row = self._conn.execute(
@@ -290,8 +421,15 @@ class LexicalStore:
         )
         self._conn.commit()
 
-    def measure_coverage(self, lines: list[str]) -> DetailedCoverageStats:
-        """Compute aggregate surface vs usable pronunciation coverage (no text exposed)."""
+    def measure_coverage(
+        self,
+        lines: list[str],
+        *,
+        include_morph: bool = False,
+    ) -> DetailedCoverageStats:
+        """Compute aggregate coverage stats without leaking private text."""
+        from app.linguistics.morphology import analyse_morphological_candidates
+
         counts: Counter[str] = Counter()
         for idx, line in enumerate(lines, start=1):
             for tok in tokenise_misra(line, f"c{idx}"):
@@ -301,17 +439,24 @@ class LexicalStore:
 
         total_tok = sum(counts.values())
         uniq_tok = len(counts)
-        surf_tok = surf_uniq = usable_tok = usable_uniq = amb_tok = amb_uniq = unk_tok = (
-            unk_uniq
-        ) = 0
+        surf_tok = surf_uniq = usable_tok = usable_uniq = 0
+        tier_a_tok = tier_b_tok = morph_tok = 0
+        amb_tok = amb_uniq = unk_tok = unk_uniq = 0
+
         for key, freq in counts.items():
-            readings = self.lookup(key)
+            readings = self.lookup(key, allowed_tiers=("A", "B"))
             if not readings:
+                if include_morph and analyse_morphological_candidates(key, self):
+                    morph_tok += freq
                 unk_tok += freq
                 unk_uniq += 1
                 continue
             surf_tok += freq
             surf_uniq += 1
+            if any(r.tier == "A" for r in readings):
+                tier_a_tok += freq
+            else:
+                tier_b_tok += freq
             usable = [
                 r
                 for r in readings
@@ -331,8 +476,11 @@ class LexicalStore:
             unique_tokens=uniq_tok,
             surface_covered_tokens=surf_tok,
             surface_covered_unique=surf_uniq,
+            tier_a_tokens=tier_a_tok,
+            tier_b_tokens=tier_b_tok,
             usable_pronunciation_tokens=usable_tok,
             usable_pronunciation_unique=usable_uniq,
+            morph_covered_tokens=morph_tok,
             ambiguous_tokens=amb_tok,
             ambiguous_unique=amb_uniq,
             unknown_tokens=unk_tok,

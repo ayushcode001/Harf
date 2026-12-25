@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M5 implemented (`backend/app/{linguistics,engine,api}/`). Full benchmark evaluation & POS/etymology boundary refinement planned for M6; React reading UI planned for M7.*
+*Status: M6 implemented (`backend/app/{linguistics,engine,api}/` with fallback preservation, provenance auditing, Tier A/B SQLite store, MWE index, lemma-backed morphology, contrastive boundary selection, cross-script validator, optional known-Bahr DP matcher, and backward-compatible `POST /api/transliterate` diagnostics). React reading UI planned for M7.*
 
 ## High-Level Linguistic Pipeline
 
