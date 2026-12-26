@@ -2,11 +2,17 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6 — Boundary Reliability, Evaluation Correctness & Pre-Holdout Freeze (**complete; local commit created**)
+- **Current milestone**: M9.6 — Boundary Reliability, Evaluation Correctness & Pre-Holdout Freeze (**complete; Checkpoint 2 release prep complete; publishing to `origin/main`**)
 - **Last updated**: 2026-12-26 (IST)
-- **Next recommended milestone**: Single blind evaluation on reserved `scan_04.png` (only upon explicit owner authorisation) → demo, video & submission
+- **Next recommended milestone**: Single blind evaluation on reserved `scan_04.png` (only upon explicit owner authorisation) → demo, video & final submission
 
-## Completed (M9.6)
+## Completed (Checkpoint 2 Release Prep — `c561767`, `bfaf67b`)
+- Public-safe high-res Nastaliq demo input generated from `dev_sher.json` (`demo_assets/harf_demo_dev_sher.png`, `1280×720`, zero expected transliterations).
+- Removed raw model identifiers from all user-facing frontend components (`ReadingView.tsx`, `UrduInput.tsx`, `PageWorkspace.tsx`): displays `AI Hybrid · Powered by Sarvam Token Factory`, `Offline · Local processing`, `AI Hybrid · Partial result`, and clean Sarvam AI disclosure while preserving accurate technical attribution in backend & `README.md`.
+- Updated `README.md` with Text Mode, Page Mode, Sarvam integrations, M9.6 human-reviewed development results, setup/env variable names, and limitations.
+- Verified live Page Mode (Document AI + AI Hybrid) and Text Mode (AI Hybrid + highlights) on `http://localhost:5173/` with zero console errors.
+
+## Completed (M9.6 — local commit `2933cec`)
 - **Diagnosed M9.5 Izāfat F1 disagreement (`0.6154` vs `0.7692`)**: Confirmed as a **string-keying bug in `evaluate_m9_5.py`**, NOT a cross-script IR error. Built 3-layer source-aligned evaluator (`scripts/evaluate_m9_6.py`: Layer A source-slot boundaries, Layer B rendering fidelity, Layer C editorial exactness + edit distances). Both scripts match **32/32 (`100%`)** on every connector type (`0` cross-script slot mismatches, `0` unscorable lines).
 - **Verified reference link counts (`gold_v1.jsonl`, 32 poetic lines)**: `12` Izāfat & `5` Atf in **both** scripts. Corrected historical `R0` Izāfat F1 = `0.8889` (`12/3/0`), `B0` = `0.9231` (`12/2/0`).
 - **Source-addressed `b` dict (`B1`, `compact_selector.py`)** (backwards compatible with positional lists; never guesses positions when keys are invalid/missing) + `l3_fallback_cache` isolation verified.
