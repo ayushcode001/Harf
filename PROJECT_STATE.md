@@ -2,11 +2,30 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M8 — Context-Aware Izāfat Reconstruction, Persian Grammatical Analysis & False-Positive Reduction (**complete; local commit created**)
+- **Current milestone**: M9 — Harf Page-to-Poetry: Scanned Nastaliq Recognition & End-to-End Literary Transliteration (**complete; local commit created**)
 - **Last updated**: 2026-12-26 (IST)
-- **Next recommended milestone**: M9 — Final Polish (vowel-final `-e-` dedup, Devanagari-verified L2/L3 Roman normaliser, HarfBench review, deployment / demo, video & submission)
+- **Next recommended milestone**: M10 — Final Polish (owner review of `m9_page_review` TSV + HarfBench, vowel-final `-e-` dedup, Devanagari-verified L2/L3 Roman normaliser, deployment / demo, video & submission)
 
-## Completed (M8)
+## Completed (M9)
+- **OCR feasibility & local baseline** (`docs/m9_ocr_feasibility.md`):
+  - Verified `sarvamai==0.1.52` `client.doc_ai` live (`POST /doc-ai/v1/job/parse`, `ur-IN`, `json`, ₹0.50/page ex-GST); caught & fixed two real SDK quirks (`TEXT_LAYOUT_REQUIRES_DIGITAL_TEXT` → omit `text_layout=True`; `UNKNOWN_INCLUDE` → omit `include="boxes"`).
+  - Installed `pillow==13.0.0` + `python-multipart==0.0.37`; downloaded official `tessdata_best` `urd.traineddata` (Apache 2.0, `7,994,323` bytes, SHA-256 `65AF3F6E50A3C3DF15D7B405AAB5D467E53433207745C8F5BE5B8FF1A58A67C8`) to gitignored `local_cache/tessdata/`; fixed custom `--tessdata-dir` TSV quirk using `-c tessedit_create_tsv=1`.
+  - Documented `UTRNet` (`CC BY-NC-SA 4.0`, heavy PyTorch/GPU) as infeasible/skipped for MVP.
+- **OCR & page backend** (`backend/app/ocr/{schemas,base,preprocessing,sarvam_document_ai,tesseract_local,layout,evaluation}.py`, `backend/app/api/page.py`, `backend/app/config.py`, `backend/app/api/health.py`):
+  - Safe PNG/JPEG magic-byte/size/dimension validation; deterministic Pillow `P0`–`P5` preprocessing; non-destructive poetry layout reconstruction (`block_grouped_couplets`, `non_poetry_elements_flagged`); `ALLOW_DOCUMENT_OCR` default `false` in committed config (enabled only locally in gitignored `.env`); `/api/ocr/extract` + sequential couplet-aware `/api/page/transliterate` (`max_lines=2`, partial chunk failure recovery).
+- **Authorised scan runs & evaluation** (`scripts/run_m9_scans.py`, `docs/m9_ocr_results.md`, `docs/m9_error_analysis.md`; **`scan_04.png` hard-blocked & untouched**):
+  - `scan_03.png` Tesseract sweep (`psm=6`/`4`, `P0`–`P5`): `P0` best (`267 chars, 71 words, 11 lines, 50.71% conf`); `P2`/`P3`/`P4` degraded accuracy.
+  - Sarvam Document AI `P0` vs `P2` on `scan_03.png`: **100% byte-identical** (`339 chars, 78 words, 10 lines, 5 couplet blocks`, 2.65s, ₹0.50). Processed `scan_01` (12 lines, 1 block) & `scan_02` (11 lines, 1 block) with `P0`.
+  - Tesseract `P0` vs Doc AI `P0`: `CER_norm` `0.4012` / `0.5401` / `0.4496` (`WER_norm` `0.8333` / `0.8462` / `0.8229`). Note: human OCR ground truth review pending.
+  - **Couplet-sized chunking discovery (frozen M8 untouched)**: shifting page chunker `max_lines=6 → 2` lifted `hybrid_ok` from **`1/7 (14.3%)` → `13/17 (76.5%)`**, cut `hybrid_failed` from **`1` → `0`**, and cut unresolved tokens from **`2` → `0`** across 33 poetry lines!
+  - Local gitignored review artifacts generated under `data/private/m9_page_review/` (`page_review_sheet.tsv` UTF-8-BOM + `comparison_report.html`).
+  - M9 spend: **`₹3.946732` ex-GST** (cap: ₹25.00; cumulative M0–M9: **`₹9.552551`**).
+- **Frontend Page Mode** (`frontend/src/features/page/{PageWorkspace,PageUpload,EditableTranscription,PageExport}.tsx`, header `Text`/`Page` switch):
+  - Preserves Text mode & M7 Recommended Blend design system. Supports upload validation, image preview (zero auto-upload), Sarvam external-processing disclosure, side-by-side editable RTL Nastaliq (dynamic textarea height, `Reset to Raw OCR`), chunked transliteration, and Copy / UTF-8 `.txt` / Print-friendly `.html` export (zero poetry in `localStorage`).
+  - Visual QA captured 6 public-safe screenshots via headless Chrome CDP over a permission-cleared synthetic `dev_sher.json` sample (never private scans).
+- **Verification**: Ruff clean, `pytest -q` **106 passed, 1 deselected**, ESLint clean, Vitest **8 passed**, `tsc --noEmit && vite build` clean (`286.80 kB`).
+
+## Completed (M8 — local commit `cd7155e`)
 - **Linguistic research** (`docs/m8_izafat_linguistic_research.md`) + **110-case, 16-category Izāfat suite** (`evaluation/experiments/m8_izafat_suite.json`, provisional unreviewed, zero private `Harf_Reference` verses) + UTF-8-BOM **human review sheet** (`data/private/m8_review/izafat_review_sheet.tsv`, gitignored).
 - **M8.3 Explicit orthographic evidence** (`unicode_utils.py`): `has_explicit_izafat_mark` now checks word-final `U+0650`, `ۂ`, `ۂ`, and `هٔ` only (rejecting internal zer like `کِتاب`); added `is_vowel_final_izafat_candidate()` and `is_persian_plural_izafat_token()`.
 - **M8.5 Persian plural-plus-Izāfat (`ہائے → -hā-e- / -हा-ए-`)** (`persian_grammar.py`, wired in `hybrid_pipeline.py`): preserves all original source tokens, encodes `(left, ہائے)` as `COMPOUND` and `(ہائے, right)` as `IZAFAT` with rule candidate `हा`/`hā`; protects interjections (`ہائے رے قسمت`, `ہائے میں مر گیا`). Scored **`8/8 (100%)`** and **`5/5 (100%)`** on interjections!
@@ -151,4 +170,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹5.605819 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; **M8: ₹3.367324**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹9.552551 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; **M9: ₹3.946732**; actual Indus billing not yet reconciled).

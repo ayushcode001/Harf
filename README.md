@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M7 — Literary Reading Interface & Production Engine Integration (complete).**
-Next milestone: **M8 — Deployment / Reproducible Demo, Video & Final Submission** (feature freeze: 29 December 2026).
+**Current milestone: M9 — Page-to-Poetry: Single-Page Nastaliq Recognition & End-to-End Transliteration (complete).**
+Next milestone: **M10 — Human Review, Polish, Deployment / Demo, Video & Final Submission** (feature freeze: 29 December 2026).
 
 ## Architecture Overview
 
@@ -43,13 +43,14 @@ Deterministic dual-script renderers (Devanagari + Roman Urdu) + cross-script str
 
 ## Sarvam AI Integrations
 
-Verified against live Indus API calls (cumulative M0–M6 estimated spend: **₹1.802308 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
+Verified against live Indus API calls (cumulative M0–M9 estimated spend: **₹9.552551 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
 
 | Product | Endpoint / Model | Role in Harf | Verified Status |
 | --- | --- | --- | --- |
 | **Sarvam 105B** | `POST /v2/chat/completions`, `sarvam-105b` | Primary smoke test, `E2`/`E3` baselines, compact `r`/`b` & contrastive ablation comparisons (`reasoning_effort="none"` avoids thinking truncation) | Verified live; lower stability/boundary accuracy than Token Factory DeepSeek in M5/M6 dev suites |
-| **Sarvam Token Factory** | `POST /v2/chat/completions`, `deepseekv4.1-flash-1017` | Default live `hybrid` compact selector, bounded L3 unknown-word fallback (quarantined in SQLite `l3_fallback_cache`), and contrastive local-window boundary selector | Verified live; **100% valid compact JSON** in M5 probes & **29/32** (`rot_0`) on M6 dev boundary suite |
+| **Sarvam Token Factory** | `POST /v2/chat/completions`, `deepseekv4.1-flash-1017` | Default live `hybrid` compact selector, bounded L3 unknown-word fallback (quarantined in SQLite `l3_fallback_cache`), and contrastive local-window boundary selector | Verified live; **100% valid compact JSON** in M5 probes, **29/32** (`rot_0`) on M6 dev boundary suite, **90/110 (F1=0.882)** on M8 Izāfat suite |
 | **Sarvam Prism** *(experimental)* | `POST /v2/systemone`, `sarvam-prism` | Experimental zero-shot Urdu boundary classifier (`hybrid_prism` opt-in mode only; **disabled** in default `hybrid` path) | Verified live; **32/32 order-invariant** on M6 suite, **21/32 (65.62%)** overall (**`0/6` `COMPOUND`**, 5 Izāfat FP on postpositions) |
+| **Sarvam Document AI** *(opt-in)* | `POST /doc-ai/v1/job/parse`, `language="ur-IN"` | Single-page Nastaliq OCR in **Page** mode (`ALLOW_DOCUMENT_OCR=false` by default; ₹0.50/page ex-GST) | Verified live on 3 authorised scans; `2`-line couplet chunking reached **13/17 `hybrid_ok`**, `0` failed, `0` unresolved (`docs/m9_ocr_results.md`) |
 
 > **Note**: Sarvam's standalone `/transliterate` endpoint does **not** support `ur-IN`. Contextual reasoning combined with deterministic rendering is therefore required.
 

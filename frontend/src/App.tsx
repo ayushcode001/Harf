@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { AppHeader } from '@/components/AppHeader'
 import { ErrorState } from '@/components/ErrorState'
 import { LoadingState } from '@/components/LoadingState'
+import { PageWorkspace } from '@/features/page/PageWorkspace'
 import { ReadingView } from '@/features/transliteration/ReadingView'
 import { UrduInput } from '@/features/transliteration/UrduInput'
 import { useReadingPreferences } from '@/hooks/useReadingPreferences'
@@ -9,6 +10,7 @@ import { useTransliteration } from '@/hooks/useTransliteration'
 import type { TransliterateMode } from '@/types/api'
 
 export function App() {
+  const [workspace, setWorkspace] = useState<'text' | 'page'>('text')
   const [inputText, setInputText] = useState('')
   const [mode, setMode] = useState<TransliterateMode>('offline')
   const [modeTouched, setModeTouched] = useState(false)
@@ -63,19 +65,27 @@ export function App() {
   }, [clearResult])
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[780px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
+    <div
+      className={`mx-auto min-h-screen w-full px-4 pt-6 pb-16 sm:px-6 sm:pt-8 ${
+        workspace === 'page' ? 'max-w-[1080px]' : 'max-w-[780px]'
+      }`}
+    >
       <a href="#harf-main" className="harf-skip-link">
         Skip to content
       </a>
 
       <AppHeader
         resolvedTheme={resolvedTheme}
+        workspace={workspace}
+        onWorkspaceChange={setWorkspace}
         onToggleTheme={toggleTheme}
-        onResetHome={result ? handleEditInput : undefined}
+        onResetHome={workspace === 'text' && result ? handleEditInput : undefined}
       />
 
       <main id="harf-main">
-        {!result ? (
+        {workspace === 'page' ? (
+          <PageWorkspace health={health} />
+        ) : !result ? (
           <>
             <UrduInput
               value={inputText}

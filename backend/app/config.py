@@ -42,6 +42,15 @@ class Settings(BaseSettings):
     enable_prism_boundary: bool = False
     max_transliterate_chars: int = Field(default=2000, gt=0, le=10000)
     max_transliterate_lines: int = Field(default=20, gt=0, le=100)
+    allow_document_ocr: bool = False
+    tesseract_cmd: str | None = None
+    tessdata_dir: str = "local_cache/tessdata"
+    ocr_max_file_bytes: int = Field(default=10 * 1024 * 1024, gt=0, le=25 * 1024 * 1024)
+    ocr_max_dimension: int = Field(default=4096, gt=0, le=8192)
+    ocr_cost_per_page_inr: float = Field(default=0.50, ge=0.0, le=10.0)
+    page_chunk_max_lines: int = Field(default=2, gt=0, le=20)
+    page_chunk_max_chars: int = Field(default=600, gt=0, le=2000)
+    page_chunk_pacing_seconds: float = Field(default=0.5, ge=0.0, le=5.0)
     lexicon_db_path: str = "local_cache/lexicon.sqlite3"
     seed_lexicon_path: str = "data/lexicon/seed_urdu_lexicon.json"
 

@@ -12,7 +12,7 @@ All category caps below are **ceilings**, not spending targets.
 | Optional OCR feasibility testing | 50 | 0.00 | Optional P2 |
 | Final demonstration | 50 | 0.00 | Demo & smoke verification |
 | Contingency | 200 | 0.00 | Reserve |
-| **Total** | **1,100** | **5.605819** (est. ex-GST) | **M8 live ceiling: ₹50.00 (spent ₹3.367324)** |
+| **Total** | **1,100** | **9.552551** (est. ex-GST) | **M8 cap: ₹50 (₹3.367324); M9 cap: ₹25 (₹3.946732)** |
 
 ## Verified Pricing Reference (`docs.sarvam.ai`, checked 2026-12-25, ex-GST)
 
@@ -40,8 +40,9 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-25 | `m7_api_live_check` (1 `dev_sher` production `POST /api/transliterate` check, `contrastive_enabled=true`) | sarvam | `deepseekv4.1-flash-1017` | 3,703 | 108 | 0.057782 | Unverified | 200 OK, exact match, 0 warnings, 4,311.81 ms |
 | 2026-12-26 | `m7_5_hybrid_diagnostics` (`dev_sher` direct+proxy+live verify, `REG01` & `REG02` ± contrastive; 7 live runs) | sarvam | `deepseekv4.1-flash-1017` | — | — | 0.378405 | Unverified | All `200 OK`; `dev_sher` `hybrid_ok`; `REG01`/`REG02` analysed |
 | 2026-12-26 | `m8_izafat_ablations_and_verify` (110-case `I0`–`I7`, 32-case `105b`, `ROT1-16`, probes, live `dev_sher`/`REG01`/`REG02`) | sarvam | mixed | — | — | 3.367324 | Unverified | `I4` prod `90/110`, `F1=0.882`, `PP=8/8`, `exp=7/7` |
+| 2026-12-26 | `m9_doc_ai_and_page_eval` (5× Doc AI Parse pages incl. ₹0.50 `include="boxes"` bug test + 6-line & 2-line M8 hybrid runs on `scan_03`/`01`/`02`) | sarvam | `doc-ai-parse-v1` + `deepseekv4.1-flash-1017` | — | — | 3.946732 | Unverified | 2-line chunks: `13/17` `hybrid_ok`, `0` failed, `0` unresolved |
 
-*Cumulative M0–M8 estimated spend: **₹5.605819** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324 — 6.7% of ₹50.00 M8 ceiling; actual Indus billing not yet reconciled).*
+*Cumulative M0–M9 estimated spend: **₹9.552551** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; M9: ₹3.946732 — 15.8% of ₹25.00 M9 ceiling; actual Indus billing not yet reconciled).*
 
 ## Accounting Schema Design
 

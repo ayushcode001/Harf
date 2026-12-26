@@ -2,11 +2,19 @@ import { Moon, Sun } from 'lucide-react'
 
 interface AppHeaderProps {
   resolvedTheme: 'light' | 'dark'
+  workspace?: 'text' | 'page'
+  onWorkspaceChange?: (next: 'text' | 'page') => void
   onToggleTheme: () => void
   onResetHome?: () => void
 }
 
-export function AppHeader({ resolvedTheme, onToggleTheme, onResetHome }: AppHeaderProps) {
+export function AppHeader({
+  resolvedTheme,
+  workspace = 'text',
+  onWorkspaceChange,
+  onToggleTheme,
+  onResetHome,
+}: AppHeaderProps) {
   const nextLabel = resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
 
   return (
@@ -54,7 +62,35 @@ export function AppHeader({ resolvedTheme, onToggleTheme, onResetHome }: AppHead
         )}
       </div>
 
-      <div className="flex items-center gap-4 shrink-0">
+      <div className="flex items-center gap-3 shrink-0">
+        {onWorkspaceChange ? (
+          <nav aria-label="Workspace mode" className="inline-flex rounded border border-[var(--harf-rule)] p-0.5">
+            <button
+              type="button"
+              aria-pressed={workspace === 'text'}
+              onClick={() => onWorkspaceChange('text')}
+              className={`harf-btn harf-interactive rounded-sm px-2.5 py-1 text-[0.78rem] font-medium cursor-pointer ${
+                workspace === 'text'
+                  ? 'bg-[var(--harf-accent)] text-[var(--harf-accent-ink)]'
+                  : 'bg-transparent text-[var(--harf-ink-secondary)] hover:text-[var(--harf-ink)]'
+              }`}
+            >
+              Text
+            </button>
+            <button
+              type="button"
+              aria-pressed={workspace === 'page'}
+              onClick={() => onWorkspaceChange('page')}
+              className={`harf-btn harf-interactive rounded-sm px-2.5 py-1 text-[0.78rem] font-medium cursor-pointer ${
+                workspace === 'page'
+                  ? 'bg-[var(--harf-accent)] text-[var(--harf-accent-ink)]'
+                  : 'bg-transparent text-[var(--harf-ink-secondary)] hover:text-[var(--harf-ink)]'
+              }`}
+            >
+              Page
+            </button>
+          </nav>
+        ) : null}
         <span className="hidden sm:inline font-roman italic text-[1rem] text-[var(--harf-ink-secondary)]">
           One language. Three scripts.
         </span>

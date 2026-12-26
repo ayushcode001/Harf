@@ -1,5 +1,10 @@
 import type {
   HealthResponse,
+  OcrDocument,
+  OcrProvider,
+  PageTransliterateRequest,
+  PageTransliterateResponse,
+  PreprocessingVariant,
   TransliterateRequest,
   TransliterateResponse,
 } from '@/types/api'
@@ -64,4 +69,55 @@ export async function postTransliterate(
     throw new ApiError(response.status, await readErrorDetail(response))
   }
   return (await response.json()) as TransliterateResponse
+}
+
+/**
+ * Upload a single PNG/JPEG poetry page for explicit OCR extraction via `POST /api/ocr/extract`.
+ */
+export async function postOcrExtract(
+  file: File,
+  options: {
+    provider: OcrProvider
+    preprocessing: PreprocessingVariant
+    psm?: number
+  },
+  signal?: AbortSignal,
+): Promise<OcrDocument> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('provider', options.provider)
+  form.append('preprocessing', options.preprocessing)
+  form.append('psm', String(options.psm ?? 6))
+
+  const response = await fetch('/api/ocr/extract', {
+    method: 'POST',
+    body: form,
+    signal,
+  })
+  if (!response.ok) {
+    throw new ApiError(response.status, await readErrorDetail(response))
+  }
+  return (await response.json()) as OcrDocument
+}
+
+/**
+ * Transliterate an edited Urdu poetry page in bounded couplet-aware chunks.
+ */
+export async function postPageTransliterate(
+  payload: PageTransliterateRequest,
+  signal?: AbortSignal,
+): Promise<PageTransliterateResponse> {
+  const response = await fetch('/api/page/transliterate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal,
+  })
+  if (!response.ok) {
+    throw new ApiError(response.status, await readErrorDetail(response))
+  }
+  return (await response.json()) as PageTransliterateResponse
 }

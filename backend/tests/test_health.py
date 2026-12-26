@@ -19,18 +19,20 @@ def test_health_endpoint_without_credentials() -> None:
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload == {
-        "status": "ok",
-        "service": "Harf",
-        "version": "0.1.0",
-        "environment": "test",
-        "sarvam_configured": False,
-        "live_inference_enabled": False,
-        "default_model": "sarvam-105b",
-        "hybrid_model": "deepseekv4.1-flash-1017",
-        "max_transliterate_chars": 2000,
-        "max_transliterate_lines": 20,
-    }
+    assert payload["status"] == "ok"
+    assert payload["service"] == "Harf"
+    assert payload["version"] == "0.1.0"
+    assert payload["environment"] == "test"
+    assert payload["sarvam_configured"] is False
+    assert payload["live_inference_enabled"] is False
+    assert payload["default_model"] == "sarvam-105b"
+    assert payload["hybrid_model"] == "deepseekv4.1-flash-1017"
+    assert payload["max_transliterate_chars"] == 2000
+    assert payload["max_transliterate_lines"] == 20
+    assert payload["doc_ai_ocr_enabled"] is False
+    assert isinstance(payload["tesseract_available"], bool)
+    assert isinstance(payload["tesseract_urdu_ready"], bool)
+    assert payload["ocr_max_file_bytes"] == 10 * 1024 * 1024
 
 
 def test_health_endpoint_never_leaks_api_key() -> None:

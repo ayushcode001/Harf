@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M8 implemented (production `POST /api/transliterate` uses `I1` word-final explicit Izāfat, `I2` contextual Persian plural `ہائے → -hā-e- / -हा-ए-`, and `I4` joint phrase-level selection with `deepseekv4.1-flash-1017`; `execution_status` prevents silent fallbacks; React 19 UI serves Stacked & Interlinear reading views). Deployment & final submission prep next.*
+*Status: M9 implemented (single-page Nastaliq OCR via Sarvam Document AI Parse + local Tesseract `urd.traineddata` baseline, cautious layout reconstruction, couplet-chunked `/api/page/transliterate`, and React 19 **Page** mode alongside frozen M8 **Text** mode). Human review, deployment & final submission prep next.*
 
 ## High-Level Linguistic Pipeline
 
@@ -51,7 +51,8 @@ Verified against `docs.sarvam.ai` on 2026-12-25:
 | --- | --- | --- | --- |
 | **Sarvam 105B** | `POST /v2/chat/completions`, `sarvam-105b` | Contextual linguistic reasoning, vowel/Izāfat disambiguation, candidate selection | Docs confirm Urdu support; live test pending API key |
 | **Token Factory** | `POST /v2/chat/completions`, `GET /v2/models` (e.g., `glm5.3-flash`, `deepseekv4.1-flash-1017`, `qwen38-27b`) | Independent secondary model comparison & disagreement analysis | Docs confirm endpoint & models; account enablement pending |
-| **Sarvam Prism** | `POST /v2/systemone`, `sarvam-prism` | Candidate classification & boundary decisions (`noul`, `choice`, `score`) | Docs list English, 10 Indian languages, Hinglish; **Urdu support unverified** |
+| **Sarvam Prism** | `POST /v2/systemone`, `sarvam-prism` | Candidate classification & boundary decisions (`noul`, `choice`, `score`) | Docs list English, 10 Indian languages, Hinglish; **Urdu tested in M4–M6 (experimental)** |
+| **Sarvam Document AI** | `POST /doc-ai/v1/job/parse`, `language="ur-IN"` | Single-page Nastaliq OCR (`ALLOW_DOCUMENT_OCR` default `false`, ₹0.50/page ex-GST) | Verified live on authorised scans (`scan_03`/`01`/`02`); see `docs/m9_page_pipeline.md` |
 
 > Note: Sarvam's standalone `/transliterate` endpoint does **not** support `ur-IN`. Context-aware reasoning via `/v2/chat/completions` + deterministic rendering is therefore essential.
 

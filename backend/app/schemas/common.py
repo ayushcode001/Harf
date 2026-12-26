@@ -19,6 +19,10 @@ class HealthResponse(BaseModel):
     hybrid_model: str = "deepseekv4.1-flash-1017"
     max_transliterate_chars: int = 2000
     max_transliterate_lines: int = 20
+    doc_ai_ocr_enabled: bool = False
+    tesseract_available: bool = False
+    tesseract_urdu_ready: bool = False
+    ocr_max_file_bytes: int = 10 * 1024 * 1024
 
 
 class UsageRecord(BaseModel):

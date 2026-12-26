@@ -10,6 +10,124 @@ export interface HealthResponse {
   hybrid_model: string
   max_transliterate_chars: number
   max_transliterate_lines: number
+  doc_ai_ocr_enabled?: boolean
+  tesseract_available?: boolean
+  tesseract_urdu_ready?: boolean
+  ocr_max_file_bytes?: number
+}
+
+export type OcrProvider = 'tesseract_local' | 'sarvam_doc_ai'
+export type PreprocessingVariant = 'P0' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5'
+
+export interface OcrBoundingBox {
+  x: number
+  y: number
+  width: number
+  height: number
+  norm_x1: number | null
+  norm_y1: number | null
+  norm_x2: number | null
+  norm_y2: number | null
+}
+
+export interface OcrWarning {
+  code: string
+  message: string
+  severity: 'info' | 'warning' | 'error'
+}
+
+export interface OcrLine {
+  line_id: string
+  text: string
+  raw_order: number
+  reading_order: number
+  bbox: OcrBoundingBox | null
+  confidence: number | null
+  role: 'poetry_line' | 'title' | 'poet_header' | 'page_number' | 'footer' | 'uncertain'
+  couplet_group: number | null
+  source_block_id: string | null
+}
+
+export interface OcrPage {
+  page_index: number
+  image_width: number
+  image_height: number
+  raw_text: string
+  reconstructed_text: string
+  lines: OcrLine[]
+  couplet_groups: string[][]
+  excluded_lines: OcrLine[]
+  confidence: number | null
+  warnings: OcrWarning[]
+}
+
+export interface OcrDocument {
+  provider: OcrProvider
+  status: 'success' | 'partial' | 'failed' | 'disabled'
+  language: string
+  filename: string
+  source_sha256: string
+  source_bytes: number
+  mime_type: string
+  pages: OcrPage[]
+  raw_text: string
+  reconstructed_text: string
+  preprocessing: {
+    variant: PreprocessingVariant
+    original_width: number
+    original_height: number
+    output_width: number
+    output_height: number
+    output_format: string
+    output_bytes_len: number
+    applied: boolean
+    skew_angle_deg: number | null
+  } | null
+  processing_time_ms: number
+  estimated_cost_inr: number | null
+  provider_job_id: string | null
+  provider_version: string | null
+  warnings: OcrWarning[]
+  error_code: string | null
+  error_message: string | null
+}
+
+export interface PageChunkResult {
+  chunk_index: number
+  start_line: number
+  end_line: number
+  original: string
+  devanagari: string
+  roman: string
+  status: string
+  execution_status: string | null
+  warnings: string[]
+  unresolved: string[]
+  error: string | null
+  latency_ms: number
+  estimated_cost_inr: number | null
+}
+
+export interface PageTransliterateRequest {
+  text: string
+  mode: 'offline' | 'hybrid'
+  verified_bahr?: string | null
+  chunk_max_lines?: number
+}
+
+export interface PageTransliterateResponse {
+  original: string
+  devanagari: string
+  roman: string
+  overall_status: 'complete' | 'partial' | 'failed'
+  mode_requested: string
+  chunks: PageChunkResult[]
+  total_chunks: number
+  succeeded_chunks: number
+  failed_chunks: number
+  total_latency_ms: number
+  total_estimated_cost_inr: number | null
+  warnings: string[]
 }
 
 export type TransliterateMode = 'offline' | 'hybrid' | 'hybrid_prism' | 'diagnostic'
