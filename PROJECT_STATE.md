@@ -2,11 +2,23 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.5 — Human-Verified Reading Quality, Pronunciation Reconstruction & Cross-Script Consistency (**complete; local commit created**)
+- **Current milestone**: M9.6 — Boundary Reliability, Evaluation Correctness & Pre-Holdout Freeze (**complete; local commit created**)
 - **Last updated**: 2026-12-26 (IST)
-- **Next recommended milestone**: Reserved-page blind evaluation (`scan_04.png`, upon owner authorisation) / source-addressed `b` dict / demo, video & submission
+- **Next recommended milestone**: Single blind evaluation on reserved `scan_04.png` (only upon explicit owner authorisation) → demo, video & submission
 
-## Completed (M9.5)
+## Completed (M9.6)
+- **Diagnosed M9.5 Izāfat F1 disagreement (`0.6154` vs `0.7692`)**: Confirmed as a **string-keying bug in `evaluate_m9_5.py`**, NOT a cross-script IR error. Built 3-layer source-aligned evaluator (`scripts/evaluate_m9_6.py`: Layer A source-slot boundaries, Layer B rendering fidelity, Layer C editorial exactness + edit distances). Both scripts match **32/32 (`100%`)** on every connector type (`0` cross-script slot mismatches, `0` unscorable lines).
+- **Verified reference link counts (`gold_v1.jsonl`, 32 poetic lines)**: `12` Izāfat & `5` Atf in **both** scripts. Corrected historical `R0` Izāfat F1 = `0.8889` (`12/3/0`), `B0` = `0.9231` (`12/2/0`).
+- **Source-addressed `b` dict (`B1`, `compact_selector.py`)** (backwards compatible with positional lists; never guesses positions when keys are invalid/missing) + `l3_fallback_cache` isolation verified.
+- **`B1` results (32 human-reviewed dev lines / 16 couplets, `₹0.879398` ex-GST)**:
+  - **`hybrid_ok`: `15/16 (93.8%)`**, `hybrid_failed`: `0`, **`invalid_r` / `invalid_b`: `0 / 0` (100% eliminated)**, repeatability pass 2: **`3/3 (100% exact D & R)`**.
+  - **Layer A**: Izāfat **`TP=12, FP=1, FN=0, P=0.9231, R=1.0000, F1=0.9600`**, Atf **`5/5 (F1=1.0000)`** (both scripts identical!).
+  - **Layer C**: Deva exact **`26/32 (81.3%)`**, Rom **`22/32 (68.8%)`**, Both **`19/32 (59.4%)`**, sher exact **`11/7/6` of 16**, `CER_dev=0.0077`, `CER_rom=0.0128`, corrections/100w **`2.23` Deva / `3.72` Rom**.
+  - Regressions fixed: `scan_01_L03` & `scan_03_L05` both `(True, True, 'hybrid_ok')`. Only 1 remaining Izāfat FP (`scan_01_L04`).
+- **Pre-holdout assets**: blank A/B/C/D recitation template (`data/private/m9_page_review/recitation_review_template.tsv`, gitignored) + frozen reserved-page script (`scripts/run_reserved_page_eval.py`, `docs/reserved_page_protocol.md`). **`scan_04.png` completely untouched.**
+- Docs created/updated: `docs/m9_6_reliability_results.md`, `docs/reserved_page_protocol.md`, `PROJECT_STATE.md`, `docs/decision_log.md` (`D037`–`D038`), `docs/budget.md`.
+
+## Completed (M9.5 — local commit `ce1017a`)
 - **Owner-reviewed reference frozen** (`scripts/import_m9_review.py` → gitignored `data/private/m9_page_review/gold_v1.jsonl`): `33` rows (`32` poetic lines / `16` couplets + `1` dedication on `scan_02_L01`), workbook SHA-256 `2c315adbfcf4622f690b9ee529e4d92e9b249cc1249c46802b5fa8f1fdaf8a29` (preserved unmodified). **`scan_04.png` remained strictly reserved.**
 - **OCR vs owner-approved Urdu (Doc AI `P0`)**: `CER_strict = 0.0026 (0.26%)`, `WER_strict = 0.0108 (1.08%)`, `31/33 (93.9%)` exact lines, `33/33` reading order (only 2 changed lines: 1 split shift, 1 dot confusion).
 - **Root-cause fixes (zero hardcoded phrases)**:
@@ -189,4 +201,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹10.958463 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; M9: ₹3.946732; **M9.5: ₹1.405912**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹11.837861 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; M9: ₹3.946732; M9.5: ₹1.405912; **M9.6: ₹0.879398**; actual Indus billing not yet reconciled).

@@ -37,8 +37,8 @@ COMPACT_SYSTEM_PROMPT = (
     'Return ONLY valid JSON with exact keys "r" and "b":\n'
     '- "r": object mapping each ambiguous token position string (from "t") to its '
     "selected integer candidate index (0..len(cands)-1, or -1 if unresolved).\n"
-    '- "b": array of boundary codes, one per adjacent pair in "p":\n'
-    "  S=SPACE, C=COMPOUND (hyphen, no -e-), I=IZAFAT (-e-), "
+    '- "b": object mapping each boundary ID string (from "p", e.g. "b0") to its code: '
+    "S=SPACE, C=COMPOUND (hyphen, no -e-), I=IZAFAT (-e-), "
     "A=ATF (-o- via written و), U=UNRESOLVED.\n"
     "Do NOT output explanations, Devanagari, Roman paragraphs, or extra keys."
 )
@@ -50,15 +50,16 @@ COMPACT_GRAMMAR_SYSTEM_PROMPT = (
     '- "r": object mapping each ambiguous token position string (from "t", '
     "tokens with 2+ candidates) to its selected integer candidate index "
     "(0..len(cands)-1). Omit single-candidate or empty tokens.\n"
-    '- "b": array of boundary codes, one per adjacent pair in "p":\n'
+    '- "b": object mapping each boundary ID string (from "p", e.g. "b0") to its code:\n'
     "  I=IZAFAT (-e-) for Persian/Arabic genitive, possessive, or noun-adj links "
     "(including implicit unwritten Izafat and nested chains, and after a compound noun).\n"
     "  C=COMPOUND (-) for established compound words without -e-.\n"
     "  A=ATF (-o-) ONLY when a standalone written و links two coordinated nouns.\n"
     "  S=SPACE for ordinary separation, before postpositions (kā, kī, ke, ko, meñ, se, par, ne), "
-    "and before verbs/auxiliaries (hai, haiñ, thā, ho, etc.).\n"
+    "before temporal adverbials (e.g. umr bhar), and before verbs/auxiliaries.\n"
     "  U=UNRESOLVED when genuinely uncertain.\n"
-    "Do NOT insert I before postpositions or verbs. Do NOT insert I between every adjacent noun.\n"
+    "Do NOT insert I before postpositions, adverbials, or verbs. "
+    "Do NOT insert I between every adjacent noun.\n"
     "Do NOT output explanations, Devanagari, Roman paragraphs, or extra keys."
 )
 
@@ -99,8 +100,11 @@ COMPACT_RESPONSE_FORMAT: dict[str, Any] = {
                     "additionalProperties": {"type": "integer"},
                 },
                 "b": {
-                    "type": "array",
-                    "items": {"type": "string", "enum": ["S", "C", "I", "A", "U"]},
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string",
+                        "enum": ["S", "C", "I", "A", "U"],
+                    },
                 },
             },
             "required": ["r", "b"],
@@ -136,7 +140,9 @@ def build_compact_prompt(
             t_payload.append([str(pos), tok.raw_surface, labels, token_meta_by_tok[tok.token_id]])
         else:
             t_payload.append([str(pos), tok.raw_surface, labels])
-    p_payload = [[a.raw_surface, b.raw_surface] for a, b in boundary_pairs]
+    p_payload = [
+        [f"b{idx}", a.raw_surface, b.raw_surface] for idx, (a, b) in enumerate(boundary_pairs)
+    ]
     user_prompt = json.dumps(
         {"lines": lines, "t": t_payload, "p": p_payload},
         ensure_ascii=False,
@@ -225,12 +231,36 @@ def validate_compact_response(
 
     validated_b: list[BoundaryType] | None = None
     b_raw = data.get("b")
-    if not isinstance(b_raw, list):
+    if isinstance(b_raw, dict):
+        # Source-addressed boundary map: {"b0": "S", "b3": "I", ...}.
+        # Never guesses positional correspondence when keys are unknown/invalid.
+        tmp_b: list[BoundaryType] = [BoundaryType.UNRESOLVED] * expected_b_len
+        missing_count = 0
+        for key, code in b_raw.items():
+            key_str = str(key).strip()
+            if not re.fullmatch(r"b?\d+", key_str):
+                warnings.append(f"invalid_b_key:{key_str}")
+                continue
+            pos = int(key_str[1:] if key_str.startswith("b") else key_str)
+            if pos < 0 or pos >= expected_b_len:
+                warnings.append(f"out_of_range_b_key:{key_str}")
+                continue
+            if not isinstance(code, str) or code not in BOUNDARY_CODE_MAP:
+                warnings.append(f"invalid_boundary_code:{key_str}:{code}")
+                continue
+            tmp_b[pos] = BOUNDARY_CODE_MAP[code]
+        for idx, bval in enumerate(tmp_b):
+            if bval is BoundaryType.UNRESOLVED and f"b{idx}" not in b_raw and str(idx) not in b_raw:
+                missing_count += 1
+        if missing_count > 0:
+            warnings.append(f"missing_b_keys:{missing_count}/{expected_b_len}")
+        validated_b = tmp_b
+    elif not isinstance(b_raw, list):
         warnings.append("missing_or_invalid_b_list")
     elif len(b_raw) != expected_b_len:
         warnings.append(f"invalid_b_length:{len(b_raw)}!={expected_b_len}")
     else:
-        tmp_b: list[BoundaryType] = []
+        tmp_b = []
         for idx, code in enumerate(b_raw):
             if not isinstance(code, str) or code not in BOUNDARY_CODE_MAP:
                 warnings.append(f"invalid_boundary_code:{idx}:{code}")
