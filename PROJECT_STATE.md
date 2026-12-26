@@ -2,11 +2,30 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9 — Harf Page-to-Poetry: Scanned Nastaliq Recognition & End-to-End Literary Transliteration (**complete; local commit created**)
+- **Current milestone**: M9.5 — Human-Verified Reading Quality, Pronunciation Reconstruction & Cross-Script Consistency (**complete; local commit created**)
 - **Last updated**: 2026-12-26 (IST)
-- **Next recommended milestone**: M10 — Final Polish (owner review of `m9_page_review` TSV + HarfBench, vowel-final `-e-` dedup, Devanagari-verified L2/L3 Roman normaliser, deployment / demo, video & submission)
+- **Next recommended milestone**: Reserved-page blind evaluation (`scan_04.png`, upon owner authorisation) / source-addressed `b` dict / demo, video & submission
 
-## Completed (M9)
+## Completed (M9.5)
+- **Owner-reviewed reference frozen** (`scripts/import_m9_review.py` → gitignored `data/private/m9_page_review/gold_v1.jsonl`): `33` rows (`32` poetic lines / `16` couplets + `1` dedication on `scan_02_L01`), workbook SHA-256 `2c315adbfcf4622f690b9ee529e4d92e9b249cc1249c46802b5fa8f1fdaf8a29` (preserved unmodified). **`scan_04.png` remained strictly reserved.**
+- **OCR vs owner-approved Urdu (Doc AI `P0`)**: `CER_strict = 0.0026 (0.26%)`, `WER_strict = 0.0108 (1.08%)`, `31/33 (93.9%)` exact lines, `33/33` reading order (only 2 changed lines: 1 split shift, 1 dot confusion).
+- **Root-cause fixes (zero hardcoded phrases)**:
+  - Source-aware idempotent Roman canonicaliser (`backend/app/linguistics/roman_normalizer.py`), wired into `candidates.py` and `renderers.py` (**non-canonical Roman: `13 → 0`**).
+  - Natural Devanagari phonological rules in `backend/app/linguistics/renderer.py` (`रहती`, `रहता`, `बोलती`, `चाहती`, `ठहरती`, `फिर`, `बयाँ`; genuine Perso-Arabic conjuncts `फ़स्ल`/`हिज्र`/`उम्र`/`ज़ुल्फ़`/`इश्क़` preserved) + vowel-final Izāfat dedup in `renderers.py` (`sadā-e-dil` / `सदा-ए-दिल`).
+  - Added 13 single-word L1 poetic homographs/spellings (`110` L1 + `13,714` L2 intact in SQLite).
+  - Source-addressed `r` dict + auto-lock for 1-candidate tokens in `compact_selector.py` + explicit `degraded_reasons` in `hybrid_pipeline.py` (**`invalid_r_length`: `4/16 → 0/16`**, **`out_of_range_r_index`: `2 → 0`**, **degraded chunks: `4/17 → 2/16`**).
+  - Non-destructive OCR diagnostics (`backend/app/ocr/ocr_review.py`: boundary shift suggester caught `scan_01` line 7 `shift=2`, dot confusion flagger, optional Radif consistency detector) + top-of-page dedication classifier (`layout.py` caught `scan_02` dedication cleanly).
+- **Controlled `R0 → R3.1` jump (32 human-reviewed dev lines)**:
+  - Devanagari exact lines: `9/32 (28.1%)` → **`24/32 (75.0%)`**; sher exact: `2/16` → **`10/16`**.
+  - Roman exact lines: `8/32 (25.0%)` → **`20/32 (62.5%)`**; sher exact: `0/16` → **`6/16`**.
+  - BOTH exact lines: `3/32 (9.4%)` → **`17/32 (53.1%)`**; sher exact: `0/16` → **`5/16`**.
+  - Corrections / 100 words: Deva **`14.13 → 2.97 (-79.0%)`**, Rom **`14.50 → 4.46 (-69.2%)`**.
+  - Izāfat F1: Deva `0.5185 → 0.6154`, Rom `0.5926 → 0.7692`.
+  - M9.5 live spend: **`₹1.405912` ex-GST** (7.0% of ₹20.00 cap; cumulative M0–M9.5: **`₹10.958463`**).
+- **Verification**: Ruff clean, `pytest -q` **143 passed, 1 deselected**, ESLint clean, Vitest **8 passed**, `tsc --noEmit && vite build` clean (`286.83 kB`).
+- Docs created/updated: `docs/m9_5_quality_baseline.md`, `docs/m9_5_error_analysis.md`, `docs/m9_5_results.md`, `docs/harf_transliteration_standard.md`, `PROJECT_STATE.md`, `README.md`, `docs/decision_log.md` (`D034`–`D036`), `docs/budget.md`, `docs/architecture.md`.
+
+## Completed (M9 — local commit `3623c58`)
 - **OCR feasibility & local baseline** (`docs/m9_ocr_feasibility.md`):
   - Verified `sarvamai==0.1.52` `client.doc_ai` live (`POST /doc-ai/v1/job/parse`, `ur-IN`, `json`, ₹0.50/page ex-GST); caught & fixed two real SDK quirks (`TEXT_LAYOUT_REQUIRES_DIGITAL_TEXT` → omit `text_layout=True`; `UNKNOWN_INCLUDE` → omit `include="boxes"`).
   - Installed `pillow==13.0.0` + `python-multipart==0.0.37`; downloaded official `tessdata_best` `urd.traineddata` (Apache 2.0, `7,994,323` bytes, SHA-256 `65AF3F6E50A3C3DF15D7B405AAB5D467E53433207745C8F5BE5B8FF1A58A67C8`) to gitignored `local_cache/tessdata/`; fixed custom `--tessdata-dir` TSV quirk using `-c tessedit_create_tsv=1`.
@@ -170,4 +189,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹9.552551 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; **M9: ₹3.946732**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹10.958463 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; M9: ₹3.946732; **M9.5: ₹1.405912**; actual Indus billing not yet reconciled).

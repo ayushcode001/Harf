@@ -946,17 +946,29 @@ def run_hybrid_pipeline(
         for w in (l3_meta.get("warnings", []) if l3_meta else [])
     )
     has_contrastive_issue = any(c.get("status") != "ok" for c in contrastive_log)
+    degraded_reasons: list[str] = []
+    if use_live:
+        if compact_status == "partial_response":
+            degraded_reasons.append("compact_partial_response")
+        if has_l3_issue:
+            degraded_reasons.append("l3_fallback_issue")
+        if has_contrastive_issue:
+            bad_c = [
+                f"{c.get('pair')}:{c.get('status')}"
+                for c in contrastive_log
+                if c.get("status") != "ok"
+            ]
+            degraded_reasons.append(f"contrastive_issue:{','.join(bad_c[:4])}")
+        if selection_provenance["fallback"] > 0:
+            degraded_reasons.append(f"fallback_tokens:{selection_provenance['fallback']}")
+        if unresolved_tokens:
+            degraded_reasons.append(f"unresolved_tokens:{len(unresolved_tokens)}")
+
     if not use_live:
         execution_status = "offline"
     elif compact_status in {"provider_error", "invalid_response"}:
         execution_status = "hybrid_failed"
-    elif (
-        compact_status == "partial_response"
-        or has_l3_issue
-        or has_contrastive_issue
-        or selection_provenance["fallback"] > 0
-        or bool(unresolved_tokens)
-    ):
+    elif degraded_reasons:
         execution_status = "hybrid_degraded"
     else:
         execution_status = "hybrid_ok"
@@ -973,6 +985,7 @@ def run_hybrid_pipeline(
     metadata: dict[str, Any] = {
         "method": f"m6_{mode.value}",
         "execution_status": execution_status,
+        "degraded_reasons": degraded_reasons,
         "model_id": model_id if use_live else None,
         "prompt_version": compact_meta.get("prompt_version") if use_live else None,
         "latency_ms": latency_ms,

@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M9 implemented (single-page Nastaliq OCR via Sarvam Document AI Parse + local Tesseract `urd.traineddata` baseline, cautious layout reconstruction, couplet-chunked `/api/page/transliterate`, and React 19 **Page** mode alongside frozen M8 **Text** mode). Human review, deployment & final submission prep next.*
+*Status: M9.5 implemented (single-page Nastaliq OCR + advisory OCR review diagnostics, source-aware idempotent Roman canonicaliser, natural Devanagari schwa/aspirate/glide rendering, vowel-final Izāfat dedup, source-addressed `r` compact selection, and React 19 **Page** & **Text** modes). Reserved-page blind check (`scan_04.png`), source-addressed `b`, deployment & submission prep next.*
 
 ## High-Level Linguistic Pipeline
 

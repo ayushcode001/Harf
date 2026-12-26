@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M9 — Page-to-Poetry: Single-Page Nastaliq Recognition & End-to-End Transliteration (complete).**
-Next milestone: **M10 — Human Review, Polish, Deployment / Demo, Video & Final Submission** (feature freeze: 29 December 2026).
+**Current milestone: M9.5 — Human-Verified Reading Quality, Pronunciation Reconstruction & Cross-Script Consistency (complete).**
+Next milestone: **Reserved-page blind evaluation (`scan_04.png`), Demo, Video & Final Submission** (feature freeze: 29 December 2026).
 
 ## Architecture Overview
 
@@ -43,7 +43,7 @@ Deterministic dual-script renderers (Devanagari + Roman Urdu) + cross-script str
 
 ## Sarvam AI Integrations
 
-Verified against live Indus API calls (cumulative M0–M9 estimated spend: **₹9.552551 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
+Verified against live Indus API calls (cumulative M0–M9.5 estimated spend: **₹10.958463 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
 
 | Product | Endpoint / Model | Role in Harf | Verified Status |
 | --- | --- | --- | --- |

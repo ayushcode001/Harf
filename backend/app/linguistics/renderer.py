@@ -126,6 +126,16 @@ def render_vocalised_token(
     i = 0
     n = len(text)
     after_consonant = False
+    _SHORT_VOWELS = {"\u064e", "\u064f", "\u0650"}
+    _MATRES = {"ا", "و", "ی", "ي", "ے", "آ"}
+
+    # Pre-scan: identify native Urdu verb/stem pattern (e.g. رَہْتی, بولْتی, چاہْتی, ٹَھہَرْتی)
+    # where medial sukun (\u0652) should NOT emit a Devanagari halant (्).
+    # Keep halant on genuine Perso-Arabic / Sanskrit clusters (e.g., فَصْل, ہِجْر, عُمْر, زُلْف).
+    plain_len = sum(1 for c in text if c in _CONSONANT_DEVA or c in _MATRES)
+    is_native_t_stem = (
+        plain_len >= 4 and text.endswith(("تی", "تا", "تے", "تیں", "توں")) and "\u0652" in text
+    )
 
     while i < n:
         ch = text[i]
@@ -135,6 +145,31 @@ def render_vocalised_token(
             roman.append(_ASPIRATE_PAIR_ROMAN[pair])
             after_consonant = True
             i += 2
+            continue
+
+        # Aspirate digraph with intervening short vowel (e.g., L2 پِھِر -> پھرِ).
+        if i + 2 < n and text[i + 1] in _SHORT_VOWELS and (ch + text[i + 2]) in _ASPIRATE_PAIR_DEVA:
+            digraph = ch + text[i + 2]
+            vowel = text[i + 1]
+            deva.append(_ASPIRATE_PAIR_DEVA[digraph])
+            roman.append(_ASPIRATE_PAIR_ROMAN[digraph])
+            # Attach the vowel onto the aspirated consonant.
+            if vowel == "\u0650" and i + 3 < n and text[i + 3] in {"ی", "ي"}:
+                deva.append("ी")
+                roman.append("ī")
+                after_consonant = False
+                i += 4
+                continue
+            if vowel == "\u064f" and i + 3 < n and text[i + 3] == "و":
+                deva.append("ू")
+                roman.append("ū")
+                after_consonant = False
+                i += 4
+                continue
+            deva.append(_DEVA_MATRA[vowel])
+            roman.append(_ROMAN_SHORT[vowel])
+            after_consonant = False
+            i += 3
             continue
 
         if ch in _CONSONANT_DEVA:
@@ -155,32 +190,45 @@ def render_vocalised_token(
 
         if ch in _ROMAN_SHORT:
             nxt = text[i + 1] if i + 1 < n else ""
-            # Handle short vowel + mater lectionis long vowel combos
+            nxt2 = text[i + 2] if i + 2 < n else ""
+            # Handle short vowel + mater lectionis long vowel combos.
+            # Guard: if ی/و is immediately followed by a vowel letter or short vowel
+            # (e.g., بَیاں = ba-yāñ, دَوا = da-vā), treat ی/و as a consonant glide!
             if ch == "\u064e" and nxt == "ا":
                 deva.append("ा" if after_consonant else "आ")
                 roman.append("ā")
                 after_consonant = False
                 i += 2
                 continue
-            if ch == "\u0650" and nxt in {"ی", "ي"}:
+            if (
+                ch == "\u0650"
+                and nxt in {"ی", "ي"}
+                and nxt2 not in _MATRES
+                and nxt2 not in _SHORT_VOWELS
+            ):
                 deva.append("ी" if after_consonant else "ई")
                 roman.append("ī")
                 after_consonant = False
                 i += 2
                 continue
-            if ch == "\u064f" and nxt == "و":
+            if ch == "\u064f" and nxt == "و" and nxt2 not in _MATRES and nxt2 not in _SHORT_VOWELS:
                 deva.append("ू" if after_consonant else "ऊ")
                 roman.append("ū")
                 after_consonant = False
                 i += 2
                 continue
-            if ch == "\u064e" and nxt in {"ی", "ي"}:
+            if (
+                ch == "\u064e"
+                and nxt in {"ی", "ي"}
+                and nxt2 not in _MATRES
+                and nxt2 not in _SHORT_VOWELS
+            ):
                 deva.append("ै" if after_consonant else "ऐ")
                 roman.append("ai")
                 after_consonant = False
                 i += 2
                 continue
-            if ch == "\u064e" and nxt == "و":
+            if ch == "\u064e" and nxt == "و" and nxt2 not in _MATRES and nxt2 not in _SHORT_VOWELS:
                 deva.append("ौ" if after_consonant else "औ")
                 roman.append("au")
                 after_consonant = False
@@ -197,7 +245,9 @@ def render_vocalised_token(
             continue
 
         if ch == "\u0652":  # sukun / jazm
-            if i + 1 < n and after_consonant:
+            # Suppress halant in native Urdu imperfect/inflection stems (-tā/-tī/-te)
+            # where Devanagari orthography relies on standard Hindi/Urdu schwa deletion.
+            if i + 1 < n and after_consonant and not is_native_t_stem:
                 deva.append("्")
             after_consonant = False
             i += 1
@@ -207,6 +257,21 @@ def render_vocalised_token(
             deva.append("आ")
             roman.append("ā")
             after_consonant = False
+            i += 1
+            continue
+
+        # Consonant glide ی / و when followed by a vowel letter (e.g., بَیاں -> बयाँ / bayāñ).
+        if ch in {"ی", "ي"} and i + 1 < n and text[i + 1] in {"ا", "و", "ے"}:
+            deva.append("य")
+            roman.append("y")
+            after_consonant = True
+            i += 1
+            continue
+
+        if ch == "و" and i + 1 < n and text[i + 1] in {"ا", "ی", "ي", "ے"} and not after_consonant:
+            deva.append("व")
+            roman.append("v")
+            after_consonant = True
             i += 1
             continue
 

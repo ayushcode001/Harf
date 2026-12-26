@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from app.ocr.schemas import BlockRole, OcrBlock, OcrLine, OcrWarning
 
 _DIGIT_ONLY_RE = re.compile(r"^[\s\-–—()\[\]\.0-9۰-۹٠-٩]+$")
+_DEDICATION_RE = re.compile(r"^\(.{2,60}\)$")
 _TAG_ROLE_MAP: dict[str, BlockRole] = {
     "header": "poet_header",
     "running_header": "poet_header",
@@ -61,6 +62,9 @@ def _classify_role(
         or (y_norm is not None and (y_norm < 0.12 or y_norm > 0.88))
     ):
         return "page_number"
+    # Standalone parenthesised dedication line near the top of a page.
+    if line_index <= 1 and _DEDICATION_RE.match(stripped):
+        return "dedication"
     return "poetry_line"
 
 
@@ -150,7 +154,7 @@ def reconstruct_poetry_layout(
         )
         updated = line.model_copy(update={"role": role})
         classified.append(updated)
-        if role in {"page_number", "poet_header", "footer"}:
+        if role in {"page_number", "poet_header", "dedication", "footer"}:
             excluded.append(updated)
 
     poetry_lines = [ln for ln in classified if ln.role == "poetry_line"]
@@ -261,7 +265,9 @@ def reconstruct_poetry_layout(
         ln.model_copy(update={"couplet_group": group_map.get(ln.line_id)}) for ln in classified
     ]
     final_excluded = [
-        ln for ln in final_lines if ln.role in {"page_number", "poet_header", "footer"}
+        ln
+        for ln in final_lines
+        if ln.role in {"page_number", "poet_header", "dedication", "footer"}
     ]
 
     if final_excluded:
@@ -284,7 +290,7 @@ def reconstruct_poetry_layout(
         reconstructed_text = "\n\n".join(reconstructed_chunks)
     else:
         reconstructed_text = "\n".join(
-            ln.text for ln in final_lines if ln.role not in {"page_number", "footer"}
+            ln.text for ln in final_lines if ln.role not in {"page_number", "dedication", "footer"}
         )
 
     return LayoutResult(

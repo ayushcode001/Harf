@@ -36,7 +36,16 @@ Preserve the original Urdu source mark (`U+0614`). Provisional target display us
 - `غالبؔ` → `'ग़ालिब'` / `'ġhālib'`
 Never insert takhallus quotes solely because a token matches a known poet's name.
 
-## 9. Lexicon Quality Note (M3 Public Sample Check)
+## 9. Source-Aware Roman Canonicalisation (M9.5)
+Heterogeneous upstream dictionary Romanisations (Kaikki/Wiktionary ISO-like notation) are canonicalised idempotently in [roman_normalizer.py](../backend/app/linguistics/roman_normalizer.py) while preserving the raw upstream reading in provenance notes:
+- `x` → `ḳh` (`xud` → `ḳhud`), `ś`/`š` → `sh` (`śor` → `shor`, `xuśī` → `ḳhushī`, `riśta` → `rishta`).
+- Bare `ġ` (not followed by `h`) → `ġh`; bare `c` (not followed by `h`) → `ch` (`cāhtī` → `chāhtī`, preserving `ch`/`chh`).
+- Single-codepoint nasalised vowels (`õ`, `ã`, `ũ`, `ẽ`, `ĩ`) → vowel + `ñ` (`āñkhõ` → `āñkhoñ`, `rūhõ` → `rūhoñ`).
+- `ḥ` → `h`, velar `ṅ` before `g`/`k` → `n`, curly apostrophes normalised; stray leading/trailing ayn apostrophes dropped outside takhallus single quotes (`’umr` → `umr`, `tavaqqo'` → `tavaqqo`).
+- **Devanagari schwa & aspirate rules**: Do-chashmi aspirate digraphs with stray intervening short vowels (`پِھِر` → `फिर`) merge cleanly; prevocalic `ی`/`و` glides (`بَیاں` → `बयाँ`) are not treated as diphthongs; medial sukun before native Urdu `-tā/-tī/-te` stems suppresses halant (`रहती`, `बोलती`, `चाहती`, `ठहरती`) while preserving genuine Perso-Arabic clusters (`फ़स्ल`, `हिज्र`, `उम्र`, `ज़ुल्फ़`, `इश्क़`).
+- **Vowel-final Izāfat deduplication**: When a vowel-final token links via `IZAFAT`, trailing duplicate `e`/`ए` is stripped before emitting `-e-`/`-ए-` (`sadā-e-dil` / `सदा-ए-दिल`, never `sadāe-e-dil`).
+
+## 10. Lexicon Quality Note (M3 Public Sample Check)
 From public metadata & 5–6 representative entries (`دل`, `شب`, `خوش`, `جنبش`, `یقین`):
 - `qmmughal/urdu-open-lexicon` (`CC BY-SA 4.0`) provides separate configs (`lexicon`, `diacritization`, `g2p`, `transliteration`, `etymology`), including homograph flags (`علم` → `عِلْم` vs `عَلَم`).
 - `Kaikki.org` Urdu (`CC BY-SA 4.0` / GFDL) provides useful classical IPA (e.g., `/d͡ʒun.ˈbiʃ/` for `جنبش`) and etymology, **but mixes Romanisation conventions** (`śab`/`šab`, `xuś`/`xoś`, `jonbeš`), confirming Harf must render deterministically from a shared IR rather than copying dictionary Roman strings.

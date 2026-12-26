@@ -23,7 +23,10 @@
       {"reading_id": "kya_1", "vocalised_urdu": "کْیا", "devanagari": "क्या", "roman": "kyā", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "what", "source": "harf_seed_m4"},
       {"reading_id": "kiya_2", "vocalised_urdu": "کِیا", "devanagari": "किया", "roman": "kiyā", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "did", "source": "harf_seed_m4"}
     ]},
-    {"urdu": "کہیں", "lookup_key": "کہیں", "readings": [{"reading_id": "kahen_1", "vocalised_urdu": "کَہیں", "devanagari": "कहें", "roman": "kaheñ", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
+    {"urdu": "کہیں", "lookup_key": "کہیں", "readings": [
+      {"reading_id": "kahen_1", "vocalised_urdu": "کَہیں", "devanagari": "कहें", "roman": "kaheñ", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "say", "source": "harf_seed_m4"},
+      {"reading_id": "kahin_2", "vocalised_urdu": "کَہِیں", "devanagari": "कहीं", "roman": "kahīñ", "pos": "adv", "etymology": "Indo-Aryan", "gloss_hint": "somewhere", "source": "harf_seed_m9_5"}
+    ]},
     {"urdu": "کی", "lookup_key": "کی", "readings": [{"reading_id": "ki_1", "vocalised_urdu": "کِی", "devanagari": "की", "roman": "kī", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
     {"urdu": "کے", "lookup_key": "کے", "readings": [{"reading_id": "ke_1", "vocalised_urdu": "کے", "devanagari": "के", "roman": "ke", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
     {"urdu": "کا", "lookup_key": "کا", "readings": [{"reading_id": "ka_1", "vocalised_urdu": "کا", "devanagari": "का", "roman": "kā", "pos": "postp", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
@@ -139,6 +142,24 @@
     {"urdu": "نغمہ", "lookup_key": "نغمہ", "readings": [{"reading_id": "naghma_1", "vocalised_urdu": "نَغْمَہ", "devanagari": "नग़्मा", "roman": "naġhma", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
     {"urdu": "گئے", "lookup_key": "گئے", "readings": [{"reading_id": "gae_1", "vocalised_urdu": "گَئے", "devanagari": "गए", "roman": "ga.e", "pos": "verb", "etymology": "Indo-Aryan", "source": "harf_seed_m4"}]},
     {"urdu": "حال", "lookup_key": "حال", "readings": [{"reading_id": "hal_1", "vocalised_urdu": "حال", "devanagari": "हाल", "roman": "hāl", "pos": "noun", "etymology": "Arabic", "source": "harf_seed_m4"}]},
-    {"urdu": "تلاش", "lookup_key": "تلاش", "readings": [{"reading_id": "talash_1", "vocalised_urdu": "تَلاش", "devanagari": "तलाश", "roman": "talāsh", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]}
+    {"urdu": "تلاش", "lookup_key": "تلاش", "readings": [{"reading_id": "talash_1", "vocalised_urdu": "تَلاش", "devanagari": "तलाश", "roman": "talāsh", "pos": "noun", "etymology": "Persian", "source": "harf_seed_m4"}]},
+    {"urdu": "مرے", "lookup_key": "مرے", "readings": [
+      {"reading_id": "mire_1", "vocalised_urdu": "مِرے", "devanagari": "मिरे", "roman": "mire", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "my (poetic contraction)", "source": "harf_seed_m9_5"},
+      {"reading_id": "mare_2", "vocalised_urdu": "مَرے", "devanagari": "मरे", "roman": "mare", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "died", "source": "harf_seed_m9_5"}
+    ]},
+    {"urdu": "تری", "lookup_key": "تری", "readings": [
+      {"reading_id": "tiri_1", "vocalised_urdu": "تِری", "devanagari": "तिरी", "roman": "tirī", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "your (poetic contraction)", "source": "harf_seed_m9_5"},
+      {"reading_id": "tari_2", "vocalised_urdu": "تَری", "devanagari": "तरी", "roman": "tarī", "pos": "noun", "etymology": "Persian", "gloss_hint": "moisture/freshness", "source": "harf_seed_m9_5"}
+    ]},
+    {"urdu": "اسے", "lookup_key": "اسے", "readings": [
+      {"reading_id": "use_1", "vocalised_urdu": "اُسے", "devanagari": "उसे", "roman": "use", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "that one (distal)", "source": "harf_seed_m9_5"},
+      {"reading_id": "ise_2", "vocalised_urdu": "اِسے", "devanagari": "इसे", "roman": "ise", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "this one (proximal)", "source": "harf_seed_m9_5"}
+    ]},
+    {"urdu": "کچھ", "lookup_key": "کچھ", "readings": [{"reading_id": "kuchh_1", "vocalised_urdu": "کُچھ", "devanagari": "कुछ", "roman": "kuchh", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "some", "source": "harf_seed_m9_5"}]},
+    {"urdu": "گونج", "lookup_key": "گونج", "readings": [{"reading_id": "gunj_1", "vocalised_urdu": "گُونج", "devanagari": "गूँज", "roman": "gūñj", "pos": "noun", "etymology": "Indo-Aryan", "gloss_hint": "echo", "source": "harf_seed_m9_5"}]},
+    {"urdu": "چھوڑ", "lookup_key": "چھوڑ", "readings": [{"reading_id": "chhor_1", "vocalised_urdu": "چھوڑ", "devanagari": "छोड़", "roman": "chhoṛ", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "leaving", "source": "harf_seed_m9_5"}]},
+    {"urdu": "بچا", "lookup_key": "بچا", "readings": [{"reading_id": "bacha_1", "vocalised_urdu": "بَچا", "devanagari": "बचा", "roman": "bachā", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "saved/remained", "source": "harf_seed_m9_5"}]},
+    {"urdu": "طبیعت", "lookup_key": "طبیعت", "readings": [{"reading_id": "tabiyat_1", "vocalised_urdu": "طَبِیعَت", "devanagari": "तबीयत", "roman": "tabīyat", "pos": "noun", "etymology": "Arabic", "gloss_hint": "temperament", "source": "harf_seed_m9_5"}]},
+    {"urdu": "چہروں", "lookup_key": "چہروں", "readings": [{"reading_id": "chehron_1", "vocalised_urdu": "چِہْروں", "devanagari": "चेहरों", "roman": "chehroñ", "pos": "noun", "etymology": "Persian", "gloss_hint": "faces (obl. pl.)", "source": "harf_seed_m9_5"}]}
   ]
 }

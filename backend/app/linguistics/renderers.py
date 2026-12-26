@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 
 from app.linguistics.renderer import render_vocalised_token
+from app.linguistics.roman_normalizer import canonicalize_roman_token
+from app.linguistics.unicode_utils import is_vowel_final_izafat_candidate
 from app.schemas.ir import BoundaryLink, BoundaryType, MisraIR, ReadingCandidate, SherIR
 
 _PERSO_ARABIC_RE = re.compile(
@@ -46,6 +48,11 @@ def _select_candidate_text(
         if val and val.strip():
             # Apply confirmed takhallus single-quote convention if source carries U+0614
             out = val.strip()
+            if script == "roman":
+                out = canonicalize_roman_token(
+                    out,
+                    source="l1" if cand.candidate_id.startswith("L1_") else None,
+                )
             if "\u0614" in tok_raw and not (out.startswith("'") and out.endswith("'")):
                 out = f"'{out}'"
             return out, None
@@ -53,9 +60,11 @@ def _select_candidate_text(
             cand.phonemic_reading,
             is_takhallus="\u0614" in tok_raw,
         )
-        return (d_rend if script == "deva" else r_rend), None
+        return (d_rend if script == "deva" else canonicalize_roman_token(r_rend)), None
     d_rend, r_rend = render_vocalised_token(tok_raw, is_takhallus="\u0614" in tok_raw)
-    return (d_rend if script == "deva" else r_rend), f"unresolved_token:{tok_raw}"
+    return (
+        d_rend if script == "deva" else canonicalize_roman_token(r_rend)
+    ), f"unresolved_token:{tok_raw}"
 
 
 def _render_misra_single_script(misra: MisraIR, *, script: str) -> tuple[str, list[str]]:
@@ -86,6 +95,18 @@ def _render_misra_single_script(misra: MisraIR, *, script: str) -> tuple[str, li
             rendered, warn = _select_candidate_text(tok.raw_surface, cand, script=script)
             if warn:
                 warnings.append(warn)
+            # M8/M9.5 vowel-final Izāfat dedup: prevent doubled `sadāe-e-dil` / `सदाए-ए-दिल`.
+            next_link = boundary_after.get(tok.token_id) if idx + 1 < len(tokens) else None
+            is_dup_tail = (script == "roman" and rendered.endswith("e") and len(rendered) > 2) or (
+                script == "deva" and rendered.endswith("ए") and len(rendered) > 2
+            )
+            if (
+                next_link is not None
+                and next_link.boundary_type == BoundaryType.IZAFAT
+                and is_vowel_final_izafat_candidate(tok.raw_surface)
+                and is_dup_tail
+            ):
+                rendered = rendered[:-1]
             parts.append(rendered)
 
         if idx + 1 < len(tokens):

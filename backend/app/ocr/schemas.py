@@ -39,6 +39,7 @@ BlockRole = Literal[
     "poetry_line",
     "title",
     "poet_header",
+    "dedication",
     "page_number",
     "footer",
     "uncertain",

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from app.linguistics.lexical_store import LexicalStore
+from app.linguistics.roman_normalizer import canonicalize_roman_token
 from app.linguistics.unicode_utils import has_explicit_izafat_mark
 from app.schemas.ir import (
     BoundaryEvidence,
@@ -59,14 +60,17 @@ def generate_token_candidates(
     for idx, r in enumerate(stored, start=1):
         # Skip candidates that accidentally contain Perso-Arabic in target fields
         try:
+            canon_roman = canonicalize_roman_token(r.roman, source=r.level) if r.roman else None
             cand = ReadingCandidate(
                 candidate_id=f"{token.token_id}_c{idx}",
                 phonemic_reading=r.vocalised_urdu,
                 devanagari=r.devanagari,
-                roman=r.roman,
+                roman=canon_roman,
                 source=DecisionSource.LEXICON,
                 notes=(
-                    f"{r.level}:{r.tier}:{r.source}" + (f"|{r.gloss_hint}" if r.gloss_hint else "")
+                    f"{r.level}:{r.tier}:{r.source}"
+                    + (f"|{r.gloss_hint}" if r.gloss_hint else "")
+                    + (f"|raw_roman={r.roman}" if r.roman and canon_roman != r.roman else "")
                 ),
             )
         except Exception:  # noqa: BLE001
