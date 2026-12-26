@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M9.5 — Human-Verified Reading Quality, Pronunciation Reconstruction & Cross-Script Consistency (complete).**
-Next milestone: **Reserved-page blind evaluation (`scan_04.png`), Demo, Video & Final Submission** (feature freeze: 29 December 2026).
+**Current milestone: M9.6 — Boundary Reliability, Evaluation Correctness & Pre-Holdout Freeze (complete).**
+Checkpoint 2 release candidate frozen at `2933cec` (**Text Mode + Page Mode**). Reserved blind page evaluation (`scan_04.png`) has **not** been executed yet.
 
 ## Architecture Overview
 
@@ -43,14 +43,14 @@ Deterministic dual-script renderers (Devanagari + Roman Urdu) + cross-script str
 
 ## Sarvam AI Integrations
 
-Verified against live Indus API calls (cumulative M0–M9.5 estimated spend: **₹10.958463 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
+Verified against live Indus API calls (cumulative M0–M9.6 estimated spend: **₹11.837861 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
 
 | Product | Endpoint / Model | Role in Harf | Verified Status |
 | --- | --- | --- | --- |
-| **Sarvam 105B** | `POST /v2/chat/completions`, `sarvam-105b` | Primary smoke test, `E2`/`E3` baselines, compact `r`/`b` & contrastive ablation comparisons (`reasoning_effort="none"` avoids thinking truncation) | Verified live; lower stability/boundary accuracy than Token Factory DeepSeek in M5/M6 dev suites |
-| **Sarvam Token Factory** | `POST /v2/chat/completions`, `deepseekv4.1-flash-1017` | Default live `hybrid` compact selector, bounded L3 unknown-word fallback (quarantined in SQLite `l3_fallback_cache`), and contrastive local-window boundary selector | Verified live; **100% valid compact JSON** in M5 probes, **29/32** (`rot_0`) on M6 dev boundary suite, **90/110 (F1=0.882)** on M8 Izāfat suite |
+| **Sarvam Token Factory** | `POST /v2/chat/completions`, `deepseekv4.1-flash-1017` | Default live `AI Hybrid` source-addressed selector (`r` + `b`), bounded L3 OOV fallback (quarantined in SQLite `l3_fallback_cache`), and contrastive local-window boundary selector | Verified live; **15/16 `hybrid_ok`**, **0/0** malformed `r`/`b` warnings, **3/3** repeat consistency (`docs/m9_6_reliability_results.md`) |
+| **Sarvam Document AI** *(opt-in)* | `POST /doc-ai/v1/job/parse`, `language="ur-IN"` | Single-page Nastaliq OCR in **Page Mode** (`ALLOW_DOCUMENT_OCR=false` by default; ₹0.50/page ex-GST) | Verified live on 3 authorised scans: `CER_strict = 0.0026`, `WER_strict = 0.0108`, **31/33** exact lines vs owner-reviewed Urdu (`docs/m9_5_quality_baseline.md`) |
+| **Sarvam 105B** *(experimental)* | `POST /v2/chat/completions`, `sarvam-105b` | Primary M0 smoke test, `E2`/`E3` baselines, and M5/M6/M8 comparative ablations (`reasoning_effort="none"`) | Verified live; lower boundary accuracy/stability than Token Factory DeepSeek in dev suites |
 | **Sarvam Prism** *(experimental)* | `POST /v2/systemone`, `sarvam-prism` | Experimental zero-shot Urdu boundary classifier (`hybrid_prism` opt-in mode only; **disabled** in default `hybrid` path) | Verified live; **32/32 order-invariant** on M6 suite, **21/32 (65.62%)** overall (**`0/6` `COMPOUND`**, 5 Izāfat FP on postpositions) |
-| **Sarvam Document AI** *(opt-in)* | `POST /doc-ai/v1/job/parse`, `language="ur-IN"` | Single-page Nastaliq OCR in **Page** mode (`ALLOW_DOCUMENT_OCR=false` by default; ₹0.50/page ex-GST) | Verified live on 3 authorised scans; `2`-line couplet chunking reached **13/17 `hybrid_ok`**, `0` failed, `0` unresolved (`docs/m9_ocr_results.md`) |
 
 > **Note**: Sarvam's standalone `/transliterate` endpoint does **not** support `ur-IN`. Contextual reasoning combined with deterministic rendering is therefore required.
 
@@ -77,13 +77,27 @@ Verified against live Indus API calls (cumulative M0–M9.5 estimated spend: **�
 
 ## Known Limitations
 
-- **Zero human-verified held-out gold couplets** in HarfBench yet.
-- **Homograph errors remain**: `P08` (`علم بلند ہوا`) returned `ilm` instead of `alam` ("banner").
-- **L2 Romanisation inconsistencies**: upstream Wiktionary/Kaikki entries are not fully uniform against Harf's provisional standard (e.g., `خون` stores `xūn` instead of `ḳhūn`, while Devanagari `ख़ून` is correct).
-- **Compound boundaries**: contrastive `deepseekv4.1-flash-1017` missed `3/6` compounds without curated lexicon hints (`B11`, `B13`, `B16`); `sarvam-prism` scored `0/6`.
-- **Remaining OOV tokens**: `211` private tokens (`180` unique) remain unknown in the `13,811`-reading store.
+### M9.6 Human-Reviewed Development Results *(Development Data — NOT Held-Out)*
+
+Measured on **32 owner-approved poetic lines (`16` couplets)** + `1` dedication from 3 authorised scanned development pages (`gold_v1.jsonl`, gitignored; **not** a blind benchmark; `scan_04.png` remains reserved and untouched):
+
+- **OCR (`Sarvam Document AI P0` vs owner-approved Urdu)**: `CER_strict = 0.0026`, `WER_strict = 0.0108`, **`31/33 (93.9%)`** exact lines, `33/33` reading order.
+- **Source-aligned boundaries (`B1`, identical in both scripts, `32/32` rendering fidelity)**: Izāfat **`TP=12, FP=1, FN=0` (`P=0.9231, R=1.0000, F1=0.9600`)**; Atf **`5/5 (F1=1.0000)`**.
+- **Editorial exactness (`B1` vs frozen M9 `R0`)**: Devanagari exact **`9/32 → 26/32 (81.3%)`**; Roman exact **`8/32 → 22/32 (68.8%)`**; Both **`3/32 → 19/32 (59.4%)`**; complete sher exact **`11/16` Deva, `7/16` Rom, `6/16` Both**; corrections / 100 ref words **`14.13 → 2.23` Deva / `14.50 → 3.72` Rom**; `CER_dev = 0.0077`, `CER_rom = 0.0128`.
+- **Reliability**: **`15/16` `hybrid_ok`**, `0` `hybrid_failed`, **`0/0`** `invalid_r`/`invalid_b` warnings, **`3/3`** exact pass-2 repeatability on hard couplets.
+
+## Known Limitations
+
+- **Zero blind held-out benchmark score yet**: reserved page `scan_04.png` has not been evaluated, and the 57-couplet private HarfBench pack remains unreviewed.
+- **Remaining M9.6 dev errors**: 1 Izāfat FP (`scan_01_L04`), 1 single-token fallback couplet (`scan_02_C03`), and minor editorial apostrophe/L3 spelling differences.
+- **Rare OCR diacritics**: Document AI `P0` retains `ں` reliably but omits short-vowel marks (`zabar`/`zer`/`pesh`) and `takhallus` (`ؔ`) on low-res scans; human review in the Page Mode editor remains recommended.
+- **Compound boundaries & homographs**: Contrastive `deepseekv4.1-flash-1017` missed `3/6` uncurated M6 compounds; `sarvam-prism` scored `0/6`.
 - **Prosody is optional P2 only**: `backend/app/linguistics/prosody.py` requires an explicitly supplied target Bahr and syllable weights; automatic Taqti is not implemented.
-- **M7 Literary Reading UI**: Built with React 19 + Tailwind CSS v4 (warm ivory/burgundy light mode, graphite/emerald dark mode, Stacked & Line-by-Line Interlinear views, script visibility filter, backend-driven connector-only linguistic annotations, offline/AI Hybrid mode switch with explicit 503 fallback). See [M7 Design System](docs/m7_design_system.md).
+
+## Application Modes (Text & Page)
+
+- **Text Mode**: Paste Urdu poetry, choose **AI Hybrid** or **Offline**, read in **Stacked** or **Line-by-Line (Interlinear)** view, filter scripts (`All`/`Urdu`/`Devanagari`/`Roman`), adjust optical font scale, and inspect backend-driven connector-only highlights (`-e-`/`-ए-`, `-`, `-o-`/`-ओ-`).
+- **Page Mode**: Upload one PNG/JPEG poetry page (client preview, zero auto-upload, explicit **Extract Urdu** with Sarvam external-processing disclosure), inspect/edit RTL Nastaliq alongside the scan (**Reset to Raw OCR**), transliterate in couplet-aware chunks (**AI Hybrid** or **Offline**), and export Copy / UTF-8 `.txt` / Print-friendly `.html`. No poetry is stored in `localStorage`.
 
 ## Repository Layout
 
@@ -158,7 +172,12 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/transliterate" `
   -Body '{"text":"جنبش لب","mode":"diagnostic"}'
 ```
 
-Set `ALLOW_LIVE_INFERENCE=true` in `.env` (with `SARVAM_API_KEY`) to enable `mode: "hybrid"` or experimental `mode: "hybrid_prism"`.
+Set `ALLOW_LIVE_INFERENCE=true` in `.env` (with `SARVAM_API_KEY`) to enable `mode: "hybrid"` or experimental `mode: "hybrid_prism"`. Set `ALLOW_DOCUMENT_OCR=true` to enable **Sarvam Document AI** in Page Mode (defaults to `false`).
+
+Required environment variable names (keep values exclusively in local gitignored `.env`, never commit):
+- `SARVAM_API_KEY` — Server-side Sarvam API key (optional for Offline mode & unit tests)
+- `ALLOW_LIVE_INFERENCE` — Enables live `AI Hybrid` transliteration (`false` by default)
+- `ALLOW_DOCUMENT_OCR` — Enables live Sarvam Document AI Parse OCR in Page Mode (`false` by default)
 
 ### Baseline CLI (M4) & Frontend Shell
 
@@ -193,5 +212,5 @@ Requires `SARVAM_API_KEY` in `.env` or shell environment. Sends one bounded requ
 ## Documentation
 
 - **Core Specs**: [Problem Statement](docs/problem_statement.md) · [Architecture](docs/architecture.md) · [Linguistic Specification](docs/linguistic_specification.md) · [Harf Transliteration Standard v1.0 (Provisional)](docs/harf_transliteration_standard.md)
-- **Research & Results**: [M1 Research Suite](docs/research/README.md) · [M4 Baseline Results](docs/m4_baseline_results.md) · [M5 Hybrid Results](docs/m5_hybrid_results.md) · [M6 Boundary Results](docs/m6_boundary_results.md) · [M6 Error Analysis](docs/m6_error_analysis.md) · [M6 Prosody Feasibility](docs/m6_prosody_feasibility.md) · [M7 Design System](docs/m7_design_system.md)
+- **Research & Results**: [M1 Research Suite](docs/research/README.md) · [M4 Baseline Results](docs/m4_baseline_results.md) · [M5 Hybrid Results](docs/m5_hybrid_results.md) · [M6 Boundary Results](docs/m6_boundary_results.md) · [M6 Error Analysis](docs/m6_error_analysis.md) · [M7 Design System](docs/m7_design_system.md) · [M8 Izāfat Results](docs/m8_izafat_results.md) · [M9 OCR Results](docs/m9_ocr_results.md) · [M9.5 Quality Baseline](docs/m9_5_quality_baseline.md) · [M9.5 Results](docs/m9_5_results.md) · [M9.6 Reliability Results](docs/m9_6_reliability_results.md) · [Reserved-Page Protocol](docs/reserved_page_protocol.md)
 - **Evaluation & Ops**: [HarfBench Spec](docs/harfbench_specification.md) · [Annotation Guidelines](docs/annotation_guidelines.md) · [Metrics Reference](docs/metrics_reference.md) · [Error Taxonomy](docs/error_taxonomy.md) · [Lexicon Integration](docs/lexicon_integration.md) · [API Budget](docs/budget.md) · [Decision Log](docs/decision_log.md) · [Roadmap](docs/roadmap.md) · [Hackathon Checklist](docs/hackathon_checklist.md)
