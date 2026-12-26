@@ -19,6 +19,11 @@ from app.engine.contrastive_selector import (
     build_contrastive_candidates,
     select_contrastive_boundary,
 )
+from app.engine.persian_grammar import detect_persian_plural_izafat_spans
+from app.engine.phrase_selector import (
+    build_joint_phrase_options,
+    select_joint_phrase,
+)
 from app.engine.unknown_resolver import resolve_unknown_tokens
 from app.linguistics.candidates import generate_token_candidates
 from app.linguistics.lexical_store import LexicalStore
@@ -386,6 +391,8 @@ def run_hybrid_pipeline(
     enable_mwe_evidence: bool = False,
     enable_morph_hints: bool = False,
     enable_contrastive_boundary: bool = False,
+    enable_persian_plural: bool = False,
+    enable_joint_phrase: bool = False,
     contrastive_model_id: str | None = None,
     contrastive_rotate: int = 0,
     max_contrastive_calls: int = 6,
@@ -598,10 +605,132 @@ def run_hybrid_pipeline(
                 tok.decision_source = DecisionSource.LEXICON
                 tok.uncertainty = UncertaintyStatus.CERTAIN
 
-    # Step 2b (M6.7): Optional contrastive boundary selection for ambiguous non-explicit pairs
+    # Step 2a (M8.5): Context-aware Persian plural + Izafat (`ہائے` -> `-hā-e-` / `-हा-ए-`)
+    forced_by_line: dict[str, dict[tuple[str, str], tuple[BoundaryType, DecisionSource, str]]] = {}
+    if enable_persian_plural:
+        for line_id, _raw_line, tokens, line_cands in line_records:
+            spans = detect_persian_plural_izafat_spans(tokens)
+            if not spans:
+                continue
+            tok_map = {t.token_id: t for t in tokens}
+            line_forced = forced_by_line.setdefault(line_id, {})
+            for sp in spans:
+                ha_tok = tok_map[sp.ha_token_id]
+                ha_cid = f"{ha_tok.token_id}_persian_ha"
+                line_cands.append(
+                    ReadingCandidate(
+                        candidate_id=ha_cid,
+                        phonemic_reading="ہا",
+                        devanagari="हा",
+                        roman="hā",
+                        source=DecisionSource.RULE,
+                        notes="persian_plural_suffix_ha",
+                    )
+                )
+                cand_meta_by_id[ha_cid] = {
+                    "level": "RULE",
+                    "tier": "A",
+                    "source": "persian_plural_ha_rule",
+                    "pos": "suffix",
+                    "etymology": "Persian",
+                    "review_status": ReviewStatus.UNREVIEWED.value,
+                }
+                ha_tok.candidate_ids.append(ha_cid)
+                ha_tok.selected_candidate_id = ha_cid
+                ha_tok.decision_source = DecisionSource.RULE
+                ha_tok.uncertainty = UncertaintyStatus.CERTAIN
+                line_forced[(sp.left_token_id, sp.ha_token_id)] = (
+                    BoundaryType.COMPOUND,
+                    DecisionSource.RULE,
+                    "persian_plural_ha",
+                )
+                line_forced[(sp.ha_token_id, sp.right_token_id)] = (
+                    BoundaryType.IZAFAT,
+                    DecisionSource.RULE,
+                    "persian_plural_ha_izafat",
+                )
+
+    # Step 2b (M8.6/I4 or M6.7): Joint phrase-level selection (preferred) or pairwise contrastive
     contrastive_log: list[dict[str, Any]] = []
     contrastive_calls = 0
-    if use_live and enable_contrastive_boundary and provider is not None:
+    if use_live and enable_joint_phrase and provider is not None:
+        c_model = contrastive_model_id or model_id
+        for line_id, raw_line, tokens, line_cands in line_records:
+            cmap = {c.candidate_id: c for c in line_cands}
+            content_only = [t for t in tokens if not t.is_punctuation]
+            forced_line = forced_by_line.get(line_id, {})
+            roman_toks = [
+                (cmap[t.selected_candidate_id].roman if t.selected_candidate_id in cmap else None)
+                or t.raw_surface
+                for t in content_only
+            ]
+            # Find eligible non-explicit, non-forced, non-compound, non-postposition pair indices
+            amb_idxs: list[int] = []
+            for i in range(len(content_only) - 1):
+                left, right = content_only[i], content_only[i + 1]
+                if left.is_written_conjunction or right.is_written_conjunction:
+                    continue
+                if has_explicit_izafat_mark(left.raw_surface):
+                    continue
+                if (left.token_id, right.token_id) in forced_line:
+                    continue
+                if (left.lookup_key, right.lookup_key) in known_compounds:
+                    continue
+                if (left.token_id, right.token_id) in mwe_boundaries:
+                    continue
+                if include_grammar_constraints and right.lookup_key in _POSTPOSITIONS_AND_AUX:
+                    continue
+                amb_idxs.append(i)
+            # Group contiguous ambiguous pairs into windows of up to 3 boundaries (4 tokens)
+            pos = 0
+            while pos < len(amb_idxs) and contrastive_calls < max_contrastive_calls:
+                window = [amb_idxs[pos]]
+                while (
+                    pos + 1 < len(amb_idxs)
+                    and amb_idxs[pos + 1] == window[-1] + 1
+                    and len(window) < 3
+                ):
+                    pos += 1
+                    window.append(amb_idxs[pos])
+                pos += 1
+                w_rom = [roman_toks[window[0]]] + [roman_toks[i + 1] for i in window]
+                allowed = [
+                    (BoundaryType.SPACE, BoundaryType.IZAFAT, BoundaryType.COMPOUND)
+                    if len(window) == 1
+                    else (BoundaryType.SPACE, BoundaryType.IZAFAT)
+                    for _ in window
+                ]
+                opts = build_joint_phrase_options(w_rom, allowed, max_options=8)
+                api_calls += 1
+                contrastive_calls += 1
+                picked, cmeta = select_joint_phrase(
+                    urdu_context=raw_line,
+                    options=opts,
+                    provider=provider,
+                    model_id=c_model,
+                    use_paraphrase_instruction=False,
+                    reasoning_effort=reasoning_effort,
+                    experiment_id=f"{experiment_id}_joint",
+                )
+                total_in += int(cmeta.get("input_tokens", 0) or 0)
+                total_out += int(cmeta.get("output_tokens", 0) or 0)
+                total_cost += float(cmeta.get("estimated_cost_inr", 0.0) or 0.0)
+                contrastive_log.append(
+                    {
+                        "window": [
+                            f"{content_only[i].token_id}->{content_only[i + 1].token_id}"
+                            for i in window
+                        ],
+                        "picked": [b.value for b in picked] if picked else None,
+                        **cmeta,
+                    }
+                )
+                if picked is not None and len(picked) == len(window):
+                    for i, bt in zip(window, picked, strict=True):
+                        model_decisions[
+                            (content_only[i].token_id, content_only[i + 1].token_id)
+                        ] = bt
+    elif use_live and enable_contrastive_boundary and provider is not None:
         c_model = contrastive_model_id or model_id
         for _line_id, raw_line, tokens, line_cands in line_records:
             cmap = {c.candidate_id: c for c in line_cands}
@@ -705,6 +834,7 @@ def run_hybrid_pipeline(
                 model_decisions,
                 known_compounds=known_compounds,
                 mwe_boundaries=mwe_boundaries if enable_mwe_evidence else None,
+                forced_boundaries=forced_by_line.get(line_id) if enable_persian_plural else None,
                 apply_grammar_constraints=include_grammar_constraints,
                 source=DecisionSource.TOKEN_FACTORY,
             )
@@ -716,6 +846,7 @@ def run_hybrid_pipeline(
                 {},
                 known_compounds=known_compounds,
                 mwe_boundaries=mwe_boundaries if enable_mwe_evidence else None,
+                forced_boundaries=forced_by_line.get(line_id) if enable_persian_plural else None,
                 apply_grammar_constraints=include_grammar_constraints,
                 source=DecisionSource.RULE,
             )

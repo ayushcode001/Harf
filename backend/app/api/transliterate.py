@@ -101,6 +101,8 @@ async def transliterate_endpoint(
         include_grammar_constraints=True,
         enable_mwe_evidence=True,
         enable_morph_hints=True,
+        enable_persian_plural=True,
+        enable_joint_phrase=settings.enable_contrastive_boundary,
         enable_contrastive_boundary=settings.enable_contrastive_boundary,
         contrastive_model_id=settings.hybrid_default_model,
         max_contrastive_calls=settings.max_contrastive_calls,

@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M7 implemented (React 19 literary reading UI consuming FastAPI `POST /api/transliterate` with contrastive `deepseekv4.1-flash-1017` wired by default for live `hybrid` mode and backend-driven `diagnostics.lines[].segments[]` annotations). Deployment & final submission prep planned for M8.*
+*Status: M8 implemented (production `POST /api/transliterate` uses `I1` word-final explicit Izāfat, `I2` contextual Persian plural `ہائے → -hā-e- / -हा-ए-`, and `I4` joint phrase-level selection with `deepseekv4.1-flash-1017`; `execution_status` prevents silent fallbacks; React 19 UI serves Stacked & Interlinear reading views). Deployment & final submission prep next.*
 
 ## High-Level Linguistic Pipeline
 

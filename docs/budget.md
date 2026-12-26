@@ -12,7 +12,7 @@ All category caps below are **ceilings**, not spending targets.
 | Optional OCR feasibility testing | 50 | 0.00 | Optional P2 |
 | Final demonstration | 50 | 0.00 | Demo & smoke verification |
 | Contingency | 200 | 0.00 | Reserve |
-| **Total** | **1,100** | **2.238495** (est. ex-GST) | **M7.5 live ceiling: ₹5.00 (spent ₹0.378405)** |
+| **Total** | **1,100** | **5.605819** (est. ex-GST) | **M8 live ceiling: ₹50.00 (spent ₹3.367324)** |
 
 ## Verified Pricing Reference (`docs.sarvam.ai`, checked 2026-12-25, ex-GST)
 
@@ -39,8 +39,9 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-25 | `m6_r0_r7_and_32case_suites` (dev_sher R1–R5, 16 probes R4, 32-case contrastive × 2 models × 2 rot, 32-case Prism fwd/rev) | sarvam | mixed | — | — | 0.669678 | Unverified | `R5_ds` exact `dev_sher` match; `DS` contrastive `29/32` |
 | 2026-12-25 | `m7_api_live_check` (1 `dev_sher` production `POST /api/transliterate` check, `contrastive_enabled=true`) | sarvam | `deepseekv4.1-flash-1017` | 3,703 | 108 | 0.057782 | Unverified | 200 OK, exact match, 0 warnings, 4,311.81 ms |
 | 2026-12-26 | `m7_5_hybrid_diagnostics` (`dev_sher` direct+proxy+live verify, `REG01` & `REG02` ± contrastive; 7 live runs) | sarvam | `deepseekv4.1-flash-1017` | — | — | 0.378405 | Unverified | All `200 OK`; `dev_sher` `hybrid_ok`; `REG01`/`REG02` analysed |
+| 2026-12-26 | `m8_izafat_ablations_and_verify` (110-case `I0`–`I7`, 32-case `105b`, `ROT1-16`, probes, live `dev_sher`/`REG01`/`REG02`) | sarvam | mixed | — | — | 3.367324 | Unverified | `I4` prod `90/110`, `F1=0.882`, `PP=8/8`, `exp=7/7` |
 
-*Cumulative M0–M7.5 estimated spend: **₹2.238495** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405 — 7.6% of ₹5.00 M7.5 ceiling; actual Indus billing not yet reconciled).*
+*Cumulative M0–M8 estimated spend: **₹5.605819** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324 — 6.7% of ₹50.00 M8 ceiling; actual Indus billing not yet reconciled).*
 
 ## Accounting Schema Design
 

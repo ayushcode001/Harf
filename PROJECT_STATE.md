@@ -2,11 +2,28 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M7.5 — AI Hybrid Diagnostics, Real-World Regression Audit & Reliability Fixes (**complete; local commit created**)
+- **Current milestone**: M8 — Context-Aware Izāfat Reconstruction, Persian Grammatical Analysis & False-Positive Reduction (**complete; local commit created**)
 - **Last updated**: 2026-12-26 (IST)
-- **Next recommended milestone**: M8 — Persian `-hā-e-` (`ہائے`) + source-aware Roman normaliser, HarfBench review, deployment / reproducible demo, video & final submission
+- **Next recommended milestone**: M9 — Final Polish (vowel-final `-e-` dedup, Devanagari-verified L2/L3 Roman normaliser, HarfBench review, deployment / demo, video & submission)
 
-## Completed (M7.5)
+## Completed (M8)
+- **Linguistic research** (`docs/m8_izafat_linguistic_research.md`) + **110-case, 16-category Izāfat suite** (`evaluation/experiments/m8_izafat_suite.json`, provisional unreviewed, zero private `Harf_Reference` verses) + UTF-8-BOM **human review sheet** (`data/private/m8_review/izafat_review_sheet.tsv`, gitignored).
+- **M8.3 Explicit orthographic evidence** (`unicode_utils.py`): `has_explicit_izafat_mark` now checks word-final `U+0650`, `ۂ`, `ۂ`, and `هٔ` only (rejecting internal zer like `کِتاب`); added `is_vowel_final_izafat_candidate()` and `is_persian_plural_izafat_token()`.
+- **M8.5 Persian plural-plus-Izāfat (`ہائے → -hā-e- / -हा-ए-`)** (`persian_grammar.py`, wired in `hybrid_pipeline.py`): preserves all original source tokens, encodes `(left, ہائے)` as `COMPOUND` and `(ہائے, right)` as `IZAFAT` with rule candidate `हा`/`hā`; protects interjections (`ہائے رے قسمت`, `ہائے میں مر گیا`). Scored **`8/8 (100%)`** and **`5/5 (100%)`** on interjections!
+- **M8.6–M8.9 Joint phrase selection & controlled ablations** (`phrase_selector.py`, `scripts/run_m8_experiments.py`, total M8 spend **`₹3.367324` ex-GST** — 6.7% of ₹50.00 cap):
+  - `I0` (frozen M7.5 baseline): `62/110 (56.4%)`, `P=0.942`, `R=0.707`, `F1=0.807`, `PP=0/8`, `₹0.5330`.
+  - **`I4` (selected production default)**: **`90/110 (81.8%)`**, **`P=0.962`**, **`R=0.815`**, **`F1=0.882`**, `chain=10/13`, **`PP=8/8`**, **`exp=7/7`**, **`₹0.3914` (-26.6% cheaper!)**.
+  - `I6` (internal prose paraphrase): `90/110 (81.8%)`, **`P=0.974`**, `R=0.804`, `F1=0.881`, `FP=2`, `chain=8/13`, `₹0.5084`.
+  - `I7` (batched 2nd-pass verifier): `90/110`, `F1=0.874`, `₹0.7340` → **rejected**.
+  - 32-case model compare (`I6`): `deepseekv4.1-flash-1017` **`26/32 (F1=0.885)`** vs `sarvam-105b` `24/32 (F1=0.808)`.
+- **Live production `POST /api/transliterate` verified (`I1`+`I2`+`I4`)**:
+  - `dev_sher`: exact match, `hybrid_ok`, `6` calls, **`₹0.044754`**.
+  - `REG01`: `hybrid_ok`, `7` calls, **`₹0.043294`** (`तद्बीर-ए-वह्शत` remains as honest FP).
+  - `REG02`: **`ख़मीदन-हा-ए-चंग` (`khamīdan-hā-e-chang`) FIXED**, `8` calls, **`₹0.047882`** (`hybrid_degraded` due to `invalid_r_length:17!=18` safely recovered).
+- **Verification**: Ruff clean (`58 files`), `pytest -q` **83 passed, 1 deselected**.
+- Docs created/updated: `docs/m8_izafat_linguistic_research.md`, `docs/m8_izafat_results.md`, `docs/m8_izafat_error_analysis.md`, `PROJECT_STATE.md`, `docs/decision_log.md` (`D030`–`D031`), `docs/budget.md`, `docs/roadmap.md`, `docs/architecture.md`, `docs/linguistic_specification.md`.
+
+## Completed (M7.5 — local commit `97e7ece`)
 - **Root cause confirmed**: Local `.env` had `SARVAM_API_KEY` but lacked `ALLOW_LIVE_INFERENCE`, so `GET /api/health` returned `live_inference_enabled: false` and disabled `AI Hybrid` in the browser. Enabled `ALLOW_LIVE_INFERENCE=true` in local gitignored `.env` only (committed defaults/CI remain `false`).
 - **Verified fixes**:
   - Added explicit `metadata["execution_status"]` (`offline`, `hybrid_ok`, `hybrid_degraded`, `hybrid_failed`) and forced `status="partial"` + honest UI warning banner on degraded/failed live runs (`hybrid_pipeline.py`, `ReadingView.tsx`, `types/api.ts`).
@@ -134,4 +151,4 @@
 
 ## Credit Usage
 - Total available credits: **1,100** (note: hackathon website lists 1,000 base credits).
-- Estimated spend so far: **₹2.238495 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; **M7.5: ₹0.378405**; actual Indus billing not yet reconciled).
+- Estimated spend so far: **₹5.605819 ex-GST** (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; **M8: ₹3.367324**; actual Indus billing not yet reconciled).

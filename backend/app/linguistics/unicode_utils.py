@@ -65,8 +65,65 @@ def consonantal_skeleton(text: str) -> str:
 
 
 def has_explicit_izafat_mark(surface: str) -> bool:
-    """Return True if a token explicitly marks trailing Izafat (U+0650 or U+06C2)."""
-    return surface.endswith("\u0650") or HEH_HAMZA_ABOVE in surface
+    """Return True if a token explicitly carries word-final Izafat orthographic evidence.
+
+    Recognises ONLY word-final marks (never internal vowel marks like `کِتاب`):
+      - Trailing kasra / zer (U+0650)
+      - Precomposed silent-he + hamza (ۂ, U+06C2)
+      - Decomposed silent-he + combining hamza above (ۂ U+06C1+U+0654 or هٔ U+0647+U+0654)
+    """
+    if not surface:
+        return False
+    # Strip trailing takhallus mark if attached before checking word-final mark.
+    cleaned = surface.rstrip(TAKHALLUS_MARK)
+    if cleaned.endswith("\u0650"):
+        return True
+    if cleaned.endswith(HEH_HAMZA_ABOVE):
+        return True
+    return cleaned.endswith(("\u06c1\u0654", "\u0647\u0654"))
+
+
+# High-frequency native Urdu verbs/nouns ending in `ئے`/`ۓ` that are NOT vowel-final Izafat.
+_NON_IZAFAT_YEH_FINAL = frozenset(
+    {
+        "آئے",
+        "گئے",
+        "لائے",
+        "کھائے",
+        "پائے",
+        "چائے",
+        "جائے",
+        "بتائے",
+        "دکھائے",
+        "بنائے",
+        "سنائے",
+        "اٹھائے",
+        "پلائے",
+        "جلائے",
+        "سلائے",
+        "ہائے",
+        "بھائے",
+        "گائے",
+        "رائے",
+    }
+)
+
+
+def is_vowel_final_izafat_candidate(surface: str) -> bool:
+    """Return True when a word-final `ائے`/`وئے`/`ۓ` form is a *candidate* vowel-final Izafat.
+
+    Candidate evidence only — never an unconditional override. Excludes native Urdu
+    verbs/nouns (`آئے`, `گئے`, `چائے`, `لائے`, etc.) and standalone `ہائے`.
+    """
+    key = normalise_lookup_key(surface)
+    if not key or key in _NON_IZAFAT_YEH_FINAL:
+        return False
+    return key.endswith(("ائے", "وئے", "ۓ"))
+
+
+def is_persian_plural_izafat_token(surface: str) -> bool:
+    """Return True if normalised token is `ہائے` (Persian plural `-hā` + Izafat candidate)."""
+    return normalise_lookup_key(surface) == "ہائے"
 
 
 def tokenise_misra(raw_line: str, line_id: str) -> list[SourceToken]:

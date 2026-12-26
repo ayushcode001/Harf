@@ -301,6 +301,8 @@ def assemble_line_boundaries(
     *,
     known_compounds: set[tuple[str, str]],
     mwe_boundaries: dict[tuple[str, str], tuple[BoundaryType, str]] | None = None,
+    forced_boundaries: dict[tuple[str, str], tuple[BoundaryType, DecisionSource, str]]
+    | None = None,
     apply_grammar_constraints: bool = False,
     source: DecisionSource = DecisionSource.TOKEN_FACTORY,
 ) -> tuple[list[BoundaryLink], list[str]]:
@@ -348,14 +350,21 @@ def assemble_line_boundaries(
                 continue
 
         dec = model_decisions.get((left.token_id, right.token_id))
+        forced_hit = (
+            forced_boundaries.get((left.token_id, right.token_id)) if forced_boundaries else None
+        )
         mwe_hit = mwe_boundaries.get((left.token_id, right.token_id)) if mwe_boundaries else None
-        # Precedence: explicit source mark > curated compound > MWE > grammar guard > model
+        link_notes: str | None = None
+        # Precedence: explicit mark > Persian rule > curated compound > MWE > grammar guard > model
         if has_explicit_izafat_mark(left.raw_surface):
             btype = BoundaryType.IZAFAT
             ev = [BoundaryEvidence.EXPLICIT_MARK]
             dsrc = DecisionSource.EXPLICIT_MARK
             if dec is not None and dec not in {BoundaryType.IZAFAT, BoundaryType.UNRESOLVED}:
                 warnings.append(f"explicit_izafat_overrode_model:{left.token_id}:{dec.value}")
+        elif forced_hit is not None:
+            btype, dsrc, link_notes = forced_hit
+            ev = [BoundaryEvidence.RULE]
         elif (left.lookup_key, right.lookup_key) in known_compounds:
             btype = BoundaryType.COMPOUND
             ev = [BoundaryEvidence.LEXICON]
@@ -395,6 +404,7 @@ def assemble_line_boundaries(
                 boundary_type=btype,
                 evidence=ev,
                 decision_source=dsrc,
+                notes=link_notes,
             )
         )
         b_idx += 1

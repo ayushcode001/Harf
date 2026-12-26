@@ -66,3 +66,9 @@ Verified locally on `data/private/Harf_Reference/` (excluded from Git; zero priv
 5. **Silent `he` Izāfat & `S07-C01-L1` (`mary`)**: Confirm authoritative edition reading and whether silent-`he` Izāfat renders `-e-` vs `-ye-`.
 6. **Arabic `ال` definite article**: Sun/moon letter assimilation policy (e.g., `-ud-` vs `-ul-`).
 7. **Takhallus mark rendering**: Decide whether `U+0614` (`ؔ`) stays Urdu-only or maps to any Roman/Devanagari marker.
+
+## M8 Addendum — Explicit Evidence & Persian Plural `ہائے`
+
+- **Word-final explicit Izāfat** (`unicode_utils.py`): Recognises word-final `U+0650` (zer), precomposed `ۂ` (`U+06C2`), and decomposed `ۂ` (`U+06C1 U+0654`) / `هٔ` (`U+0647 U+0654`) only. Word-internal zer (`کِتاب`) is never treated as Izāfat.
+- **Persian plural + Izāfat (`ہائے`)** (`persian_grammar.py`): Contextual multi-token rule encoding `Noun/Infinitive + ہائے + Modifier` as `COMPOUND` (`-`) + `हा`/`hā` + `IZAFAT` (`-ए-`/`-e-`), yielding **`-हा-ए-`** / **`-hā-e-`** without discarding or duplicating source tokens. Interjection uses (`ہائے رے قسمت`, `ہائے میں مر گیا`, line-initial/punctuation-separated `ہائے!`) remain untouched.
+- **Vowel-final `ائے`/`وئے`/`ۓ` note**: Candidate evidence only (excludes native Urdu verbs/nouns such as `آئے`, `گئے`, `لائے`, `چائے`). Target deduplication of doubled `-e-` (`sadāe-e-` → `ṣadā-e-`) is identified as a top follow-up item (`docs/m8_izafat_error_analysis.md`).
