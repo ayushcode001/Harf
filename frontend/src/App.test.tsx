@@ -323,6 +323,37 @@ describe('Harf M7 Reading Interface', () => {
     fireEvent.click(retryOfflineBtn)
 
     expect(await screen.findByText(/1 word not found in the local lexicon/)).toBeInTheDocument()
+    expect(screen.getByText('Offline · Local processing · Partial result')).toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('deepseek')
+  })
+
+  it('displays reader-friendly AI Hybrid status without exposing raw model IDs', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify(HEALTH_LIVE), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ...MOCK_RESULT,
+            metadata: { ...MOCK_RESULT.metadata, execution_status: 'hybrid_ok' },
+          }),
+          { status: 200 },
+        ),
+      )
+
+    render(<App />)
+    await screen.findByRole('button', { name: 'AI Hybrid' })
+    expect(
+      screen.getByText('AI Hybrid sends the submitted Urdu text to Sarvam AI for contextual transliteration.'),
+    ).toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('deepseek')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try an Example' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Transliterate' }))
+
+    expect(
+      await screen.findByText('AI Hybrid · Powered by Sarvam Token Factory'),
+    ).toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('deepseek')
   })
 
   it('updates theme meta and font-size controls with reset', async () => {
@@ -369,6 +400,7 @@ describe('Harf M7 Reading Interface', () => {
     expect(
       await screen.findByText(/AI Hybrid partially degraded/),
     ).toBeInTheDocument()
-    expect(screen.getByText(/AI Hybrid degraded/)).toBeInTheDocument()
+    expect(screen.getByText('AI Hybrid · Partial result')).toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('deepseek')
   })
 })

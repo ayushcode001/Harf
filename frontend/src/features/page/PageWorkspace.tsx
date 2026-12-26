@@ -262,7 +262,14 @@ export function PageWorkspace({ health }: PageWorkspaceProps) {
                             : 'text-[var(--harf-ink-secondary)]'
                         }`}
                       >
-                        {chunk.execution_status ?? chunk.status}
+                        {chunk.status === 'failed'
+                          ? 'Failed'
+                          : chunk.execution_status === 'hybrid_ok'
+                            ? 'AI Hybrid · Powered by Sarvam Token Factory'
+                            : chunk.execution_status === 'hybrid_degraded' ||
+                                chunk.execution_status === 'hybrid_failed'
+                              ? 'AI Hybrid · Partial result'
+                              : 'Offline · Local processing'}
                       </span>
                     </div>
 

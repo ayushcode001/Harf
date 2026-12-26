@@ -88,14 +88,12 @@ export function ReadingView({
   const prov = result.metadata.selection_provenance
   const statusLabel =
     execStatus === 'hybrid_failed'
-      ? `AI Hybrid failed — lexical fallback`
+      ? 'AI Hybrid · Partial result'
       : execStatus === 'hybrid_degraded'
-        ? `AI Hybrid degraded (${result.metadata.model_id ?? 'live'})`
-        : execStatus === 'hybrid_ok'
-          ? `AI Hybrid (${result.metadata.model_id})`
-          : isLive
-            ? `AI Hybrid (${result.metadata.model_id})`
-            : 'Offline lexicon'
+        ? 'AI Hybrid · Partial result'
+        : execStatus === 'hybrid_ok' || isLive
+          ? 'AI Hybrid · Powered by Sarvam Token Factory'
+          : 'Offline · Local processing'
 
   return (
     <section aria-label="Transliterated reading view" className="mt-6">
@@ -225,8 +223,11 @@ export function ReadingView({
 
         <span className="font-mono-label text-[0.72rem] text-[var(--harf-ink-secondary)]">
           {statusLabel}
-          {' · '}
-          {result.status === 'complete' ? 'Structurally complete' : 'Partial reading'}
+          {result.status !== 'complete' &&
+          execStatus !== 'hybrid_degraded' &&
+          execStatus !== 'hybrid_failed'
+            ? ' · Partial result'
+            : ''}
         </span>
       </div>
 

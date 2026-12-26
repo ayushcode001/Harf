@@ -193,7 +193,7 @@ export function UrduInput({
               disabled={!liveEnabled}
               title={
                 liveEnabled
-                  ? `Uses ${health?.hybrid_model ?? 'Sarvam AI'} for contextual pronunciation & Izāfat`
+                  ? 'Uses Sarvam Token Factory for contextual pronunciation & Izāfat'
                   : 'Live AI inference is disabled on this server'
               }
               onClick={() => onModeChange('hybrid')}
@@ -225,11 +225,7 @@ export function UrduInput({
         className="mt-7 border-l-2 border-[var(--harf-accent)] bg-[var(--harf-surface)] px-4 py-3.5 font-roman text-[1.06rem] leading-[1.6] text-[var(--harf-ink-secondary)]"
       >
         {mode === 'hybrid' && liveEnabled ? (
-          <>
-            AI Hybrid mode sends the Urdu text you submit to Sarvam AI (
-            <span translate="no">{health?.hybrid_model}</span>) only when you press Transliterate
-            (Ctrl+Enter). Original wording and line breaks are preserved unchanged.
-          </>
+          <>AI Hybrid sends the submitted Urdu text to Sarvam AI for contextual transliteration.</>
         ) : (
           <>
             Context-aware Urdu transliteration into Devanagari and Roman Urdu — recovering implicit
