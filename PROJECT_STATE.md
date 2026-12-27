@@ -2,11 +2,27 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6-D2 — Linguistic Memory Prototype Integration & Retrieval Evaluation (**complete offline; `₹0.00` spend; local commit pending; zero push**)
+- **Current milestone**: M9.6-D3 — Lexicon Integrity, Candidate Availability & Linguistic Memory Refinement (**complete offline; `₹0.00` spend; local commit pending; zero push**)
 - **Last updated**: 2026-12-27 (IST)
-- **Next recommended milestone**: Owner review of `Harf71.xlsx` + `discovery_review_queue.tsv` (`104` rows) & filling Tier B missing Devanagari (`کھلا`) → accuracy ablation before any production retrieval or single blind `scan_04.png` eval
+- **Next recommended milestone**: Owner supplies `Harf104.xlsx` (if desired) and reviews `discovery_review_queue_v2.tsv` (`100` implicit-Izāfat-first items) → approve high-leverage lexicon fixes (`جن`, `گر`, `ملال`, `رائیگاں`, `کیا` bad L2:B `kaun`, `واں` leading `-`) → held-out accuracy ablation or single blind `scan_04.png` eval
 
-## Completed (M9.6-D2 — local commit pending, `₹0.00` spend)
+## Completed (M9.6-D3 — local commit pending, `₹0.00` spend)
+- **Workbook audit**: `Harf71.xlsx` verified (`71` total, all `Pending` / `API allowed: False`). **`Harf104.xlsx` NOT present on disk** at `data/private/Harf104.xlsx`; structural duplicate audit ran on matching 104-row `discovery_review_queue.tsv`, confirming ranks `41, 43, 44, 45` duplicate `Harf71.xlsx`, rank `86` is `2:1`, rank `91` is `atf_fold` (`و`).
+- **Production lexicon integrity** (read-only `?mode=ro`, `13,824` rows = `110` `L1:A` + `8,513` `L2:A` + `5,201` `L2:B`; `215` MWEs; `83` unused `l3_fallback_cache` rows):
+  - Empty `devanagari`: `5,773` (`5,201` `L2:B` **intentional** per `import_lexicon.py:222`, `572` `L2:A`), missing `roman`: `9`, **genuinely unusable at runtime: `5` non-word symbols (`۰`, `ع`, `ۓ`, `؃`, `ؠ`)** — `0` real Urdu words unusable!
+  - Targeted 15-word defects verified: `کیا` bad L2:B `kaun`, `جن` missing relative `jin` (both `जिन्न`), `واں` leading `-`, `رائیگاں` renderer doubles `ई` (`राईईगाँ`), `ملال`/`گر`/`سلاخیں`/`گا` missing from L1/L2.
+- **Oracle recall & isolated in-memory experiments** (`example_bank`, `9,700` scored `1:1` tokens, `571` unscorable):
+  - `exp_l0_frozen`: usable `80.88%` (`7,845`), both-script canon oracle **`66.73%` (`6,473`)**, **`pruning_loss = 0`** (`median rank = 1`).
+  - `exp_l1_recover_deva`: `66.73%` (`0` gain vs runtime rendering).
+  - `exp_l2_safe_morph`: usable **`84.65%` (`8,211`, `+3.77` pts)**, both-script oracle **`67.85%` (`+1.12` pts)** — generalisable, zero API cost!
+  - `exp_l3_provisional_overlay` *(IN-SAMPLE)*: `88.34%` / `71.39%`; `exp_l4_dedupe_unpruned` *(IN-SAMPLE)*: mean cands `1.34 → 1.23`.
+- **Morphology**: All `87 / 87` future markers (`گے`: `60`, `گی`: `14`, `گا`: `13`) align `2:1`; keep source tokens immutable and render joined at boundary layer.
+- **Discovery Queue v2** (`data/private/harf_memory_v2/discovery_review_queue_v2.tsv`): **`100 / 100`** (`0` shortfalls: `40` implicit Izāfat, `15` chained, `25` hard negative, `10` before postposition, `10` compound-vs-Izāfat; `53` poems, `100` distinct heads, `0` overlaps w/ `Harf71.xlsx`, all `Pending` / `false` / `true`).
+- **Retrieval `R0`–`R5` (`22` queries, `0` leaks)**: `R0_random` (`pos=63.6%`, `postp=63.6%`), `R1_exact_head` (`0/22`), `R2_gram_no_lex` (`pos=71.6%`, `postp=95.5%`), **`R3_gram_full` (`pos=81.8%`, `postp=89.8%`)**, `R4_postp_boost` (`pos=76.1%`, `postp=95.5%`), `R5_morph_compat` (`pos=81.8%`, `postp=90.9%`).
+- **Cache audit**: Confirmed `l3_fallback_cache` uses surface-only `PRIMARY KEY (lookup_key)` — cannot store 2 readings of `ہوا` in one line; no `review_status` column.
+- **Tests & docs**: `test_m9_6_d3_integrity.py` (`16` synthetic tests) → Ruff clean, **`190 passed, 1 deselected`**; frontend lint/tests/typecheck/build re-verified; docs `docs/m9_6_d3_{lexicon_integrity,lexical_experiments,memory_refinement,cache_audit}.md`, `D043`–`D045`.
+
+## Completed (M9.6-D2 — local commit `6f7e6e4`, `₹0.00` spend)
 - **Prototype audit & reproduction** (`scripts/harf_memory/harf_memory.py`, `test_memory.py` `10/10` pass):
   - Audited zero-network, safe exclusive write under `data/private/`, fail-closed `api_permitted is False`; flagged default filename mismatch (`Harf_AI_Review.xlsx` vs actual **`data/private/Harf71.xlsx`**, SHA-256 `29FCB71A...A8804`), lack of duplicate-cluster exclusion, exact-head bottleneck, `key()` diacritic stripping, and `Pending`-allowed offline guard.
   - Exact bit-for-bit reproduction into gitignored `data/private/harf_memory_v1/`: `23` lexical forms, `24` readings, `20` word examples (`20/20` contrast hits), `22` boundary examples (`0/22` contrast hits), `6` excluded (`2` Word gaps, `4` Pronunciation), `22` labels needing ≥ 2 poems. All `71/71` workbook rows remain `Pending` / `API allowed: False`.
