@@ -11,6 +11,7 @@ STRICTLY OFFLINE (₹0.00 API spend) & READ-ONLY ON ALL PRODUCTION/SOURCE FILES:
 from __future__ import annotations
 
 import csv
+import importlib
 import json
 import random
 import re
@@ -51,7 +52,9 @@ from app.linguistics.unicode_utils import (  # noqa: E402
     normalise_lookup_key,
     tokenise_misra,
 )
-from harf_memory import key as mem_key  # noqa: E402
+
+# Local untracked prototype loaded dynamically so CI isort matches local env.
+mem_key = importlib.import_module("harf_memory").key
 
 ANALYSIS_DIR = PROJECT_ROOT / "data" / "private" / "rekhta_analysis"
 MEM_V1_DIR = PROJECT_ROOT / "data" / "private" / "harf_memory_v1"

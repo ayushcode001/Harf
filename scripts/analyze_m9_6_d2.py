@@ -12,6 +12,7 @@ STRICTLY OFFLINE (₹0.00 API spend) & READ-ONLY:
 from __future__ import annotations
 
 import csv
+import importlib
 import json
 import sqlite3
 import sys
@@ -40,8 +41,11 @@ from app.linguistics.unicode_utils import (  # noqa: E402
     is_vowel_final_izafat_candidate,
     normalise_lookup_key,
 )
-from harf_memory import key as mem_key  # noqa: E402
-from harf_memory import retrieve as proto_retrieve  # noqa: E402
+
+# Local untracked prototype loaded dynamically so CI isort matches local env.
+_hm = importlib.import_module("harf_memory")
+mem_key = _hm.key
+proto_retrieve = _hm.retrieve
 
 ANALYSIS_DIR = PROJECT_ROOT / "data" / "private" / "rekhta_analysis"
 MEM_DIR = PROJECT_ROOT / "data" / "private" / "harf_memory_v1"
