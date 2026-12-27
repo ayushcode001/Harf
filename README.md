@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M9.6 — Boundary Reliability, Evaluation Correctness & Pre-Holdout Freeze (complete).**
-Checkpoint 2 release candidate frozen at `2933cec` (**Text Mode + Page Mode**). Reserved blind page evaluation (`scan_04.png`) has **not** been executed yet.
+**Current milestone: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (complete offline).**
+Checkpoint 2 release candidate was frozen at `2933cec` (**Text Mode + Page Mode**); M9.6.2 adds verified offline lexical, renderer, morphology (flagged), and context-safe v2 cache repairs (`₹0.00` spend). Reserved blind page evaluation (`scan_04.png`) has **not** been executed yet.
 
 ## Architecture Overview
 

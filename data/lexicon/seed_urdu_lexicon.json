@@ -160,6 +160,20 @@
     {"urdu": "چھوڑ", "lookup_key": "چھوڑ", "readings": [{"reading_id": "chhor_1", "vocalised_urdu": "چھوڑ", "devanagari": "छोड़", "roman": "chhoṛ", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "leaving", "source": "harf_seed_m9_5"}]},
     {"urdu": "بچا", "lookup_key": "بچا", "readings": [{"reading_id": "bacha_1", "vocalised_urdu": "بَچا", "devanagari": "बचा", "roman": "bachā", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "saved/remained", "source": "harf_seed_m9_5"}]},
     {"urdu": "طبیعت", "lookup_key": "طبیعت", "readings": [{"reading_id": "tabiyat_1", "vocalised_urdu": "طَبِیعَت", "devanagari": "तबीयत", "roman": "tabīyat", "pos": "noun", "etymology": "Arabic", "gloss_hint": "temperament", "source": "harf_seed_m9_5"}]},
-    {"urdu": "چہروں", "lookup_key": "چہروں", "readings": [{"reading_id": "chehron_1", "vocalised_urdu": "چِہْروں", "devanagari": "चेहरों", "roman": "chehroñ", "pos": "noun", "etymology": "Persian", "gloss_hint": "faces (obl. pl.)", "source": "harf_seed_m9_5"}]}
+    {"urdu": "چہروں", "lookup_key": "چہروں", "readings": [{"reading_id": "chehron_1", "vocalised_urdu": "چِہْروں", "devanagari": "चेहरों", "roman": "chehroñ", "pos": "noun", "etymology": "Persian", "gloss_hint": "faces (obl. pl.)", "source": "harf_seed_m9_5"}]},
+    {"urdu": "جن", "lookup_key": "جن", "readings": [
+      {"reading_id": "jin_1", "vocalised_urdu": "جِن", "devanagari": "जिन", "roman": "jin", "pos": "pron", "etymology": "Indo-Aryan", "gloss_hint": "who/whom (rel. pl.)", "source": "harf_seed_m9_6_2"},
+      {"reading_id": "jinn_2", "vocalised_urdu": "جِنّ", "devanagari": "जिन्न", "roman": "jinn", "pos": "noun", "etymology": "Arabic", "gloss_hint": "jinn/spirit", "source": "harf_seed_m9_6_2"}
+    ]},
+    {"urdu": "واں", "lookup_key": "واں", "readings": [{"reading_id": "van_1", "vocalised_urdu": "وَاں", "devanagari": "वाँ", "roman": "vāñ", "pos": "adv", "etymology": "Indo-Aryan", "gloss_hint": "there (poetic contraction)", "source": "harf_seed_m9_6_2"}]},
+    {"urdu": "گر", "lookup_key": "گر", "readings": [
+      {"reading_id": "gar_1", "vocalised_urdu": "گَر", "devanagari": "गर", "roman": "gar", "pos": "conj", "etymology": "Persian", "gloss_hint": "if (poetic contraction)", "source": "harf_seed_m9_6_2"},
+      {"reading_id": "gir_2", "vocalised_urdu": "گِر", "devanagari": "गिर", "roman": "gir", "pos": "verb", "etymology": "Indo-Aryan", "gloss_hint": "fall", "source": "harf_seed_m9_6_2"}
+    ]},
+    {"urdu": "ملال", "lookup_key": "ملال", "readings": [{"reading_id": "malal_1", "vocalised_urdu": "مَلال", "devanagari": "मलाल", "roman": "malāl", "pos": "noun", "etymology": "Arabic", "gloss_hint": "grief/regret", "source": "harf_seed_m9_6_2"}]},
+    {"urdu": "رائیگاں", "lookup_key": "رائیگاں", "readings": [{"reading_id": "raigan_1", "vocalised_urdu": "رائیگاں", "devanagari": "राईगाँ", "roman": "rā.īgāñ", "pos": "adj", "etymology": "Persian", "gloss_hint": "in vain", "source": "harf_seed_m9_6_2"}]},
+    {"urdu": "گا", "lookup_key": "گا", "readings": [{"reading_id": "ga_1", "vocalised_urdu": "گا", "devanagari": "गा", "roman": "gā", "pos": "part", "etymology": "Indo-Aryan", "gloss_hint": "future marker (m. sg.)", "source": "harf_seed_m9_6_2"}]},
+    {"urdu": "گی", "lookup_key": "گی", "readings": [{"reading_id": "gi_1", "vocalised_urdu": "گی", "devanagari": "गी", "roman": "gī", "pos": "part", "etymology": "Indo-Aryan", "gloss_hint": "future marker (f.)", "source": "harf_seed_m9_6_2"}]},
+    {"urdu": "گے", "lookup_key": "گے", "readings": [{"reading_id": "ge_1", "vocalised_urdu": "گے", "devanagari": "गे", "roman": "ge", "pos": "part", "etymology": "Indo-Aryan", "gloss_hint": "future marker (m. pl.)", "source": "harf_seed_m9_6_2"}]}
   ]
 }

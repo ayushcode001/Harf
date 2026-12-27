@@ -2,11 +2,28 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6-D3 — Lexicon Integrity, Candidate Availability & Linguistic Memory Refinement (**complete offline; `₹0.00` spend; local commit pending; zero push**)
+- **Current milestone**: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (**complete offline; `₹0.00` spend; local commit pending; zero push**)
 - **Last updated**: 2026-12-27 (IST)
-- **Next recommended milestone**: Owner supplies `Harf104.xlsx` (if desired) and reviews `discovery_review_queue_v2.tsv` (`100` implicit-Izāfat-first items) → approve high-leverage lexicon fixes (`جن`, `گر`, `ملال`, `رائیگاں`, `کیا` bad L2:B `kaun`, `واں` leading `-`) → held-out accuracy ablation or single blind `scan_04.png` eval
+- **Next recommended milestone**: Owner decides whether to swap `LEXICON_DB_PATH` to `local_cache/lexicon_m9_6_2.sqlite3` & enable `ENABLE_MORPH_CANDIDATES=true`, review `discovery_review_queue_v2.tsv` (`100` rows), or authorise single blind `scan_04.png` eval
 
-## Completed (M9.6-D3 — local commit pending, `₹0.00` spend)
+## Completed (M9.6.2 — local commit pending, `₹0.00` spend)
+- **Production defects repaired** (zero private verses hardcoded, original `local_cache/lexicon.sqlite3` untouched for rollback):
+  - **Roman `U+0360` normalisation** (`roman_normalizer.py`, `import_lexicon.py`): maps `m͠ai`→`maiñ`, `h͠ai`→`haiñ`, `bha͠ucāl*`→`bhauñchāl*`.
+  - **Tier C quarantine in replacement DB** (`scripts/import_lexicon.py --out-db local_cache/lexicon_m9_6_2.sqlite3`): `67` quarantined (`43` `character`, `21` `leading_hyphen_suffix`, `1` `symbol`, `1` digit `۰`, `1` `کیا`→`kaun`); **all `125` real Urdu number words preserved!** Total: `13,871` (`120` `L1` + `8,447` `L2:A` + `5,237` `L2:B` + `67` `L2:C`).
+  - **Curated `L1` seed (`110 → 120`)** (`seed_urdu_lexicon.json`): added `جن` (`jin`+`jinn`), `واں` (`vāñ`), `گر` (`gar`+`gir`), `ملال`, `رائیگاں`, `گا`/`گی`/`گے`.
+  - **Renderer fixes** (`renderer.py`): `ئی` single-`ई` advance `i += 2` (fixes `رائیگاں`/`آئینے`/`کوئی`/`گئی`/`نئی`), extended native halant suppression to `-nā`/`-nī`/`-ne` (`کَرْنے`→`करने`, `تُھوکْنی`→`थूकनी`; Perso-Arabic clusters untouched), skipped dummy initial `ا` before explicit short vowel (`اَسْماء`→`अस्मा`).
+  - **Feature-flagged safe morphology & canonical Roman dedupe** (`candidates.py`, `config.py`): `enable_morph_candidates: bool = False`, `dedupe_canonical_roman: bool = False` (recovers `سلاخیں` → `salāḳheñ`/`सलाख़ें` with nuqta!).
+  - **Context-safe v2 L3 cache** (`lexical_store.py`, `unknown_resolver.py`): `l3_candidate_cache` (multi-reading, versioned, `review_status='unreviewed'`) + `l3_decision_cache` (SHA-256 context fingerprint + `token_position`, `use_cache=False` eval isolation, non-destructive `legacy_unverified` migration). Verified same-line `ہوا`×2 → **`0` collisions**!
+- **Controlled `P0`–`P5` (`example_bank`, `9,700` scored `1:1` tokens, `571` unscorable)**:
+  - `P0` (frozen DB): usable `80.88%` (`7,845`), both-script oracle `67.02%` (`6,501`), mean cands `1.29`, pruning loss `0`.
+  - `P1`+`P2` (new DB + renderer): usable `80.72%` (`7,830`), both-script oracle **`67.13%` (`6,512`, `+11`)**.
+  - `P3` (+ safe morph flag): usable **`84.55%` (`8,201`, `+3.67` pts)**, both-script oracle **`68.29%` (`6,624`, `+1.27` pts)**, unknown `1,855 → 1,499`.
+  - `P5` (+ canon dedupe): same **`84.55%` / `68.29%`**, mean cands **`1.22`**, pruning loss **`0`**, invalid **`0`**.
+- **M9.6.1 orchestration status**: Not run as a separate milestone; `backend/app/api/page.py` already has `page_chunk_max_lines=2`, sequential execution, pacing, and partial-failure preservation.
+- **`Harf104.xlsx`**: Checked all 3 allowed paths — **absent**.
+- **Docs**: `docs/m9_6_2_{production_repairs,cache_design,before_after,error_analysis}.md`, `D046`–`D048`.
+
+## Completed (M9.6-D3 — local commit `cc4304a`, `₹0.00` spend)
 - **Workbook audit**: `Harf71.xlsx` verified (`71` total, all `Pending` / `API allowed: False`). **`Harf104.xlsx` NOT present on disk** at `data/private/Harf104.xlsx`; structural duplicate audit ran on matching 104-row `discovery_review_queue.tsv`, confirming ranks `41, 43, 44, 45` duplicate `Harf71.xlsx`, rank `86` is `2:1`, rank `91` is `atf_fold` (`و`).
 - **Production lexicon integrity** (read-only `?mode=ro`, `13,824` rows = `110` `L1:A` + `8,513` `L2:A` + `5,201` `L2:B`; `215` MWEs; `83` unused `l3_fallback_cache` rows):
   - Empty `devanagari`: `5,773` (`5,201` `L2:B` **intentional** per `import_lexicon.py:222`, `572` `L2:A`), missing `roman`: `9`, **genuinely unusable at runtime: `5` non-word symbols (`۰`, `ع`, `ۓ`, `؃`, `ؠ`)** — `0` real Urdu words unusable!

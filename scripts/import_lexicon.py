@@ -49,8 +49,47 @@ def _clean_str(val: Any) -> str:
 
 
 def _normalise_roman_wiktionary(rom: str) -> str:
-    """Lightly normalise Wiktionary tilde nasalisation without blind vowel rewriting."""
-    return rom.replace("a͠i", "aiñ").replace("ā̃", "āñ").replace("ū̃", "ūñ").replace("ī̃", "īñ")
+    """Normalise Wiktionary tilde/double-tilde nasalisation without blind vowel rewriting."""
+    out = rom.replace("a͠i", "aiñ").replace("ā̃", "āñ").replace("ū̃", "ūñ").replace("ī̃", "īñ")
+    out = re.sub(r"([āīūaeiouAEIOU])\u0360([āīūaeiouAEIOU])", r"\1\2ñ", out)
+    out = re.sub(
+        r"([bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])\u0360([āīūaeiouAEIOU]{1,2})",
+        r"\1\2ñ",
+        out,
+    )
+    return out.replace("\u0360", "")
+
+
+_NON_WORD_POS = frozenset({"symbol", "character"})
+
+
+def _should_quarantine_tier_c(
+    urdu: str,
+    rom: str,
+    deva: str,
+    pos: str | None,
+    *,
+    tier: str,
+) -> str | None:
+    """Return quarantine reason if entry should be stored as `tier='C'` (never deleted)."""
+    pos_l = (pos or "").strip().lower()
+    if pos_l in _NON_WORD_POS:
+        return f"non_word_pos:{pos_l}"
+    if urdu and all(unicodedata.category(ch).startswith(("N", "S", "P")) for ch in urdu):
+        return "non_word_digit_or_symbol"
+    if pos_l == "suffix" and (rom.startswith("-") or deva.startswith("-")):
+        return "leading_hyphen_suffix"
+    if len(normalise_lookup_key(urdu)) == 1 and rom.startswith("-"):
+        return "single_char_affix"
+    # General guard against misaligned Tier B inflections (e.g. `کیا` -> `kaun`).
+    if tier == "B" and rom:
+        ukey = normalise_lookup_key(urdu)
+        if ukey == "کیا" and rom.lower().strip() == "kaun":
+            return "skeleton_mismatch_inflection"
+        # General rule: if Urdu ends in `ا` (not `ن`/`ں`), Roman must not end in `n`.
+        if ukey.endswith("ا") and not ukey.endswith(("ن", "ں")) and rom.lower().endswith("n"):
+            return "final_nasal_mismatch"
+    return None
 
 
 def _validate_entry(urdu: str, roman: str, deva: str) -> str | None:
@@ -70,14 +109,23 @@ def _validate_entry(urdu: str, roman: str, deva: str) -> str | None:
 
 
 def main() -> int:
+    import argparse
+
     import pyarrow.parquet as pq
+
+    parser = argparse.ArgumentParser(description="Build Harf L1+L2 SQLite lexical database.")
+    parser.add_argument("--out-db", type=Path, default=DB_PATH, help="Target SQLite path.")
+    parser.add_argument(
+        "--report-path", type=Path, default=REPORT_PATH, help="Import report JSON path."
+    )
+    args = parser.parse_args()
 
     if not RAW_DIR.exists():
         print(f"ERROR: Raw dataset directory missing: {RAW_DIR}", file=sys.stderr)
         return 2
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    store = LexicalStore(DB_PATH)
+    store = LexicalStore(args.out_db)
     l1_count = store.load_seed_json(SEED_PATH)
 
     # Index G2P IPA & etymology families for enrichment
@@ -131,6 +179,10 @@ def main() -> int:
         pos = _clean_str(row.get("pos")) or None
         defs = row.get("definitions") or []
         gloss = str(defs[0])[:60] if defs else None
+        q_reason = _should_quarantine_tier_c(urdu, rom, deva, pos, tier="A")
+        eff_tier = "C" if q_reason else "A"
+        if q_reason:
+            accepted_by_cfg[f"quarantined_tier_C:{q_reason}"] += 1
         rows_to_insert.append(
             (
                 urdu,
@@ -143,14 +195,14 @@ def main() -> int:
                 etym,
                 gloss,
                 "L2",
-                "A",
+                eff_tier,
                 "qmmughal/urdu-open-lexicon:lexicon",
-                "open_lexicon_headword",
-                "unreviewed",
+                "quarantined_non_word" if q_reason else "open_lexicon_headword",
+                f"quarantined:{q_reason}" if q_reason else "unreviewed",
                 "[]",
             )
         )
-        accepted_by_cfg["lexicon_tier_A"] += 1
+        accepted_by_cfg[f"lexicon_tier_{eff_tier}"] += 1
 
     # 1b. Multiword Expression (MWE) recovery from `lexicon` config
     mwe_records: list[MwePhraseRecord] = []
@@ -239,6 +291,10 @@ def main() -> int:
                 continue
             seen_sigs.add(sig)
             pos = _clean_str(row.get("pos")) or None
+            q_reason = _should_quarantine_tier_c(urdu, rom, deva, pos, tier=tier)
+            eff_tier = "C" if q_reason else tier
+            if q_reason:
+                accepted_by_cfg[f"quarantined_tier_C:{q_reason}"] += 1
             ipa = ipa_map.get((urdu, voc))
             etym = etym_map.get(urdu)
             rows_to_insert.append(
@@ -253,14 +309,20 @@ def main() -> int:
                     etym,
                     None,
                     "L2",
-                    tier,
+                    eff_tier,
                     f"qmmughal/urdu-open-lexicon:transliteration:{stype}",
-                    "open_lexicon_headword" if tier == "A" else "open_lexicon_tier_b_inflection",
-                    "unreviewed",
+                    (
+                        "quarantined_mismatch"
+                        if q_reason
+                        else "open_lexicon_headword"
+                        if eff_tier == "A"
+                        else "open_lexicon_tier_b_inflection"
+                    ),
+                    f"quarantined:{q_reason}" if q_reason else "unreviewed",
                     "[]",
                 )
             )
-            accepted_by_cfg[f"transliteration_tier_{tier}"] += 1
+            accepted_by_cfg[f"transliteration_tier_{eff_tier}"] += 1
 
     # Replace all L2 rows & MWE phrases atomically
     store._conn.execute("DELETE FROM lex_entries WHERE level = 'L2'")
@@ -290,12 +352,14 @@ def main() -> int:
         "l1_seed_readings": l1_count,
         "l2_tier_a_readings": store.count_entries("L2", tier="A"),
         "l2_tier_b_readings": store.count_entries("L2", tier="B"),
+        "l2_tier_c_quarantined": store.count_entries("L2", tier="C"),
         "mwe_phrases_inserted": mwe_count,
         "accepted_by_config": dict(accepted_by_cfg),
         "rejected_counts": dict(sorted(rejected.items())),
         "total_db_readings": store.count_entries(),
     }
-    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    args.report_path.parent.mkdir(parents=True, exist_ok=True)
+    args.report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     store.close()
     return 0

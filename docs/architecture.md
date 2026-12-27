@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M9.5 implemented (single-page Nastaliq OCR + advisory OCR review diagnostics, source-aware idempotent Roman canonicaliser, natural Devanagari schwa/aspirate/glide rendering, vowel-final Izāfat dedup, source-addressed `r` compact selection, and React 19 **Page** & **Text** modes). Reserved-page blind check (`scan_04.png`), source-addressed `b`, deployment & submission prep next.*
+*Status: M9.6.2 implemented (single-page Nastaliq OCR + advisory OCR review diagnostics, source-aware idempotent Roman canonicaliser incl. `U+0360`, fixed `ئی` single-vowel & native `-nā/-nī/-ne` Devanagari rendering, `Tier C` lexical quarantine in isolated replacement DB, feature-flagged safe lemma-backed morphology, context-safe versioned `l3_candidate_cache` + `l3_decision_cache`, and React 19 **Page** & **Text** modes). Reserved-page blind check (`scan_04.png`), DB swap decision, & submission prep next.*
 
 ## High-Level Linguistic Pipeline
 

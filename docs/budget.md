@@ -44,6 +44,7 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-26 | `m9_5_r3_and_r3_1_addressed_r` (2× 16-couplet live evals on source Urdu only; zero gold sent) | sarvam | `deepseekv4.1-flash-1017` | — | — | 1.405912 | Unverified | Deva exact `24/32 (75%)`, Rom `20/32 (62.5%)`, degraded `2/16` |
 | 2026-12-26 | `m9_6_b1_reliability_and_repeat` (16-couplet `B1` + 3-couplet repeat pass 2; zero gold sent) | sarvam | `deepseekv4.1-flash-1017` | — | — | 0.879398 | Unverified | `15/16` `hybrid_ok`, `0/0` invalid `r`/`b`, Izāfat `F1=0.9600`, `3/3` repeat |
 | 2026-12-27 | `m9_6_d1_d2_d3_offline_audits` (corpus audit, memory integration, lexicon integrity, experiments) | none (offline) | none | 0 | 0 | 0.000000 | 0.000000 | Offline only (`₹0.00` spend) |
+| 2026-12-27 | `m9_6_2_production_repairs_and_p0_p5` (lexical/renderer/morph/cache repairs, replacement DB, P0–P5 eval) | none (offline) | none | 0 | 0 | 0.000000 | 0.000000 | Offline only (`₹0.00` spend) |
 
 *Cumulative M0–M9.6 estimated spend: **₹11.837861** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; M9: ₹3.946732; M9.5: ₹1.405912; M9.6: ₹0.879398 — 17.6% of ₹5.00 M9.6 ceiling; actual Indus billing not yet reconciled).*
 

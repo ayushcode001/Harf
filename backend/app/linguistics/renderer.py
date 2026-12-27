@@ -129,12 +129,14 @@ def render_vocalised_token(
     _SHORT_VOWELS = {"\u064e", "\u064f", "\u0650"}
     _MATRES = {"ا", "و", "ی", "ي", "ے", "آ"}
 
-    # Pre-scan: identify native Urdu verb/stem pattern (e.g. رَہْتی, بولْتی, چاہْتی, ٹَھہَرْتی)
-    # where medial sukun (\u0652) should NOT emit a Devanagari halant (्).
+    # Pre-scan: identify native Urdu verb/inflection pattern (e.g. رَہْتی, بولْتی, کَرْنے,
+    # تُھوکْنی) where medial sukun (\u0652) should NOT emit a Devanagari halant (्).
     # Keep halant on genuine Perso-Arabic / Sanskrit clusters (e.g., فَصْل, ہِجْر, عُمْر, زُلْف).
     plain_len = sum(1 for c in text if c in _CONSONANT_DEVA or c in _MATRES)
     is_native_t_stem = (
-        plain_len >= 4 and text.endswith(("تی", "تا", "تے", "تیں", "توں")) and "\u0652" in text
+        plain_len >= 4
+        and text.endswith(("تی", "تا", "تے", "تیں", "توں", "نا", "نی", "نے", "نیں", "نوں"))
+        and "\u0652" in text
     )
 
     while i < n:
@@ -275,6 +277,11 @@ def render_vocalised_token(
             i += 1
             continue
 
+        if ch == "ا" and not after_consonant and i + 1 < n and text[i + 1] in _SHORT_VOWELS:
+            # Bare alef carrying an explicit short vowel (e.g., اَسْمَاء, اُس, اِس).
+            i += 1
+            continue
+
         if ch in _DEVA_LONG_MATRA:
             if ch == "و" and i == 0 and n == 1:
                 deva.append("ओ")
@@ -300,7 +307,18 @@ def render_vocalised_token(
             continue
 
         if ch in {"ئ", "\u0654"}:
-            deva.append("ई" if (i + 1 < n and text[i + 1] in {"ی", "ي"}) else "")
+            if (
+                i + 1 < n
+                and text[i + 1] in {"ی", "ي"}
+                and (i + 2 >= n or text[i + 2] not in {"ا", "و", "ے"})
+            ):
+                # Consume both hamza-carrier and following yeh so `ئی` emits `ई` once (never `ईई`).
+                deva.append("ई")
+                roman.append(".ī" if i > 0 else "ī")
+                after_consonant = False
+                i += 2
+                continue
+            deva.append("")
             roman.append("." if i > 0 else "")
             after_consonant = False
             i += 1
@@ -313,6 +331,9 @@ def render_vocalised_token(
 
         if ch in CHAR_MAP:
             d_val, r_val = CHAR_MAP[ch]
+            # Avoid dangling word-final dot from standalone Arabic hamza (e.g., اَسْماء -> asmā).
+            if ch == "\u0621" and i == n - 1:
+                r_val = ""
             deva.append(d_val)
             roman.append(r_val)
         after_consonant = False

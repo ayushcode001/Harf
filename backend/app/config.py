@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     enable_contrastive_boundary: bool = True
     max_contrastive_calls: int = Field(default=12, ge=0, le=32)
     enable_prism_boundary: bool = False
+    enable_morph_candidates: bool = False
     max_transliterate_chars: int = Field(default=2000, gt=0, le=10000)
     max_transliterate_lines: int = Field(default=20, gt=0, le=100)
     allow_document_ocr: bool = False

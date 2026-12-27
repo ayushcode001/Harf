@@ -87,6 +87,16 @@ def canonicalize_roman_token(
     # Decomposed combining tilde fallback (e.g., o + U+0303 -> oñ).
     out = re.sub(r"([āīūaeiouAEIOU])\u0303", r"\1ñ", out)
 
+    # Combining double tilde (U+0360) from Wiktionary Urdu nasalised diphthongs:
+    # e.g., bha͠ucāl -> bhauñcāl, m͠ai -> maiñ, h͠ai -> haiñ.
+    out = re.sub(r"([āīūaeiouAEIOU])\u0360([āīūaeiouAEIOU])", r"\1\2ñ", out)
+    out = re.sub(
+        r"([bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])\u0360([āīūaeiouAEIOU]{1,2})",
+        r"\1\2ñ",
+        out,
+    )
+    out = out.replace("\u0360", "")
+
     out = _SH_DIAC_RE.sub("sh", out)
     out = _SH_DIAC_UPPER_RE.sub("Sh", out)
     out = _X_RE.sub("ḳh", out)
@@ -127,7 +137,7 @@ def canonicalize_roman_line(line: str, *, source: str | None = None) -> str:
 def has_non_canonical_roman(text: str) -> list[str]:
     """Return list of non-canonical Roman marker chars present in `text`."""
     flags: list[str] = []
-    for ch in ("ś", "š", "x", "ġ", "õ", "ã", "ũ", "ẽ", "ĩ", "ḥ", "ṅ"):
+    for ch in ("ś", "š", "x", "ġ", "õ", "ã", "ũ", "ẽ", "ĩ", "ḥ", "ṅ", "\u0360"):
         if ch in text:
             if ch == "ġ" and not _GH_BARE_RE.search(text):
                 continue

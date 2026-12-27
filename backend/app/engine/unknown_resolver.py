@@ -6,15 +6,29 @@ NEVER auto-promoted into trusted L1/L2 lexical entries.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import UTC, datetime
 from typing import Any
 
-from app.linguistics.lexical_store import LexicalStore
+from app.linguistics.lexical_store import (
+    L3_CACHE_SCHEMA_VERSION,
+    L3_NORMALISATION_VERSION,
+    LexicalStore,
+)
 from app.linguistics.vocalisation_validator import validate_vocalised_token
 from app.providers.sarvam import SarvamClient, SarvamProviderError
 from app.schemas.ir import SourceToken
+
+L3_PROMPT_VERSION = "l3_prompt_v2"
+
+
+def compute_context_fingerprint(context_text: str) -> str:
+    """Return non-reversible SHA-256 fingerprint (avoids storing raw private verses)."""
+    normalised = " ".join(context_text.split())
+    return hashlib.sha256(normalised.encode("utf-8")).hexdigest()[:32]
+
 
 _PERSO_ARABIC_RE = re.compile(
     r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]"
@@ -68,8 +82,11 @@ def resolve_unknown_tokens(
     model_id: str,
     max_unknowns: int = 8,
     experiment_id: str = "m5_l3_unknowns",
+    use_cache: bool = True,
+    prompt_version: str = L3_PROMPT_VERSION,
+    normalisation_version: str = L3_NORMALISATION_VERSION,
 ) -> tuple[dict[str, dict[str, str]], dict[str, Any]]:
-    """Resolve up to `max_unknowns` OOV tokens with strict skeleton & script validation."""
+    """Resolve up to `max_unknowns` OOV tokens with context-safe caching & strict validation."""
     resolved: dict[str, dict[str, str]] = {}
     meta: dict[str, Any] = {
         "warnings": [],
@@ -78,23 +95,38 @@ def resolve_unknown_tokens(
         "estimated_cost_inr": 0.0,
         "latency_ms": 0.0,
         "cache_hits": 0,
+        "decision_cache_hits": 0,
+        "cache_misses": 0,
+        "cache_disabled": not use_cache,
+        "legacy_isolated_count": store.count_legacy_l3_cache(),
     }
     if not unknown_tokens:
         return resolved, meta
 
+    ctx_fp = compute_context_fingerprint(context_text)
     need_api: list[SourceToken] = []
     for tok in unknown_tokens[:max_unknowns]:
-        cached = store.get_l3_cache(tok.raw_surface)
-        if cached and cached.get("validation_status") == "valid":
-            resolved[tok.token_id] = {
-                "v": str(cached["vocalised_urdu"]),
-                "r": str(cached["roman"] or ""),
-                "d": str(cached["devanagari"] or ""),
-                "source": "l3_cache",
-            }
-            meta["cache_hits"] += 1
-        else:
-            need_api.append(tok)
+        if use_cache:
+            cached = store.get_l3_decision(
+                context_fingerprint=ctx_fp,
+                token_position=tok.span.start,
+                surface=tok.raw_surface,
+                model_id=model_id,
+                prompt_version=prompt_version,
+                normalisation_version=normalisation_version,
+            )
+            if cached and cached.get("selected_vocalised_urdu"):
+                resolved[tok.token_id] = {
+                    "v": str(cached["selected_vocalised_urdu"]),
+                    "r": str(cached["selected_roman"] or ""),
+                    "d": str(cached["selected_devanagari"] or ""),
+                    "source": "l3_decision_cache",
+                }
+                meta["cache_hits"] += 1
+                meta["decision_cache_hits"] += 1
+                continue
+        meta["cache_misses"] += 1
+        need_api.append(tok)
 
     if len(unknown_tokens) > max_unknowns:
         meta["warnings"].append(f"l3_capped_at_{max_unknowns}_tokens")
@@ -162,7 +194,7 @@ def resolve_unknown_tokens(
         ):
             meta["warnings"].append(f"l3_script_contamination:{tok.token_id}")
             continue
-        store.put_l3_cache(
+        store.put_l3_candidate(
             surface=tok.raw_surface,
             vocalised_urdu=voc,
             phonemic_reading=voc,
@@ -171,6 +203,20 @@ def resolve_unknown_tokens(
             model_id=resp.model,
             validation_status="valid",
             created_at=now_iso,
+            normalisation_version=normalisation_version,
+            schema_version=L3_CACHE_SCHEMA_VERSION,
+        )
+        store.put_l3_decision(
+            context_fingerprint=ctx_fp,
+            token_position=tok.span.start,
+            surface=tok.raw_surface,
+            model_id=model_id,
+            prompt_version=prompt_version,
+            selected_vocalised_urdu=voc,
+            selected_devanagari=dev,
+            selected_roman=rom,
+            created_at=now_iso,
+            normalisation_version=normalisation_version,
         )
         resolved[tok.token_id] = {"v": voc, "r": rom, "d": dev, "source": f"l3:{resp.model}"}
 

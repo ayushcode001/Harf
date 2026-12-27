@@ -81,7 +81,50 @@ CREATE TABLE IF NOT EXISTS l3_fallback_cache (
     validation_status TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS l3_candidate_cache (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lookup_key TEXT NOT NULL,
+    surface_form TEXT NOT NULL,
+    vocalised_urdu TEXT NOT NULL,
+    phonemic_reading TEXT NOT NULL,
+    devanagari TEXT,
+    roman TEXT,
+    model_id TEXT NOT NULL,
+    normalisation_version TEXT NOT NULL DEFAULT 'harf_norm_v1',
+    schema_version TEXT NOT NULL DEFAULT 'v2',
+    validation_status TEXT NOT NULL,
+    review_status TEXT NOT NULL DEFAULT 'unreviewed',
+    created_at TEXT NOT NULL,
+    UNIQUE(lookup_key, vocalised_urdu, roman, devanagari, normalisation_version, schema_version)
+);
+CREATE INDEX IF NOT EXISTS idx_l3_cand_lookup ON l3_candidate_cache(lookup_key);
+
+CREATE TABLE IF NOT EXISTS l3_decision_cache (
+    context_fingerprint TEXT NOT NULL,
+    token_position INTEGER NOT NULL,
+    lookup_key TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    normalisation_version TEXT NOT NULL,
+    selected_vocalised_urdu TEXT NOT NULL,
+    selected_devanagari TEXT,
+    selected_roman TEXT,
+    review_status TEXT NOT NULL DEFAULT 'unreviewed',
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (
+        context_fingerprint,
+        token_position,
+        lookup_key,
+        model_id,
+        prompt_version,
+        normalisation_version
+    )
+);
 """
+
+L3_CACHE_SCHEMA_VERSION = "v2"
+L3_NORMALISATION_VERSION = "harf_norm_v1"
 
 
 class StoredReading(BaseModel):
@@ -381,7 +424,23 @@ class LexicalStore:
         return row is not None
 
     def get_l3_cache(self, surface: str) -> dict[str, Any] | None:
+        """Backward-compatible L3 reader checking v2 candidates first, then legacy table.
+
+        NOTE: `unknown_resolver.py` uses `get_l3_decision()` / `get_l3_candidates()`
+        strictly and never silently reuses legacy surface-only rows.
+        """
         lkey = normalise_lookup_key(surface)
+        v2 = self._conn.execute(
+            """
+            SELECT * FROM l3_candidate_cache
+            WHERE lookup_key = ? AND validation_status = 'valid'
+              AND review_status != 'legacy_unverified'
+            ORDER BY id DESC LIMIT 1
+            """,
+            (lkey,),
+        ).fetchone()
+        if v2:
+            return dict(v2)
         row = self._conn.execute(
             "SELECT * FROM l3_fallback_cache WHERE lookup_key = ?", (lkey,)
         ).fetchone()
@@ -399,6 +458,7 @@ class LexicalStore:
         validation_status: str,
         created_at: str,
     ) -> None:
+        """Legacy surface-only L3 cache writer (deprecated; use `put_l3_candidate`)."""
         lkey = normalise_lookup_key(surface)
         self._conn.execute(
             """
@@ -420,6 +480,180 @@ class LexicalStore:
             ),
         )
         self._conn.commit()
+
+    def count_legacy_l3_cache(self) -> int:
+        row = self._conn.execute("SELECT COUNT(*) FROM l3_fallback_cache").fetchone()
+        return int(row[0])
+
+    def put_l3_candidate(
+        self,
+        *,
+        surface: str,
+        vocalised_urdu: str,
+        phonemic_reading: str,
+        devanagari: str | None,
+        roman: str | None,
+        model_id: str,
+        validation_status: str,
+        created_at: str,
+        normalisation_version: str = L3_NORMALISATION_VERSION,
+        schema_version: str = L3_CACHE_SCHEMA_VERSION,
+        review_status: str = "unreviewed",
+    ) -> None:
+        """Store a candidate reading without overwriting distinct valid alternatives."""
+        lkey = normalise_lookup_key(surface)
+        self._conn.execute(
+            """
+            INSERT OR IGNORE INTO l3_candidate_cache(
+                lookup_key, surface_form, vocalised_urdu, phonemic_reading,
+                devanagari, roman, model_id, normalisation_version, schema_version,
+                validation_status, review_status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                lkey,
+                surface,
+                vocalised_urdu,
+                phonemic_reading,
+                devanagari,
+                roman,
+                model_id,
+                normalisation_version,
+                schema_version,
+                validation_status,
+                review_status,
+                created_at,
+            ),
+        )
+        self._conn.commit()
+
+    def get_l3_candidates(
+        self,
+        surface: str,
+        *,
+        normalisation_version: str = L3_NORMALISATION_VERSION,
+        schema_version: str = L3_CACHE_SCHEMA_VERSION,
+        include_legacy_unverified: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Retrieve all stored candidate readings matching the active schema/norm versions."""
+        lkey = normalise_lookup_key(surface)
+        clause = "" if include_legacy_unverified else "AND review_status != 'legacy_unverified'"
+        rows = self._conn.execute(
+            f"""
+            SELECT * FROM l3_candidate_cache
+            WHERE lookup_key = ?
+              AND normalisation_version = ?
+              AND schema_version = ?
+              AND validation_status = 'valid'
+              {clause}
+            ORDER BY id ASC
+            """,
+            (lkey, normalisation_version, schema_version),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def put_l3_decision(
+        self,
+        *,
+        context_fingerprint: str,
+        token_position: int,
+        surface: str,
+        model_id: str,
+        prompt_version: str,
+        selected_vocalised_urdu: str,
+        selected_devanagari: str | None,
+        selected_roman: str | None,
+        created_at: str,
+        normalisation_version: str = L3_NORMALISATION_VERSION,
+        review_status: str = "unreviewed",
+    ) -> None:
+        """Persist a context-scoped reading decision keyed by SHA-256 context fingerprint."""
+        lkey = normalise_lookup_key(surface)
+        self._conn.execute(
+            """
+            INSERT OR REPLACE INTO l3_decision_cache(
+                context_fingerprint, token_position, lookup_key, model_id, prompt_version,
+                normalisation_version, selected_vocalised_urdu, selected_devanagari,
+                selected_roman, review_status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                context_fingerprint,
+                token_position,
+                lkey,
+                model_id,
+                prompt_version,
+                normalisation_version,
+                selected_vocalised_urdu,
+                selected_devanagari,
+                selected_roman,
+                review_status,
+                created_at,
+            ),
+        )
+        self._conn.commit()
+
+    def get_l3_decision(
+        self,
+        *,
+        context_fingerprint: str,
+        token_position: int,
+        surface: str,
+        model_id: str,
+        prompt_version: str,
+        normalisation_version: str = L3_NORMALISATION_VERSION,
+    ) -> dict[str, Any] | None:
+        """Look up a previously cached decision for an exact context fingerprint & token slot."""
+        lkey = normalise_lookup_key(surface)
+        row = self._conn.execute(
+            """
+            SELECT * FROM l3_decision_cache
+            WHERE context_fingerprint = ?
+              AND token_position = ?
+              AND lookup_key = ?
+              AND model_id = ?
+              AND prompt_version = ?
+              AND normalisation_version = ?
+            """,
+            (
+                context_fingerprint,
+                token_position,
+                lkey,
+                model_id,
+                prompt_version,
+                normalisation_version,
+            ),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def migrate_legacy_l3_to_candidates(self) -> int:
+        """Non-destructively copy legacy surface-only rows as `legacy_unverified` candidates."""
+        legacy_rows = self._conn.execute("SELECT * FROM l3_fallback_cache").fetchall()
+        migrated = 0
+        for row in legacy_rows:
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO l3_candidate_cache(
+                    lookup_key, surface_form, vocalised_urdu, phonemic_reading,
+                    devanagari, roman, model_id, normalisation_version, schema_version,
+                    validation_status, review_status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'legacy_v0', 'v1', ?, 'legacy_unverified', ?)
+                """,
+                (
+                    row["lookup_key"],
+                    row["surface_form"],
+                    row["vocalised_urdu"],
+                    row["phonemic_reading"],
+                    row["devanagari"],
+                    row["roman"],
+                    row["model_id"],
+                    row["validation_status"],
+                    row["created_at"],
+                ),
+            )
+            migrated += int(cur.rowcount or 0)
+        self._conn.commit()
+        return migrated
 
     def measure_coverage(
         self,
