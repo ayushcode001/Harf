@@ -2,11 +2,24 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6-D1 — Three-Script Corpus Audit & Linguistic Resource Discovery (**complete offline; `₹0.00` spend; local commit pending; zero push**)
+- **Current milestone**: M9.6-D2 — Linguistic Memory Prototype Integration & Retrieval Evaluation (**complete offline; `₹0.00` spend; local commit pending; zero push**)
 - **Last updated**: 2026-12-27 (IST)
-- **Next recommended milestone**: Owner review of `00_prioritised_review_queue_100.tsv` → single blind evaluation on reserved `scan_04.png` (only upon explicit owner authorisation) or gated dynamic few-shot retrieval experiment
+- **Next recommended milestone**: Owner review of `Harf71.xlsx` + `discovery_review_queue.tsv` (`104` rows) & filling Tier B missing Devanagari (`کھلا`) → accuracy ablation before any production retrieval or single blind `scan_04.png` eval
 
-## Completed (M9.6-D1 — local commit pending, `₹0.00` spend)
+## Completed (M9.6-D2 — local commit pending, `₹0.00` spend)
+- **Prototype audit & reproduction** (`scripts/harf_memory/harf_memory.py`, `test_memory.py` `10/10` pass):
+  - Audited zero-network, safe exclusive write under `data/private/`, fail-closed `api_permitted is False`; flagged default filename mismatch (`Harf_AI_Review.xlsx` vs actual **`data/private/Harf71.xlsx`**, SHA-256 `29FCB71A...A8804`), lack of duplicate-cluster exclusion, exact-head bottleneck, `key()` diacritic stripping, and `Pending`-allowed offline guard.
+  - Exact bit-for-bit reproduction into gitignored `data/private/harf_memory_v1/`: `23` lexical forms, `24` readings, `20` word examples (`20/20` contrast hits), `22` boundary examples (`0/22` contrast hits), `6` excluded (`2` Word gaps, `4` Pronunciation), `22` labels needing ≥ 2 poems. All `71/71` workbook rows remain `Pending` / `API allowed: False`.
+- **Production candidate coverage (read-only `L1`/`L2`, no `l3_fallback_cache`)**:
+  - `16/20` pronunciation examples (`تو`, `میں`, `کیا`, `ہوا`) exist exact in both scripts (selection errors, not missing entries).
+  - **`4/20` (`کھلا`) exist in `L2 Tier B` Roman (`khilā`/`khulā`) with empty `devanagari` (`""`)!**
+  - `23/23` provisional gap forms (`24/24` readings) are genuinely absent from `L1`/`L2`.
+- **Grammatical similarity retrieval** (`evaluation/grammatical_retrieval.py`, strict poem/cluster/bank exclusion, `0` leaks):
+  - `exact_head`: `0/22` contrast hits; `gram_no_lex`: `22/22` (`pos_left=71.6%`, `etym_left=45.5%`); **`gram_full`** (+ read-only POS/etymology): **`22/22` (`4.0` distinct heads/poems, `exp=100%`, `end=100%`, `pos_left=81.8%`, `etym_left=72.7%`, `0` leaks)**. *(Coverage ≠ linguistic accuracy.)*
+- **Bank-only discovery & queue** (`scripts/analyze_m9_6_d2.py`): `341` positive Izāfat, `495` hard-negative Izāfat, `ہوا`/`میں`/`کیا`/`تو`/`اسے`/`گر` have 2 labels (`کھلے`: 1 label, `کھلا`: 0 left) → `discovery_review_queue.tsv` (`104` rows, all `Pending` / `false` / `true`).
+- **Tests & docs**: `test_grammatical_retrieval.py` (`7` synthetic tests) → Ruff clean, **`174 passed, 1 deselected`**; docs `docs/m9_6_d2_memory_integration.md`, `docs/m9_6_d2_retrieval_experiments.md`, `D041`–`D042`.
+
+## Completed (M9.6-D1 — local commit `da0ebcc`, `₹0.00` spend)
 - **Monotonic 3-script DP aligner** (`evaluation/corpus_alignment.py`, evaluation-only, zero LLM calls, zero `zip()`): `1:1`, `1:2`, `2:1`, `atf_fold`, `skip_src`/`skip_tgt`, explicit abstention statuses.
 - **Offline corpus audit** (`scripts/audit_rekhta_corpus.py`, read-only SQLite URI `?mode=ro`, `l3_fallback_cache` never queried, zero source modifications) over gitignored `data/private/rekhta_review/`:
   - **Structure**: `144` ghazals · `883` couplets · `1,766` aligned lines (`138` Irfan Siddiqi, `5` Shakeb Jalali w/ blank raw `poet_slug` defect flagged, `1` Ahmad Mushtaq); `0` missing/empty/contaminated/bad-URL/ordering/bundle issues; `1` exact dup poem + `2` near-dup pairs (`3` clusters merged in planning split); `1,766/1,766` remain `pending` / `api_permitted: False` / `unassigned`.
