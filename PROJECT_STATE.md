@@ -2,11 +2,22 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6 — Boundary Reliability, Evaluation Correctness & Pre-Holdout Freeze (**complete; Checkpoint 2 release prep complete; publishing to `origin/main`**)
-- **Last updated**: 2026-12-26 (IST)
-- **Next recommended milestone**: Single blind evaluation on reserved `scan_04.png` (only upon explicit owner authorisation) → demo, video & final submission
+- **Current milestone**: M9.6-D1 — Three-Script Corpus Audit & Linguistic Resource Discovery (**complete offline; `₹0.00` spend; local commit pending; zero push**)
+- **Last updated**: 2026-12-27 (IST)
+- **Next recommended milestone**: Owner review of `00_prioritised_review_queue_100.tsv` → single blind evaluation on reserved `scan_04.png` (only upon explicit owner authorisation) or gated dynamic few-shot retrieval experiment
 
-## Completed (Checkpoint 2 Release Prep — `c561767`, `bfaf67b`)
+## Completed (M9.6-D1 — local commit pending, `₹0.00` spend)
+- **Monotonic 3-script DP aligner** (`evaluation/corpus_alignment.py`, evaluation-only, zero LLM calls, zero `zip()`): `1:1`, `1:2`, `2:1`, `atf_fold`, `skip_src`/`skip_tgt`, explicit abstention statuses.
+- **Offline corpus audit** (`scripts/audit_rekhta_corpus.py`, read-only SQLite URI `?mode=ro`, `l3_fallback_cache` never queried, zero source modifications) over gitignored `data/private/rekhta_review/`:
+  - **Structure**: `144` ghazals · `883` couplets · `1,766` aligned lines (`138` Irfan Siddiqi, `5` Shakeb Jalali w/ blank raw `poet_slug` defect flagged, `1` Ahmad Mushtaq); `0` missing/empty/contaminated/bad-URL/ordering/bundle issues; `1` exact dup poem + `2` near-dup pairs (`3` clusters merged in planning split); `1,766/1,766` remain `pending` / `api_permitted: False` / `unassigned`.
+  - **Lexical coverage**: `15,302` Urdu tokens (`2,658` unique norm); L1 `34.96%`, Tier A `73.73%`, Tier B-only `6.22%`, combined **`79.95%`**, morph-reachable **`84.09%`** (`2,434` unk / `1,021` unique; top-250 unk theoretical ceiling `90.00%` / `94.14%` w/ morph).
+  - **Alignment**: **`1,729/1,766 (97.90%)`** `structurally_aligned`, `15,298/15,302 (99.97%)` source tokens aligned both scripts, `28` `manual_review_required`, `7` `partial_alignment`, `2` `ambiguous_alignment`, `0` `failed_alignment`, `8` cross-script connector disagreement lines.
+  - **Connectors & conventions**: `-e-`/`-ए-` `543/543`, `-o-`/`-ओ-` `84/84`, compounds `245/241`, explicit silent-he Izāfat `59/59`; reference Roman uses `T` (`242`)/`D` (`70`) and mixed `ā`/`aa` (`4,130`/`838`).
+  - **Review artifacts**: All 9 UTF-8-BOM Excel TSV sheets under gitignored `data/private/rekhta_analysis/review/` (`00_prioritised_review_queue_100.tsv` + `01`–`08`, all `pending` / `false`).
+- **Tests**: `evaluation/tests/test_corpus_alignment.py` (20 synthetic tests, zero private excerpts) → Ruff clean, **`167 passed, 1 deselected`**.
+- **Docs created**: `docs/rekhta_corpus_audit.md`, `docs/rekhta_alignment_feasibility.md`, `docs/linguistic_memory_feasibility.md` (aggregate stats only, zero private verses). **`scan_04.png` completely untouched.**
+
+## Completed (Checkpoint 2 Release Prep — `c561767`, `bfaf67b`, pushed `db9fe0e`)
 - Public-safe high-res Nastaliq demo input generated from `dev_sher.json` (`demo_assets/harf_demo_dev_sher.png`, `1280×720`, zero expected transliterations).
 - Removed raw model identifiers from all user-facing frontend components (`ReadingView.tsx`, `UrduInput.tsx`, `PageWorkspace.tsx`): displays `AI Hybrid · Powered by Sarvam Token Factory`, `Offline · Local processing`, `AI Hybrid · Partial result`, and clean Sarvam AI disclosure while preserving accurate technical attribution in backend & `README.md`.
 - Updated `README.md` with Text Mode, Page Mode, Sarvam integrations, M9.6 human-reviewed development results, setup/env variable names, and limitations.
