@@ -2,11 +2,11 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (**complete offline; `₹0.00` spend; local commit pending; zero push**)
-- **Last updated**: 2026-12-27 (IST)
-- **Next recommended milestone**: Owner decides whether to swap `LEXICON_DB_PATH` to `local_cache/lexicon_m9_6_2.sqlite3` & enable `ENABLE_MORPH_CANDIDATES=true`, review `discovery_review_queue_v2.tsv` (`100` rows), or authorise single blind `scan_04.png` eval
+- **Current milestone**: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (**complete offline; Checkpoint 3 GitHub synchronisation; `₹0.00` spend**)
+- **Last updated**: 2026-12-28 (IST)
+- **Exact resume point**: Swap `LEXICON_DB_PATH` to `local_cache/lexicon_m9_6_2.sqlite3` (after stopping dev backend) and run owner-authorised live/held-out check comparing `enable_morph_candidates=false` vs `true`, review `discovery_review_queue_v2.tsv` (`100` rows), or authorise single blind `scan_04.png` evaluation
 
-## Completed (M9.6.2 — local commit pending, `₹0.00` spend)
+## Completed (M9.6.2 — local commit `3c83c02`, `₹0.00` spend)
 - **Production defects repaired** (zero private verses hardcoded, original `local_cache/lexicon.sqlite3` untouched for rollback):
   - **Roman `U+0360` normalisation** (`roman_normalizer.py`, `import_lexicon.py`): maps `m͠ai`→`maiñ`, `h͠ai`→`haiñ`, `bha͠ucāl*`→`bhauñchāl*`.
   - **Tier C quarantine in replacement DB** (`scripts/import_lexicon.py --out-db local_cache/lexicon_m9_6_2.sqlite3`): `67` quarantined (`43` `character`, `21` `leading_hyphen_suffix`, `1` `symbol`, `1` digit `۰`, `1` `کیا`→`kaun`); **all `125` real Urdu number words preserved!** Total: `13,871` (`120` `L1` + `8,447` `L2:A` + `5,237` `L2:B` + `67` `L2:C`).

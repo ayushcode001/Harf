@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (complete offline).**
-Checkpoint 2 release candidate was frozen at `2933cec` (**Text Mode + Page Mode**); M9.6.2 adds verified offline lexical, renderer, morphology (flagged), and context-safe v2 cache repairs (`₹0.00` spend). Reserved blind page evaluation (`scan_04.png`) has **not** been executed yet.
+**Current milestone: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (Checkpoint 3 complete offline).**
+Includes all milestones through **M9.6-D1** (offline 3-script corpus audit & monotonic DP alignment), **M9.6-D2** (linguistic memory prototype integration & grammatical similarity retrieval), **M9.6-D3** (read-only `13,824`-row lexicon integrity audit, candidate oracle recall & `l3_fallback_cache` audit), and **M9.6.2** (lexical `Tier C` quarantine in isolated replacement DB, `U+0360` Roman normalisation, `ئی` single-vowel & native `-nā`/`-nī`/`-ne` halant renderer fixes, feature-flagged lemma-backed morphology, and context-safe v2 L3 caches — **`₹0.00` additional spend**). Reserved blind page evaluation (`scan_04.png`) has **not** been executed yet.
 
 ## Architecture Overview
 
@@ -116,7 +116,7 @@ Harf/
 ├── frontend/              # Minimal React 19 + TypeScript + Vite + Tailwind v4 shell (UI in M7)
 ├── data/
 │   ├── fixtures/          # UTF-8 development reference sher (never held-out!)
-│   └── lexicon/           # Curated L1 seed lexicon (82 entries + 8 compound pairs)
+│   └── lexicon/           # Curated L1 seed lexicon (120 readings + 8 compound pairs)
 ├── evaluation/            # HarfBench v1.0 schemas, adapters, 4-layer metrics, CLI, dev probes
 ├── docs/                  # Specs, research suite, M4–M6 results, error analysis, budget, decisions
 ├── scripts/               # Sarvam smoke test, lexicon importer, M4–M6 experiment runners
@@ -212,5 +212,5 @@ Requires `SARVAM_API_KEY` in `.env` or shell environment. Sends one bounded requ
 ## Documentation
 
 - **Core Specs**: [Problem Statement](docs/problem_statement.md) · [Architecture](docs/architecture.md) · [Linguistic Specification](docs/linguistic_specification.md) · [Harf Transliteration Standard v1.0 (Provisional)](docs/harf_transliteration_standard.md)
-- **Research & Results**: [M1 Research Suite](docs/research/README.md) · [M4 Baseline Results](docs/m4_baseline_results.md) · [M5 Hybrid Results](docs/m5_hybrid_results.md) · [M6 Boundary Results](docs/m6_boundary_results.md) · [M6 Error Analysis](docs/m6_error_analysis.md) · [M7 Design System](docs/m7_design_system.md) · [M8 Izāfat Results](docs/m8_izafat_results.md) · [M9 OCR Results](docs/m9_ocr_results.md) · [M9.5 Quality Baseline](docs/m9_5_quality_baseline.md) · [M9.5 Results](docs/m9_5_results.md) · [M9.6 Reliability Results](docs/m9_6_reliability_results.md) · [Reserved-Page Protocol](docs/reserved_page_protocol.md)
+- **Research & Results**: [M1 Research Suite](docs/research/README.md) · [M4 Baseline Results](docs/m4_baseline_results.md) · [M5 Hybrid Results](docs/m5_hybrid_results.md) · [M6 Boundary Results](docs/m6_boundary_results.md) · [M6 Error Analysis](docs/m6_error_analysis.md) · [M7 Design System](docs/m7_design_system.md) · [M8 Izāfat Results](docs/m8_izafat_results.md) · [M9 OCR Results](docs/m9_ocr_results.md) · [M9.5 Quality Baseline](docs/m9_5_quality_baseline.md) · [M9.5 Results](docs/m9_5_results.md) · [M9.6 Reliability Results](docs/m9_6_reliability_results.md) · [Reserved-Page Protocol](docs/reserved_page_protocol.md) · [M9.6-D1 Corpus Audit](docs/rekhta_corpus_audit.md) · [M9.6-D1 Alignment Feasibility](docs/rekhta_alignment_feasibility.md) · [M9.6-D1 Memory Feasibility](docs/linguistic_memory_feasibility.md) · [M9.6-D2 Memory Integration](docs/m9_6_d2_memory_integration.md) · [M9.6-D2 Retrieval Experiments](docs/m9_6_d2_retrieval_experiments.md) · [M9.6-D3 Lexicon Integrity](docs/m9_6_d3_lexicon_integrity.md) · [M9.6-D3 Lexical Experiments](docs/m9_6_d3_lexical_experiments.md) · [M9.6-D3 Memory Refinement](docs/m9_6_d3_memory_refinement.md) · [M9.6-D3 Cache Audit](docs/m9_6_d3_cache_audit.md) · [M9.6.2 Production Repairs](docs/m9_6_2_production_repairs.md) · [M9.6.2 Cache Design](docs/m9_6_2_cache_design.md) · [M9.6.2 Before/After](docs/m9_6_2_before_after.md) · [M9.6.2 Error Analysis](docs/m9_6_2_error_analysis.md)
 - **Evaluation & Ops**: [HarfBench Spec](docs/harfbench_specification.md) · [Annotation Guidelines](docs/annotation_guidelines.md) · [Metrics Reference](docs/metrics_reference.md) · [Error Taxonomy](docs/error_taxonomy.md) · [Lexicon Integration](docs/lexicon_integration.md) · [API Budget](docs/budget.md) · [Decision Log](docs/decision_log.md) · [Roadmap](docs/roadmap.md) · [Hackathon Checklist](docs/hackathon_checklist.md)
