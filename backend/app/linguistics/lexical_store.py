@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -186,6 +187,7 @@ class LexicalStore:
 
     def __init__(self, db_path: Path | str = ":memory:") -> None:
         self._db_path = str(db_path)
+        self._lock = threading.RLock()
         if self._db_path != ":memory:":
             Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
@@ -502,30 +504,31 @@ class LexicalStore:
     ) -> None:
         """Store a candidate reading without overwriting distinct valid alternatives."""
         lkey = normalise_lookup_key(surface)
-        self._conn.execute(
-            """
-            INSERT OR IGNORE INTO l3_candidate_cache(
-                lookup_key, surface_form, vocalised_urdu, phonemic_reading,
-                devanagari, roman, model_id, normalisation_version, schema_version,
-                validation_status, review_status, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                lkey,
-                surface,
-                vocalised_urdu,
-                phonemic_reading,
-                devanagari,
-                roman,
-                model_id,
-                normalisation_version,
-                schema_version,
-                validation_status,
-                review_status,
-                created_at,
-            ),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT OR IGNORE INTO l3_candidate_cache(
+                    lookup_key, surface_form, vocalised_urdu, phonemic_reading,
+                    devanagari, roman, model_id, normalisation_version, schema_version,
+                    validation_status, review_status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    lkey,
+                    surface,
+                    vocalised_urdu,
+                    phonemic_reading,
+                    devanagari,
+                    roman,
+                    model_id,
+                    normalisation_version,
+                    schema_version,
+                    validation_status,
+                    review_status,
+                    created_at,
+                ),
+            )
+            self._conn.commit()
 
     def get_l3_candidates(
         self,
@@ -569,29 +572,30 @@ class LexicalStore:
     ) -> None:
         """Persist a context-scoped reading decision keyed by SHA-256 context fingerprint."""
         lkey = normalise_lookup_key(surface)
-        self._conn.execute(
-            """
-            INSERT OR REPLACE INTO l3_decision_cache(
-                context_fingerprint, token_position, lookup_key, model_id, prompt_version,
-                normalisation_version, selected_vocalised_urdu, selected_devanagari,
-                selected_roman, review_status, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                context_fingerprint,
-                token_position,
-                lkey,
-                model_id,
-                prompt_version,
-                normalisation_version,
-                selected_vocalised_urdu,
-                selected_devanagari,
-                selected_roman,
-                review_status,
-                created_at,
-            ),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT OR REPLACE INTO l3_decision_cache(
+                    context_fingerprint, token_position, lookup_key, model_id, prompt_version,
+                    normalisation_version, selected_vocalised_urdu, selected_devanagari,
+                    selected_roman, review_status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    context_fingerprint,
+                    token_position,
+                    lkey,
+                    model_id,
+                    prompt_version,
+                    normalisation_version,
+                    selected_vocalised_urdu,
+                    selected_devanagari,
+                    selected_roman,
+                    review_status,
+                    created_at,
+                ),
+            )
+            self._conn.commit()
 
     def get_l3_decision(
         self,
