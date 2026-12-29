@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M9.6.3 → M12 — Final Product Engineering & Release Prep (complete offline; `₹0.00` additional spend).**
-Includes all milestones through **M9.6.3** (shared couplet-preserving Text/Page orchestrator `poetry_orchestrator.py`, end-to-end `enable_morph_candidates` & `dedupe_canonical_roman` flag propagation, cross-line `l3_decision_cache` isolation & `use_cache=False` zero-read/zero-write fix), **M9.7** (IR-vs-reference evaluation test), **M10** (synthetic offline linguistic matrix), **M10.5** (literary reading UX polish & plain-language annotations), **M11** (clean-checkout verification), and **M12** (responsive browser QA). See [`docs/release_readiness.md`](docs/release_readiness.md) for the demo storyboard, voiceover script, and submission checklist. Reserved blind page evaluation (`scan_04.png`) has **not** been executed.
+**Current milestone: M10 — Model-First `A3` Production Integration & Low-Latency Reading Experience (complete offline; `legacy_hybrid` retained as committed default rollback).**
+Includes **M9.6.3** (shared couplet-preserving Text/Page orchestration, `enable_morph_candidates` & `dedupe_canonical_roman` flag propagation, cross-line `l3_decision_cache` isolation), **Model-First comparison (`6d31070`)** (`A3` beat `A0` and `A5` on 14 public-safe synthetic cases at `-61.9%` cost), and **M10** (`model_first_a3` configurable strategy, thread-safe context-aware LRU+TTL+singleflight cache, bounded concurrent `B0`–`B5` batching, progressive in-order SSE streaming via `POST /api/transliterate/stream`, honest `annotations_available=False` reading status, and Text/Page parity). Reserved blind page evaluation (`scan_04.png`) has **not** been executed. See [`docs/m10_a3_production_report.md`](docs/m10_a3_production_report.md) and [`docs/release_readiness.md`](docs/release_readiness.md).
 
 ## Architecture Overview
 
@@ -43,7 +43,7 @@ Deterministic dual-script renderers (Devanagari + Roman Urdu) + cross-script str
 
 ## Sarvam AI Integrations
 
-Verified against live Indus API calls (cumulative M0–M9.6 estimated spend: **₹11.837861 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
+Verified against live Indus API calls (cumulative M0–Model-First estimated spend: **₹13.279878 ex-GST** out of 1,100 credits; `max_retries=0`, explicit timeouts, server-side `SecretStr` credentials only):
 
 | Product | Endpoint / Model | Role in Harf | Verified Status |
 | --- | --- | --- | --- |
@@ -60,6 +60,26 @@ Verified against live Indus API calls (cumulative M0–M9.6 estimated spend: **�
 > **All scores reported below are exploratory development measurements** on permission-cleared development fixtures (`data/fixtures/dev_sher.json`, 16 original probes in `evaluation/experiments/dev_probes.json`, and 32 original boundary probes in `evaluation/experiments/m6_boundary_suite.json`).
 >
 > **Held-out human-verified benchmark count is currently `0` couplets.** A private 57-couplet reference pack remains strictly local, gitignored, never transmitted to external APIs, and unreviewed by a human annotator (`NEEDS_REVIEW: 43`, `UNREVIEWED: 14`). Do not interpret development scores as held-out generalization accuracy.
+
+### Model-First `A3` vs Frozen `A0` *(Exploratory Synthetic Dev Suite — NOT Held-Out)*
+
+Measured live on `deepseekv4.1-flash-1017` over `14` independently authored public-safe synthetic cases (`evaluation/experiments/model_first_regression_suite.json`; **`₹1.442017` ex-GST** total incl. initial `A0` run; full breakdown in [`docs/model_first_live_results.md`](docs/model_first_live_results.md)):
+
+| Metric | `A0` *(Frozen Hybrid)* | **`A3`** *(Expert Prompt + Ghazal Context)* | `A5` *(Open-Vocab Split Spans)* |
+| --- | ---: | ---: | ---: |
+| Exact both (`D & R`) | `0 / 14` (0.0%) | **`7 / 14` (50.0%)** | `3 / 14` (21.4%) |
+| Devanagari / Roman words | `80/120` / `80/120` | **`115/120` (95.8%) / `111/120` (92.5%)** | `66/120` / `64/120` |
+| Homograph key hits | `6 / 8` | **`8 / 8`** | `7 / 8` |
+| API calls / est. cost | `67` / `₹0.3940` | **`14` / `₹0.1502` (-61.9%)** | `16` / `₹0.4508` |
+
+*Note: Offline `B0`–`B5` latency figures in [`docs/m10_a3_production_report.md`](docs/m10_a3_production_report.md) are **simulated** (not live provider timings). Live `B5` latency benchmarking has not been run yet. Never extrapolate universal 100% accuracy from 14 synthetic cases.*
+
+## M10 Architecture Highlights
+
+- **Model-first contextual strategy (`model_first_a3`)**: Sends full `ghazal_context` + current batch `target_lines`, validates structure deterministically (zero naive word-count equality), retries failing batches once selectively, and returns truthful `annotations_available=False` (never fabricates token spans).
+- **Context-aware caching (`backend/app/engine/a3_cache.py`)**: Thread-safe LRU+TTL cache with **singleflight** coalescing keyed on SHA-256 of source lines, surrounding context, line boundaries, model, prompt, convention, params, and pipeline version. Never caches partial/malformed/error responses; `bypass_cache=True` skips reads & writes.
+- **Bounded parallel processing (`backend/app/engine/a3_production.py`)**: Supports `B0`–`B5` (default `B5`: `a3_batch_shers=2`, `a3_max_concurrency=2` semaphore via `asyncio.to_thread`) with singleton `SarvamClient` HTTP connection reuse.
+- **Progressive SSE rendering (`POST /api/transliterate/stream`)**: Emits ordered, validated shers progressively while later batches finish (`progress`, `sher`, `complete`, `error`), with abort/cancellation and stale-request protection in React (`useTransliteration.ts`).
 
 ### Key M6 Development Observations (`₹0.669678` ex-GST)
 
@@ -174,9 +194,27 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/transliterate" `
 
 Set `ALLOW_LIVE_INFERENCE=true` in `.env` (with `SARVAM_API_KEY`) to enable `mode: "hybrid"` or experimental `mode: "hybrid_prism"`. Set `ALLOW_DOCUMENT_OCR=true` to enable **Sarvam Document AI** in Page Mode (defaults to `false`).
 
+#### Activating `model_first_a3` & Instant Rollback
+
+Committed default remains `HYBRID_STRATEGY=legacy_hybrid` (frozen `A0`). To enable `A3` locally without code changes, add to gitignored `.env` and restart `uvicorn`:
+
+```text
+HYBRID_STRATEGY=model_first_a3
+A3_BATCH_STRATEGY=B5
+A3_BATCH_SHERS=2
+A3_MAX_CONCURRENCY=2
+A3_CACHE_ENABLED=true
+```
+
+To roll back instantaneously to frozen `A0`, set `HYBRID_STRATEGY=legacy_hybrid` (or remove the line) and restart `uvicorn`. Zero database or frontend migrations are required.
+
 Required environment variable names (keep values exclusively in local gitignored `.env`, never commit):
 - `SARVAM_API_KEY` — Server-side Sarvam API key (optional for Offline mode & unit tests)
 - `ALLOW_LIVE_INFERENCE` — Enables live `AI Hybrid` transliteration (`false` by default)
+- `HYBRID_STRATEGY` — `legacy_hybrid` (default rollback) or `model_first_a3`
+- `A3_BATCH_STRATEGY` — `B0`–`B5` batching strategy (default `B5`)
+- `A3_BATCH_SHERS` / `A3_MAX_CONCURRENCY` — Couplets per batch (`2`) and semaphore cap (`2`)
+- `A3_CACHE_ENABLED` — Enables context-aware LRU+TTL+singleflight cache (`true`)
 - `ALLOW_DOCUMENT_OCR` — Enables live Sarvam Document AI Parse OCR in Page Mode (`false` by default)
 
 ### Baseline CLI (M4) & Frontend Shell
