@@ -71,7 +71,7 @@ def _mock_provider(contents: list[str], *, fail_on: set[int] | None = None) -> M
             ),
         )
 
-    prov.chat_completion.side_effect = _side_effect
+    prov.complete_chat.side_effect = _side_effect
     return prov
 
 
@@ -121,7 +121,7 @@ def test_a1_a2_a3_dual_script_and_ghazal_context() -> None:
         assert res.roman == "maiñ ḳhāmosh hūñ"
         assert res.validation_issues == []
     # Confirm A3 actually passed wider ghazal_context in user prompt.
-    last_msgs = prov.chat_completion.call_args.kwargs["messages"]
+    last_msgs = prov.complete_chat.call_args.kwargs["messages"]
     assert "ghazal_context" in last_msgs[1]["content"]
     assert "اس محفل میں" in last_msgs[1]["content"]
 
@@ -215,7 +215,7 @@ def test_a5_a6_a7_targeted_verification_and_repair() -> None:
     # A7 includes permission-cleared contrastive examples.
     prov_a7 = _mock_provider([a5_json])
     res_a7 = run_model_first_experiment("سوز جگر", architecture=ArchitectureId.A7, provider=prov_a7)
-    sys_msg = prov_a7.chat_completion.call_args.kwargs["messages"][0]["content"]
+    sys_msg = prov_a7.complete_chat.call_args.kwargs["messages"][0]["content"]
     assert "سفر تنہا" in sys_msg
     assert res_a7.architecture == ArchitectureId.A7
 

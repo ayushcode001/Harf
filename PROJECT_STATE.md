@@ -2,9 +2,16 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: Model-First Architectural Course Correction (`A0`–`A7` experimental pathway **complete offline; lexical freeze active; `₹0.00` spend**)
+- **Current milestone**: Model-First Live Comparison Complete (`A3` decisively beat `A0` & `A5`; **`A0` still frozen in production**)
 - **Last updated**: 2026-12-29 (IST)
-- **Exact resume point**: Owner decision to authorise decisive `~₹1.30` ex-GST live comparison (`A0` vs `A3` vs `A5` on `deepseekv4.1-flash-1017`, 14 public-safe synthetic cases) — OR proceed directly to demo recording / submission on frozen `A0`
+- **Exact resume point**: Owner decision to wire `A3` + deterministic validators behind opt-in flag (and verify on `dev_sher.json` + one live check) or ship frozen `A0` for demo/submission
+
+## Completed (Model-First Live Decisive Run — `₹1.442017` ex-GST, zero private data)
+- `deepseekv4.1-flash-1017` over 14 public-safe synthetic cases (`docs/model_first_live_results.md`):
+  - **`A3`** *(expert prompt + full ghazal context, 0-shot dual-script)*: **`7/14` exact both**, **`115/120` Deva (`95.8%`)**, **`111/120` Rom (`92.5%`)**, **`8/8` homographs**, `0` validation/unresolved/cross-script errors, `14` calls, `17.38s`, **`₹0.1502` (-61.9% cheaper vs `A0`)**! Remaining diffs are editorial spelling (`जब़ीं`/`जबीं`, `वो`/`वह`, optional Roman dots).
+  - `A0` *(frozen hybrid)*: `0/14` exact both, `80/120` Deva, `80/120` Rom, `6/8` homographs, `67` calls, `26.30s`, `₹0.3940` (exposed dictionary leaks like `आ equivalent स मान` / `alif madda sīn mān`, `शकुन`, `चिली`, `जिन्न`/`jin`, `अस्सी ग़म`, `हो -गी`).
+  - `A5` *(open-vocab split spans + boundary codes)*: `3/14` exact both, `66/120` Deva, `64/120` Rom, `2` `duplicate_izafat_connector` errors (caught by deterministic validators), `₹0.4508` → rejected.
+- Cumulative M0–Model-First spend: **`₹13.279878` ex-GST** (1.2% of 1,100 credits).
 
 ## Completed (Model-First Experimental Pathway — offline, `₹0.00` spend, lexical freeze)
 - **Audited frozen `A0` failure chain** (line-verified, zero guesswork): single-candidate dict lock (`compact_selector.py:130`), 0-candidate-only L3 trigger (`hybrid_pipeline.py:567`), single-misra phrase selector input with hard-coded `use_paraphrase_instruction=False` and `COMPOUND` dropped on multi-boundary windows (`hybrid_pipeline.py:706–715`), mid-ghazal contrastive cap exhaustion (`max_document_contrastive_calls=24`), locked whitespace tokenisation (no `1:many`/`many:1` OCR repair), `cand[0]` fallback default, and **zero active few-shot retrieval**.

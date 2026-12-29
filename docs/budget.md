@@ -12,7 +12,7 @@ All category caps below are **ceilings**, not spending targets.
 | Optional OCR feasibility testing | 50 | 0.00 | Optional P2 |
 | Final demonstration | 50 | 0.00 | Demo & smoke verification |
 | Contingency | 200 | 0.00 | Reserve |
-| **Total** | **1,100** | **11.837861** (est. ex-GST) | **M9.5 ₹1.4059; M9.6 ₹0.8794 (cap ₹5.00)** |
+| **Total** | **1,100** | **13.279878** (est. ex-GST) | **M9.5 ₹1.4059; M9.6 ₹0.8794; MF A0/A3/A5 ₹1.4420** |
 
 ## Verified Pricing Reference (`docs.sarvam.ai`, checked 2026-12-25, ex-GST)
 
@@ -45,8 +45,9 @@ All category caps below are **ceilings**, not spending targets.
 | 2026-12-26 | `m9_6_b1_reliability_and_repeat` (16-couplet `B1` + 3-couplet repeat pass 2; zero gold sent) | sarvam | `deepseekv4.1-flash-1017` | — | — | 0.879398 | Unverified | `15/16` `hybrid_ok`, `0/0` invalid `r`/`b`, Izāfat `F1=0.9600`, `3/3` repeat |
 | 2026-12-27 | `m9_6_d1_d2_d3_offline_audits` (corpus audit, memory integration, lexicon integrity, experiments) | none (offline) | none | 0 | 0 | 0.000000 | 0.000000 | Offline only (`₹0.00` spend) |
 | 2026-12-27 | `m9_6_2_production_repairs_and_p0_p5` (lexical/renderer/morph/cache repairs, replacement DB, P0–P5 eval) | none (offline) | none | 0 | 0 | 0.000000 | 0.000000 | Offline only (`₹0.00` spend) |
+| 2026-12-29 | `model_first_decisive_a0_a3_a5` (14 synthetic cases; initial `A0` ₹0.447056 + saved `A0`/`A3`/`A5` ₹0.994961; zero private data) | sarvam | `deepseekv4.1-flash-1017` | — | — | 1.442017 | Unverified | **`A3` 7/14 both, 115/120 D, 8/8 hom, ₹0.1502 (-61.9% vs `A0`)** |
 
-*Cumulative M0–M9.6 estimated spend: **₹11.837861** ex-GST (M0: ₹0.015407; M1–M3: ₹0.00; M4: ₹0.712871; M5: ₹0.404352; M6: ₹0.669678; M7: ₹0.057782; M7.5: ₹0.378405; M8: ₹3.367324; M9: ₹3.946732; M9.5: ₹1.405912; M9.6: ₹0.879398 — 17.6% of ₹5.00 M9.6 ceiling; actual Indus billing not yet reconciled).*
+*Cumulative M0–Model-First estimated spend: **₹13.279878** ex-GST (M0–M9.6: ₹11.837861; Model-First A0/A3/A5: ₹1.442017; actual Indus billing not yet reconciled).*
 
 ## Accounting Schema Design
 

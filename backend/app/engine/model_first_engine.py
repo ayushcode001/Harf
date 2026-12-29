@@ -98,7 +98,7 @@ def _run_chat_call(
 ) -> tuple[dict[str, Any] | None, dict[str, Any], str | None]:
     t0 = time.perf_counter()
     try:
-        resp = provider.chat_completion(
+        resp = provider.complete_chat(
             model=model_id,
             messages=[
                 {"role": "system", "content": system_prompt},
