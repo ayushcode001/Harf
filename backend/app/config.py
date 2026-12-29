@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,6 +38,13 @@ class Settings(BaseSettings):
     hybrid_default_model: str = "deepseekv4.1-flash-1017"
     sarvam_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
     allow_live_inference: bool = False
+    hybrid_strategy: Literal["legacy_hybrid", "model_first_a3"] = "legacy_hybrid"
+    a3_batch_strategy: Literal["B0", "B1", "B2", "B3", "B4", "B5"] = "B5"
+    a3_batch_shers: int = Field(default=2, ge=1, le=20)
+    a3_max_concurrency: int = Field(default=2, ge=1, le=4)
+    a3_cache_enabled: bool = True
+    a3_cache_max_entries: int = Field(default=256, ge=1, le=2048)
+    a3_cache_ttl_seconds: int = Field(default=86_400, ge=60, le=604_800)
     enable_contrastive_boundary: bool = True
     max_contrastive_calls: int = Field(default=12, ge=0, le=32)
     enable_prism_boundary: bool = False

@@ -17,6 +17,7 @@ class HealthResponse(BaseModel):
     live_inference_enabled: bool = False
     default_model: str
     hybrid_model: str = "deepseekv4.1-flash-1017"
+    hybrid_strategy: Literal["legacy_hybrid", "model_first_a3"] = "legacy_hybrid"
     max_transliterate_chars: int = 2000
     max_transliterate_lines: int = 20
     doc_ai_ocr_enabled: bool = False

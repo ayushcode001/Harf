@@ -7,8 +7,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from app.api.transliterate import get_lexical_store, get_optional_provider
+from app.api.transliterate import get_a3_cache, get_lexical_store, get_optional_provider
 from app.config import PROJECT_ROOT, Settings, get_settings
+from app.engine.a3_cache import A3ResultCache
+from app.engine.a3_production import BatchStrategy, run_a3_document
 from app.engine.hybrid_pipeline import PipelineMode, run_hybrid_pipeline
 from app.engine.poetry_orchestrator import orchestrate_poetry_document, split_poetry_into_chunks
 from app.linguistics.lexical_store import LexicalStore
@@ -120,8 +122,9 @@ async def page_transliterate_endpoint(
     settings: Settings = Depends(get_settings),
     store: LexicalStore = Depends(get_lexical_store),
     provider: SarvamClient | None = Depends(get_optional_provider),
+    cache: A3ResultCache = Depends(get_a3_cache),
 ) -> PageTransliterateResponse:
-    """Transliterate an edited Urdu poetry page sequentially in bounded couplet-aware chunks."""
+    """Transliterate an edited Urdu poetry page sequentially or via Model-First A3."""
     if not payload.text.strip():
         raise HTTPException(status_code=422, detail="Page text must not be empty.")
 
@@ -132,6 +135,61 @@ async def page_transliterate_endpoint(
         raise HTTPException(
             status_code=503,
             detail="Live inference is disabled or unconfigured on this server. Use mode='offline'.",
+        )
+
+    if (
+        requested_mode is PipelineMode.HYBRID
+        and settings.hybrid_strategy == "model_first_a3"
+        and provider is not None
+    ):
+        a3_doc = await run_a3_document(
+            payload.text,
+            provider=provider,
+            model_id=settings.hybrid_default_model,
+            batch_strategy=BatchStrategy(settings.a3_batch_strategy),
+            batch_shers=settings.a3_batch_shers,
+            max_concurrency=settings.a3_max_concurrency,
+            cache=cache,
+            use_cache=settings.a3_cache_enabled,
+            experiment_id="api_page_a3",
+        )
+        chunk_rows = [
+            PageChunkResult(
+                chunk_index=u.unit_index,
+                start_line=u.line_indices[0] if u.line_indices else 0,
+                end_line=u.line_indices[-1] if u.line_indices else 0,
+                original="\n".join(u.urdu_lines),
+                devanagari="\n".join(u.deva_lines),
+                roman="\n".join(u.roman_lines),
+                status=u.status,
+                execution_status=(
+                    "hybrid_ok"
+                    if u.status == "complete"
+                    else ("hybrid_degraded" if u.status == "partial" else "hybrid_failed")
+                ),
+                warnings=u.warnings,
+                unresolved=[],
+                error=u.error,
+                latency_ms=u.latency_ms,
+                estimated_cost_inr=u.estimated_cost_inr,
+            )
+            for u in a3_doc.units
+        ]
+        succ = sum(1 for u in a3_doc.units if u.status != "failed")
+        fail = len(a3_doc.units) - succ
+        return PageTransliterateResponse(
+            original=a3_doc.original,
+            devanagari=a3_doc.devanagari,
+            roman=a3_doc.roman,
+            overall_status=a3_doc.status,  # type: ignore[arg-type]
+            mode_requested=payload.mode,
+            chunks=chunk_rows,
+            total_chunks=len(chunk_rows),
+            succeeded_chunks=succ,
+            failed_chunks=fail,
+            total_latency_ms=a3_doc.timings.total_ms,
+            total_estimated_cost_inr=a3_doc.estimated_cost_inr,
+            warnings=a3_doc.warnings,
         )
 
     max_lines = payload.chunk_max_lines or settings.page_chunk_max_lines
