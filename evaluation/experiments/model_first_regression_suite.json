@@ -1,0 +1,166 @@
+{
+  "suite_id": "model_first_regression_v1",
+  "description": "Independently authored public-safe synthetic Urdu regression examples covering homographs, morphological composition, OCR segmentation defects, and grammatical disambiguation. Never copy into prompts; never mix with held-out data.",
+  "license": "project-original-synthetic",
+  "cases": [
+    {
+      "id": "SYN-HOM-01",
+      "category": "homograph",
+      "subtype": "shikan_vs_shakun",
+      "ghazal_context": ["جبیں پہ وقت کے غم کی شکن ہے", "کہیں امید کا کوئی نشاں بھی"],
+      "urdu": "جبیں پہ وقت کے غم کی شکن ہے",
+      "expected_deva": "जब़ीं पे वक़्त के ग़म की शिकन है",
+      "expected_roman": "jabīñ pe vaqt ke ġham kī shikan hai",
+      "key_tokens": [{"urdu": "شکن", "deva": "शिकन", "roman": "shikan"}],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-HOM-02",
+      "category": "homograph",
+      "subtype": "main_vs_men",
+      "ghazal_context": ["میں خاموش ہوں اس محفل میں", "سبھی کی نظر ہے مجھ پر آج"],
+      "urdu": "میں خاموش ہوں اس محفل میں",
+      "expected_deva": "मैं ख़ामोश हूँ इस महफ़िल में",
+      "expected_roman": "maiñ ḳhāmosh hūñ is mahfil meñ",
+      "key_tokens": [
+        {"urdu": "میں", "deva": "मैं", "roman": "maiñ", "pos_idx": 0},
+        {"urdu": "میں", "deva": "में", "roman": "meñ", "pos_idx": 5}
+      ],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-HOM-03",
+      "category": "homograph",
+      "subtype": "hua_vs_hava",
+      "ghazal_context": ["ٹھنڈی ہوا چلی تو عجب حال ہوا", "چراغ بجھا اور اندھیرا بڑھا"],
+      "urdu": "ٹھنڈی ہوا چلی تو عجب حال ہوا",
+      "expected_deva": "ठंडी हवा चली तो अजब हाल हुआ",
+      "expected_roman": "ṭhaṇḍī havā chalī to ajab hāl huā",
+      "key_tokens": [
+        {"urdu": "ہوا", "deva": "हवा", "roman": "havā", "pos_idx": 1},
+        {"urdu": "ہوا", "deva": "हुआ", "roman": "huā", "pos_idx": 6}
+      ],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-HOM-04",
+      "category": "homograph",
+      "subtype": "jin_vs_jinn",
+      "ghazal_context": ["جن راہوں پر ہم چلے تھے کبھی", "وہاں اب کوئی سایہ نہیں ہے"],
+      "urdu": "جن راہوں پر ہم چلے تھے کبھی",
+      "expected_deva": "जिन राहों पर हम चले थे कभी",
+      "expected_roman": "jin rāhoñ par ham chale the kabhī",
+      "key_tokens": [{"urdu": "جن", "deva": "जिन", "roman": "jin"}],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-HOM-05",
+      "category": "homograph",
+      "subtype": "khule_vs_khile",
+      "ghazal_context": ["صبح کے ساتھ پھول کھلے باغ میں", "دروازے بھی گھر کے کھلے رہ گئے"],
+      "urdu": "صبح کے ساتھ پھول کھلے باغ میں\nدروازے بھی گھر کے کھلے رہ گئے",
+      "expected_deva": "सुब्ह के साथ फूल खिले बाग़ में\nदरवाज़े भी घर के खुले रह गए",
+      "expected_roman": "sub.h ke sāth phūl khile bāġh meñ\ndarvāze bhī ghar ke khule rah ga.e",
+      "key_tokens": [
+        {"urdu": "کھلے", "deva": "खिले", "roman": "khile"},
+        {"urdu": "کھلے", "deva": "खुले", "roman": "khule"}
+      ],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-MORPH-01",
+      "category": "morphology",
+      "subtype": "spaced_and_joined_future",
+      "ghazal_context": ["کل ملاقات ہو گی یا نہیں ہوگی", "یہ بات مجھے یاد رہے گی"],
+      "urdu": "کل ملاقات ہو گی یا نہیں ہوگی",
+      "expected_deva": "कल मुलाक़ात होगी या नहीं होगी",
+      "expected_roman": "kal mulāqāt hogī yā nahīñ hogī",
+      "forbidden_patterns": ["-गी", "-gi", "-ग़ी"],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-MORPH-02",
+      "category": "morphology",
+      "subtype": "future_inflections",
+      "ghazal_context": ["وہ وعدہ پورا کرے گا ضرور", "ہم بھی کل واپس آئیں گے", "میں سچ ہی کہوں گا"],
+      "urdu": "وہ وعدہ پورا کرے گا ضرور\nہم بھی کل واپس آئیں گے\nمیں سچ ہی کہوں گا",
+      "expected_deva": "वह वादा पूरा करेगा ज़रूर\nहम भी कल वापस आएँगे\nमैं सच ही कहूँगा",
+      "expected_roman": "voh va.da pūrā karegā zarūr\nham bhī kal vāpas ā.eñge\nmaiñ sach hī kahūñgā",
+      "forbidden_patterns": ["-गा", "-गे", "-gā", "-ge"],
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-OCR-01",
+      "category": "ocr_segmentation",
+      "subtype": "merged_words",
+      "urdu": "شامِغم میں چپ رہے",
+      "expected_ocr_corr": "شامِ غم میں چپ رہے",
+      "expected_deva": "शाम-ए-ग़म में चुप रहे",
+      "expected_roman": "shām-e-ġham meñ chup rahe",
+      "izafat_pairs": [["شامِ", "غم"]]
+    },
+    {
+      "id": "SYN-OCR-02",
+      "category": "ocr_segmentation",
+      "subtype": "split_suffix",
+      "urdu": "آ س مان کا رنگ نیلا ہے",
+      "expected_ocr_corr": "آسمان کا رنگ نیلا ہے",
+      "expected_deva": "आसमान का रंग नीला है",
+      "expected_roman": "āsmān kā rañg nīlā hai",
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-OCR-03",
+      "category": "ocr_segmentation",
+      "subtype": "fragment_header",
+      "urdu": "صفحہ ۳",
+      "is_fragment": true,
+      "expected_deva": "सफ़्हा ३",
+      "expected_roman": "saf.ha 3",
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-GRAM-01",
+      "category": "grammar",
+      "subtype": "implicit_izafat_vs_space",
+      "urdu": "چشمِ نم کی داستان سنو\nچشم نم ہے مگر دل مطمئن ہے",
+      "expected_deva": "चश्म-ए-नम की दास्तान सुनो\nचश्म नम है मगर दिल मुत्मइन है",
+      "expected_roman": "chashm-e-nam kī dāstān suno\nchashm nam hai magar dil mutma.in hai",
+      "izafat_pairs": [["چشمِ", "نم"]]
+    },
+    {
+      "id": "SYN-GRAM-02",
+      "category": "grammar",
+      "subtype": "izafat_chain_before_postposition",
+      "urdu": "سوز جگر کی آگ سے",
+      "expected_deva": "सोज़-ए-जिगर की आग से",
+      "expected_roman": "soz-e-jigar kī āg se",
+      "izafat_pairs": [["سوز", "جگر"]]
+    },
+    {
+      "id": "SYN-GRAM-03",
+      "category": "grammar",
+      "subtype": "poetic_inversion_no_false_izafat",
+      "urdu": "ہے خبر دل کو اسی غم کی",
+      "expected_deva": "है ख़बर दिल को उसी ग़म की",
+      "expected_roman": "hai ḳhabar dil ko usī ġham kī",
+      "izafat_pairs": []
+    },
+    {
+      "id": "SYN-GRAM-04",
+      "category": "grammar",
+      "subtype": "atf_and_repeated_refrain_ghazal",
+      "ghazal_context": [
+        "شام و سحر کا سلسلہ جاری ہے",
+        "اب بھی ترا خیال مرے پاس ہے",
+        "خشک زمینوں پر بھی بادل برسے",
+        "اب بھی ترا خیال مرے پاس ہے"
+      ],
+      "urdu": "شام و سحر کا سلسلہ جاری ہے\nاب بھی ترا خیال مرے پاس ہے\n\nخشک زمینوں پر بھی بادل برسے\nاب بھی ترا خیال مرے پاس ہے",
+      "expected_deva": "शाम-ओ-सहर का सिलसिला जारी है\nअब भी तिरा ख़याल मिरे पास है\n\nख़ुश्क ज़मीनों पर भी बादल बरसे\nअब भी तिरा ख़याल मिरे पास है",
+      "expected_roman": "shām-o-sahar kā silsila jārī hai\nab bhī tirā ḳhayāl mire pās hai\n\nḳhushk zamīnoñ par bhī bādal barse\nab bhī tirā ḳhayāl mire pās hai",
+      "izafat_pairs": [],
+      "atf_pairs": [["شام", "سحر"]]
+    }
+  ]
+}

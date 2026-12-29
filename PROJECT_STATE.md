@@ -2,9 +2,21 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6.3 → M12 — Final Product Engineering & Release Prep (**complete offline; `₹0.00` spend**)
+- **Current milestone**: Model-First Architectural Course Correction (`A0`–`A7` experimental pathway **complete offline; lexical freeze active; `₹0.00` spend**)
 - **Last updated**: 2026-12-29 (IST)
-- **Exact resume point**: Owner final review, optional push to `origin/main`, 2-minute demo recording (`docs/release_readiness.md`), and portal submission
+- **Exact resume point**: Owner decision to authorise decisive `~₹1.30` ex-GST live comparison (`A0` vs `A3` vs `A5` on `deepseekv4.1-flash-1017`, 14 public-safe synthetic cases) — OR proceed directly to demo recording / submission on frozen `A0`
+
+## Completed (Model-First Experimental Pathway — offline, `₹0.00` spend, lexical freeze)
+- **Audited frozen `A0` failure chain** (line-verified, zero guesswork): single-candidate dict lock (`compact_selector.py:130`), 0-candidate-only L3 trigger (`hybrid_pipeline.py:567`), single-misra phrase selector input with hard-coded `use_paraphrase_instruction=False` and `COMPOUND` dropped on multi-boundary windows (`hybrid_pipeline.py:706–715`), mid-ghazal contrastive cap exhaustion (`max_document_contrastive_calls=24`), locked whitespace tokenisation (no `1:many`/`many:1` OCR repair), `cand[0]` fallback default, and **zero active few-shot retrieval**.
+- **Built isolated experimental suite** (disabled-by-default flag; zero production activation; zero dictionary edits):
+  - `backend/app/schemas/model_first.py` (compact `A0`–`A7` Pydantic v2 schemas + JSON schemas).
+  - `backend/app/engine/model_first_prompts.py` (expert literary/Persian-grammar prompts, internal prose-order analysis, zero CoT requests, zero fixture leakage, 3 independently authored `A7` contrastive patterns).
+  - `backend/app/engine/model_first_validators.py` (`1:1`/`1:many`/`many:1` span alignment, script contamination, cross-script connector parity, duplicate Izāfat, orphan hyphens, Atf without written `و`, `A4` deterministic `render_vocalised_token` hook, bounded targeted repair payloads).
+  - `backend/app/engine/model_first_engine.py` (`A0` read-only baseline + `A1`–`A7` isolated engine, bounded repair, honest `partial`/`failed` reporting).
+  - `evaluation/experiments/model_first_regression_suite.json` (14 independently authored synthetic cases across homographs, morphology, OCR segmentation, and grammar).
+  - `scripts/run_model_first_experiments.py` (`--dry-run` default budget estimator & raw-denominator scorer).
+  - `backend/tests/test_model_first.py` (10 offline mocked tests incl. prompt-leakage guard).
+  - `docs/model_first_architecture_comparison.md` (audit, `A0`–`A7` comparison, dry-run INR cost table, `~₹1.30` decisive live plan, staged rollback plan).
 
 ## Completed (M9.6.3 → M12 — offline release prep, `₹0.00` spend)
 - **M9.6.3 Production Engine Repairs**:
