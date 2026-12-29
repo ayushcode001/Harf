@@ -16,20 +16,56 @@ interface AnnotatedLineProps {
   onSelectAnnotation: (detail: AnnotationDetail) => void
 }
 
+function formatSourceLabel(raw: string): string {
+  switch (raw) {
+    case 'TOKEN_FACTORY':
+      return 'AI Hybrid context'
+    case 'LEXICON':
+      return 'Local lexicon'
+    case 'RULE':
+      return 'Deterministic rule'
+    case 'EXPLICIT_MARK':
+      return 'Explicit Urdu mark'
+    case 'FALLBACK':
+      return 'Character fallback'
+    default:
+      return raw.replaceAll('_', ' ').toLowerCase()
+  }
+}
+
+function formatEvidenceLabel(ev: string[]): string {
+  if (ev.length === 0) return 'Inferred from poetic context'
+  const mapped = ev.map((item) => {
+    switch (item) {
+      case 'EXPLICIT_MARK':
+        return 'written directly in Urdu'
+      case 'CONTEXT_MODEL':
+        return 'recovered from context'
+      case 'LEXICON':
+        return 'recorded in the lexicon'
+      case 'MWE':
+        return 'known multi-word expression'
+      default:
+        return item.replaceAll('_', ' ').toLowerCase()
+    }
+  })
+  return mapped.join(', ')
+}
+
 function formatBoundaryDetail(seg: BoundarySegment, script: 'deva' | 'roman'): AnnotationDetail {
   const connector = script === 'deva' ? seg.text_deva : seg.text_roman
   const urduPair: [string, string] | undefined =
     seg.from_surface && seg.to_surface ? [seg.from_surface, seg.to_surface] : undefined
-  const ev = seg.evidence.length > 0 ? seg.evidence.join(', ') : 'NONE'
+  const evText = formatEvidenceLabel(seg.evidence)
   if (seg.boundary_type === 'IZAFAT') {
     const isExplicit = seg.evidence.includes('EXPLICIT_MARK')
     return {
       id: seg.boundary_id,
       kind: 'boundary',
       title: `${isExplicit ? 'Explicit' : 'Recovered'} Izāfat (${connector})`,
-      description: `Persian genitive/modifier connector. Evidence: ${ev}.`,
+      description: `Persian genitive/modifier connector (${evText}).`,
       urduPair,
-      source: seg.decision_source,
+      source: formatSourceLabel(seg.decision_source),
     }
   }
   if (seg.boundary_type === 'ATF') {
@@ -37,23 +73,28 @@ function formatBoundaryDetail(seg: BoundarySegment, script: 'deva' | 'roman'): A
       id: seg.boundary_id,
       kind: 'boundary',
       title: `Waw-e-Atf (${connector})`,
-      description: `Coordinating conjunction rendered from written و. Evidence: ${ev}.`,
+      description: `Coordinating conjunction rendered from written و (${evText}).`,
       urduPair,
-      source: seg.decision_source,
+      source: formatSourceLabel(seg.decision_source),
     }
   }
   return {
     id: seg.boundary_id,
     kind: 'boundary',
     title: `Compound Boundary (${connector})`,
-    description: `Hyphenated compound without an Izāfat vowel. Evidence: ${ev}.`,
+    description: `Hyphenated compound without an Izāfat vowel (${evText}).`,
     urduPair,
-    source: seg.decision_source,
+    source: formatSourceLabel(seg.decision_source),
   }
 }
 
 function formatTokenDetail(seg: TokenSegment): AnnotationDetail {
-  const tierLabel = seg.level && seg.tier ? `${seg.level} Tier ${seg.tier}` : seg.level ?? 'No lexicon match'
+  const tierLabel =
+    seg.level === 'L1'
+      ? 'Curated poetic lexicon'
+      : seg.level === 'L2'
+        ? 'Open Urdu dictionary'
+        : 'No lexicon match'
   const metaParts = [seg.pos, seg.etymology].filter(Boolean).join(' · ')
   const statusText =
     seg.uncertainty === 'UNRESOLVED'
@@ -63,8 +104,8 @@ function formatTokenDetail(seg: TokenSegment): AnnotationDetail {
     id: seg.token_id,
     kind: 'token',
     title: `${seg.raw_surface} (${seg.uncertainty === 'UNRESOLVED' ? 'Unresolved' : 'Uncertain'})`,
-    description: `${statusText} Source: ${tierLabel}${metaParts ? ` · ${metaParts}` : ''}.`,
-    source: seg.decision_source,
+    description: `${statusText} Entry: ${tierLabel}${metaParts ? ` · ${metaParts}` : ''}.`,
+    source: formatSourceLabel(seg.decision_source),
   }
 }
 

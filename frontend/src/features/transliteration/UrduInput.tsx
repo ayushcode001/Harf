@@ -15,6 +15,7 @@ interface UrduInputProps {
   onModeChange: (next: TransliterateMode) => void
   onSubmit: (textOverride?: string, modeOverride?: TransliterateMode) => void
   onClear: () => void
+  onSwitchToPage?: () => void
 }
 
 export function UrduInput({
@@ -27,6 +28,7 @@ export function UrduInput({
   onModeChange,
   onSubmit,
   onClear,
+  onSwitchToPage,
 }: UrduInputProps) {
   const textareaId = useId()
   const helperId = useId()
@@ -86,7 +88,11 @@ export function UrduInput({
   )
 
   return (
-    <section aria-labelledby={`${textareaId}-heading`} className="mt-8 sm:mt-11">
+    <section aria-labelledby={`${textareaId}-heading`} className="mt-7 sm:mt-9">
+      <p className="m-0 mb-5 font-roman text-[1.32rem] sm:text-[1.45rem] leading-[1.35] text-[var(--harf-ink)]">
+        Read Urdu poetry in the script you know.
+      </p>
+
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <label
           id={`${textareaId}-heading`}
@@ -163,10 +169,19 @@ export function UrduInput({
               setValidationMsg(null)
               setPasteError(null)
             }}
-            className="harf-btn harf-interactive border-0 border-b border-transparent bg-transparent px-0.5 py-1 text-[0.85rem] text-[var(--harf-ink-secondary)] hover:border-[var(--harf-rule)] hover:text-[var(--harf-ink)] cursor-pointer"
+            className="harf-btn harf-interactive border-0 border-b border-[var(--harf-accent)]/40 bg-transparent px-0.5 py-1 text-[0.85rem] font-medium text-[var(--harf-accent)] hover:border-[var(--harf-accent)] cursor-pointer"
           >
             Try an Example
           </button>
+          {onSwitchToPage ? (
+            <button
+              type="button"
+              onClick={onSwitchToPage}
+              className="harf-btn harf-interactive border-0 border-b border-transparent bg-transparent px-0.5 py-1 text-[0.85rem] text-[var(--harf-ink-secondary)] hover:border-[var(--harf-rule)] hover:text-[var(--harf-ink)] cursor-pointer"
+            >
+              Upload a page
+            </button>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -228,9 +243,11 @@ export function UrduInput({
           <>AI Hybrid sends the submitted Urdu text to Sarvam AI for contextual transliteration.</>
         ) : (
           <>
-            Context-aware Urdu transliteration into Devanagari and Roman Urdu — recovering implicit
-            vowels, Izāfat, nasalisation, and compound boundaries while keeping the original Urdu
-            unchanged. Nothing is sent externally in Offline mode.
+            Offline mode uses the local Urdu lexicon for Devanagari and Roman Urdu transliteration
+            without sending your text externally.
+            {liveEnabled
+              ? ' Switch to AI Hybrid for context-aware pronunciation and poetic connections.'
+              : ''}
           </>
         )}
       </p>

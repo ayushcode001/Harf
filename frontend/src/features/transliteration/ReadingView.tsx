@@ -465,7 +465,7 @@ export function ReadingView({
         </div>
         <span className="font-mono-label text-[0.72rem]">
           {prov
-            ? `${prov.trusted_l1} L1 · ${prov.open_l2_tier_a + prov.open_l2_tier_b} L2 · ${prov.unresolved} fallback · not human-verified`
+            ? `${prov.trusted_l1} curated · ${prov.open_l2_tier_a + prov.open_l2_tier_b} dictionary · ${prov.unresolved} fallback · not human-verified`
             : `${result.metadata.latency_ms} ms · not human-verified`}
         </span>
       </div>

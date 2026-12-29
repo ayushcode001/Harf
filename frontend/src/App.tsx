@@ -100,6 +100,7 @@ export function App() {
                 setInputText('')
                 clearResult()
               }}
+              onSwitchToPage={() => setWorkspace('page')}
             />
 
             {loading ? (

@@ -42,11 +42,11 @@ function buildPrintableHtml(result: PageTransliterateResponse, filename?: string
     .join('\n')
   const devaParagraphs = result.devanagari
     .split(/\n{2,}/)
-    .map((block) => `<p class="deva" lang="hi">${escapeHtml(block).replaceAll('\n', '<br>')}</p>`)
+    .map((block) => `<p class="deva" dir="ltr" lang="hi">${escapeHtml(block).replaceAll('\n', '<br>')}</p>`)
     .join('\n')
   const romParagraphs = result.roman
     .split(/\n{2,}/)
-    .map((block) => `<p class="roman">${escapeHtml(block).replaceAll('\n', '<br>')}</p>`)
+    .map((block) => `<p class="roman" dir="ltr" lang="ur-Latn">${escapeHtml(block).replaceAll('\n', '<br>')}</p>`)
     .join('\n')
 
   return `<!doctype html>
@@ -115,6 +115,9 @@ export function PageExport({ result, sourceFilename }: PageExportProps) {
         {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
         <span>{copied ? 'Copied 3-script edition' : 'Copy all'}</span>
       </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? 'Copied three-script edition to clipboard' : ''}
+      </span>
 
       <button
         type="button"
