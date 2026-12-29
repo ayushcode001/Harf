@@ -32,6 +32,8 @@ export function App() {
     healthError,
     result,
     loading,
+    progressMessage,
+    partialUnits,
     error,
     activeMode,
     submit,
@@ -106,6 +108,8 @@ export function App() {
             {loading ? (
               <LoadingState
                 modeLabel={activeMode === 'hybrid' ? 'AI Hybrid' : 'Offline'}
+                progressMessage={progressMessage}
+                partialUnits={partialUnits}
                 onCancel={cancel}
               />
             ) : null}

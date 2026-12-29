@@ -8,6 +8,7 @@ export interface HealthResponse {
   live_inference_enabled: boolean
   default_model: string
   hybrid_model: string
+  hybrid_strategy?: 'legacy_hybrid' | 'model_first_a3'
   max_transliterate_chars: number
   max_transliterate_lines: number
   doc_ai_ocr_enabled?: boolean
@@ -218,6 +219,11 @@ export type ExecutionStatus = 'offline' | 'hybrid_ok' | 'hybrid_degraded' | 'hyb
 export interface TransliterateMetadata {
   method: string
   execution_status?: ExecutionStatus
+  hybrid_strategy?: 'legacy_hybrid' | 'model_first_a3'
+  batch_strategy?: string
+  annotations_available?: boolean
+  cache_hit?: boolean
+  cache_hits?: number
   model_id: string | null
   prompt_version: string | null
   latency_ms: number
@@ -232,6 +238,23 @@ export interface TransliterateMetadata {
   mwe_matches_count?: number
   cross_script_issues?: string[]
 }
+
+export interface StreamSherUnit {
+  unit_index: number
+  line_indices: number[]
+  line_ids: string[]
+  urdu_lines: string[]
+  deva_lines: string[]
+  roman_lines: string[]
+  status: string
+  cache_hit?: boolean
+}
+
+export type StreamEvent =
+  | { event: 'progress'; message: string; completed_units: number; total_units: number }
+  | { event: 'sher'; unit: StreamSherUnit; completed_units: number; total_units: number }
+  | { event: 'complete'; result: TransliterateResponse }
+  | { event: 'error'; detail: string }
 
 export interface TransliterateRequest {
   text: string

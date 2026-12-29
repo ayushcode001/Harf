@@ -5,6 +5,7 @@ import type {
   PageTransliterateRequest,
   PageTransliterateResponse,
   PreprocessingVariant,
+  StreamEvent,
   TransliterateRequest,
   TransliterateResponse,
 } from '@/types/api'
@@ -69,6 +70,69 @@ export async function postTransliterate(
     throw new ApiError(response.status, await readErrorDetail(response))
   }
   return (await response.json()) as TransliterateResponse
+}
+
+/**
+ * Progressive SSE stream via `POST /api/transliterate/stream`.
+ * Emits only parsed, validated backend events (never raw JSON fragments).
+ */
+export async function streamTransliterate(
+  payload: TransliterateRequest,
+  onEvent: (ev: StreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<TransliterateResponse | null> {
+  const response = await fetch('/api/transliterate/stream', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    },
+    body: JSON.stringify(payload),
+    signal,
+  })
+  if (!response.ok) {
+    throw new ApiError(response.status, await readErrorDetail(response))
+  }
+  const body = response.body
+  if (!body) {
+    return null
+  }
+  const reader = body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  let buffer = ''
+  let finalResult: TransliterateResponse | null = null
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let sep = buffer.indexOf('\n\n')
+      while (sep !== -1) {
+        const rawBlock = buffer.slice(0, sep)
+        buffer = buffer.slice(sep + 2)
+        const dataLines = rawBlock
+          .split('\n')
+          .filter((ln) => ln.startsWith('data:'))
+          .map((ln) => ln.slice(5).trim())
+        if (dataLines.length > 0) {
+          try {
+            const parsed = JSON.parse(dataLines.join('\n')) as StreamEvent
+            onEvent(parsed)
+            if (parsed.event === 'complete') {
+              finalResult = parsed.result
+            }
+          } catch {
+            // Skip malformed SSE frame safely without exposing raw JSON
+          }
+        }
+        sep = buffer.indexOf('\n\n')
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return finalResult
 }
 
 /**

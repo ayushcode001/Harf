@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiError, fetchHealth, postTransliterate } from '@/services/api'
-import type { HealthResponse, TransliterateMode, TransliterateResponse } from '@/types/api'
+import { ApiError, fetchHealth, postTransliterate, streamTransliterate } from '@/services/api'
+import type {
+  HealthResponse,
+  StreamSherUnit,
+  TransliterateMode,
+  TransliterateResponse,
+} from '@/types/api'
 
 const REQUEST_TIMEOUT_MS = 45_000
 
@@ -15,6 +20,8 @@ export function useTransliteration() {
   const [healthError, setHealthError] = useState<string | null>(null)
   const [result, setResult] = useState<TransliterateResponse | null>(null)
   const [loading, setLoading] = useState(false)
+  const [progressMessage, setProgressMessage] = useState<string | null>(null)
+  const [partialUnits, setPartialUnits] = useState<StreamSherUnit[]>([])
   const [error, setError] = useState<TransliterationErrorState | null>(null)
   const [activeMode, setActiveMode] = useState<TransliterateMode>('offline')
 
@@ -48,40 +55,71 @@ export function useTransliteration() {
     abortRef.current = null
     loadingRef.current = false
     setLoading(false)
+    setProgressMessage(null)
+    setPartialUnits([])
   }, [])
 
-  const submit = useCallback(async (text: string, mode: TransliterateMode) => {
-    // Prevent duplicate concurrent submissions
-    if (loadingRef.current) return
-    const trimmed = text.trim()
-    if (!trimmed) {
-      setError({ message: 'Enter Urdu poetry before transliterating.', canRetryOffline: false })
-      return
-    }
+  const submit = useCallback(
+    async (text: string, mode: TransliterateMode) => {
+      // Prevent duplicate concurrent submissions
+      if (loadingRef.current) return
+      const trimmed = text.trim()
+      if (!trimmed) {
+        setError({ message: 'Enter Urdu poetry before transliterating.', canRetryOffline: false })
+        return
+      }
 
-    abortRef.current?.abort()
-    const controller = new AbortController()
-    abortRef.current = controller
-    const myId = requestIdRef.current + 1
-    requestIdRef.current = myId
-    loadingRef.current = true
-    setLoading(true)
-    setError(null)
-    setActiveMode(mode)
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
+      const myId = requestIdRef.current + 1
+      requestIdRef.current = myId
+      loadingRef.current = true
+      setLoading(true)
+      setError(null)
+      setProgressMessage(null)
+      setPartialUnits([])
+      setActiveMode(mode)
 
-    const timer = window.setTimeout(() => controller.abort('timeout'), REQUEST_TIMEOUT_MS)
-    try {
-      const data = await postTransliterate(
-        {
-          text,
-          mode,
-          include_diagnostics: true,
-        },
-        controller.signal,
-      )
-      if (requestIdRef.current !== myId) return // Drop stale response
-      setResult(data)
-    } catch (err: unknown) {
+      const timer = window.setTimeout(() => controller.abort('timeout'), REQUEST_TIMEOUT_MS)
+      try {
+        const useStream = mode === 'hybrid' && health?.hybrid_strategy === 'model_first_a3'
+        let data: TransliterateResponse | null = null
+        if (useStream) {
+          data = await streamTransliterate(
+            { text, mode, include_diagnostics: true },
+            (ev) => {
+              if (requestIdRef.current !== myId) return
+              if (ev.event === 'progress') {
+                setProgressMessage(ev.message)
+              } else if (ev.event === 'sher') {
+                setPartialUnits((prev) => {
+                  const next = [...prev.filter((u) => u.unit_index !== ev.unit.unit_index), ev.unit]
+                  next.sort((a, b) => a.unit_index - b.unit_index)
+                  return next
+                })
+              } else if (ev.event === 'error') {
+                setError({ message: ev.detail, canRetryOffline: true })
+              }
+            },
+            controller.signal,
+          )
+        }
+        if (!data) {
+          data = await postTransliterate(
+            {
+              text,
+              mode,
+              include_diagnostics: true,
+            },
+            controller.signal,
+          )
+        }
+        if (requestIdRef.current !== myId) return // Drop stale response
+        setResult(data)
+        setProgressMessage(null)
+        setPartialUnits([])
+      } catch (err: unknown) {
       if (requestIdRef.current !== myId) return
       if (err instanceof ApiError) {
         if (err.status === 503) {
@@ -124,14 +162,17 @@ export function useTransliteration() {
       if (requestIdRef.current === myId) {
         loadingRef.current = false
         setLoading(false)
+        setProgressMessage(null)
         abortRef.current = null
       }
     }
-  }, [])
+  }, [health?.hybrid_strategy])
 
   const clearResult = useCallback(() => {
     setResult(null)
     setError(null)
+    setProgressMessage(null)
+    setPartialUnits([])
   }, [])
 
   return {
@@ -139,6 +180,8 @@ export function useTransliteration() {
     healthError,
     result,
     loading,
+    progressMessage,
+    partialUnits,
     error,
     activeMode,
     submit,

@@ -466,7 +466,9 @@ export function ReadingView({
         <span className="font-mono-label text-[0.72rem]">
           {prov
             ? `${prov.trusted_l1} curated · ${prov.open_l2_tier_a + prov.open_l2_tier_b} dictionary · ${prov.unresolved} fallback · not human-verified`
-            : `${result.metadata.latency_ms} ms · not human-verified`}
+            : result.metadata.annotations_available === false
+              ? `line-level contextual reading${result.metadata.cache_hit ? ' · cached' : ''} · not human-verified`
+              : `${result.metadata.latency_ms} ms · not human-verified`}
         </span>
       </div>
     </section>
