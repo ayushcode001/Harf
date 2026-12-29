@@ -9,7 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import PROJECT_ROOT, Settings, get_settings
-from app.engine.hybrid_pipeline import PipelineMode, run_hybrid_pipeline
+from app.engine.hybrid_pipeline import PipelineMode
+from app.engine.poetry_orchestrator import orchestrate_poetry_document
 from app.linguistics.lexical_store import LexicalStore
 from app.providers.sarvam import SarvamClient
 
@@ -90,33 +91,31 @@ async def transliterate_endpoint(
             detail="Live inference is disabled or unconfigured on this server. Use mode='offline'.",
         )
 
-    result = run_hybrid_pipeline(
+    doc = orchestrate_poetry_document(
         raw,
         mode=requested_mode,
         store=store,
         provider=provider,
         model_id=settings.hybrid_default_model,
-        enable_fallback_fix=True,
-        include_lexical_meta=True,
-        include_grammar_constraints=True,
-        enable_mwe_evidence=True,
-        enable_morph_hints=True,
-        enable_persian_plural=True,
-        enable_joint_phrase=settings.enable_contrastive_boundary,
+        chunk_max_lines=min(settings.page_chunk_max_lines, settings.max_transliterate_lines),
+        chunk_max_chars=min(settings.page_chunk_max_chars, settings.max_transliterate_chars),
+        pacing_seconds=0.0,
+        enable_morph=settings.enable_morph_candidates,
+        dedupe_canonical_roman=settings.dedupe_canonical_roman,
         enable_contrastive_boundary=settings.enable_contrastive_boundary,
-        contrastive_model_id=settings.hybrid_default_model,
-        max_contrastive_calls=settings.max_contrastive_calls,
+        max_contrastive_per_chunk=min(6, settings.max_contrastive_calls),
+        max_contrastive_document=settings.max_document_contrastive_calls,
         include_diagnostics=payload.include_diagnostics,
         verified_bahr=payload.verified_bahr,
         experiment_id="api_transliterate",
     )
     return TransliterateResponse(
-        original=result.original,
-        devanagari=result.devanagari,
-        roman=result.roman,
-        status=result.status,
-        warnings=result.warnings,
-        unresolved=result.unresolved,
-        metadata=result.metadata,
-        diagnostics=result.diagnostics,
+        original=doc.original,
+        devanagari=doc.devanagari,
+        roman=doc.roman,
+        status=doc.overall_status,
+        warnings=doc.warnings,
+        unresolved=doc.unresolved,
+        metadata=doc.metadata,
+        diagnostics=doc.diagnostics,
     )

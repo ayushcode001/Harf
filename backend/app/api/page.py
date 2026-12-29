@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -11,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.api.transliterate import get_lexical_store, get_optional_provider
 from app.config import PROJECT_ROOT, Settings, get_settings
 from app.engine.hybrid_pipeline import PipelineMode, run_hybrid_pipeline
+from app.engine.poetry_orchestrator import orchestrate_poetry_document, split_poetry_into_chunks
 from app.linguistics.lexical_store import LexicalStore
 from app.ocr.base import OcrError, validate_image_bytes
 from app.ocr.sarvam_document_ai import SarvamDocumentAiProvider
@@ -63,99 +63,6 @@ class PageTransliterateResponse(BaseModel):
     total_latency_ms: float
     total_estimated_cost_inr: float | None = None
     warnings: list[str] = Field(default_factory=list)
-
-
-def split_poetry_into_chunks(
-    text: str,
-    *,
-    max_lines: int = 8,
-    max_chars: int = 600,
-) -> list[tuple[int, int, str]]:
-    """Split Urdu page text into couplet-preserving chunks without dropping blank breaks.
-
-    Returns list of `(start_line_0idx, end_line_0idx_inclusive, chunk_text)`.
-    """
-    raw_lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    # Group contiguous non-empty stanzas while remembering their 0-based line spans.
-    stanzas: list[tuple[int, int, str]] = []
-    cur_start: int | None = None
-    cur_lines: list[str] = []
-
-    for idx, line in enumerate(raw_lines):
-        if line.strip():
-            if cur_start is None:
-                cur_start = idx
-            cur_lines.append(line)
-        else:
-            if cur_lines and cur_start is not None:
-                stanzas.append((cur_start, idx - 1, "\n".join(cur_lines)))
-                cur_start = None
-                cur_lines = []
-    if cur_lines and cur_start is not None:
-        stanzas.append((cur_start, len(raw_lines) - 1, "\n".join(cur_lines)))
-
-    if not stanzas:
-        return []
-
-    chunks: list[tuple[int, int, str]] = []
-    buf_start: int | None = None
-    buf_end: int = 0
-    buf_parts: list[str] = []
-    buf_lines = 0
-    buf_chars = 0
-
-    def _flush() -> None:
-        nonlocal buf_start, buf_end, buf_parts, buf_lines, buf_chars
-        if buf_parts and buf_start is not None:
-            chunks.append((buf_start, buf_end, "\n\n".join(buf_parts)))
-        buf_start = None
-        buf_end = 0
-        buf_parts = []
-        buf_lines = 0
-        buf_chars = 0
-
-    for s_start, s_end, s_text in stanzas:
-        s_lines_list = s_text.split("\n")
-        s_line_count = len(s_lines_list)
-        s_char_count = len(s_text)
-
-        # If a single stanza exceeds limits (e.g., no blank lines), split by pairs/max_lines.
-        if s_line_count > max_lines or s_char_count > max_chars:
-            _flush()
-            step = max(2, min(max_lines, 6)) if max_lines >= 2 else 1
-            sub_idx = 0
-            while sub_idx < s_line_count:
-                take = step
-                # Try not to exceed max_chars unless single line is huge.
-                while (
-                    take > 1 and len("\n".join(s_lines_list[sub_idx : sub_idx + take])) > max_chars
-                ):
-                    take -= 1
-                piece_lines = s_lines_list[sub_idx : sub_idx + take]
-                chunks.append(
-                    (
-                        s_start + sub_idx,
-                        s_start + sub_idx + len(piece_lines) - 1,
-                        "\n".join(piece_lines),
-                    )
-                )
-                sub_idx += take
-            continue
-
-        projected_lines = buf_lines + s_line_count + (1 if buf_parts else 0)
-        projected_chars = buf_chars + s_char_count + (2 if buf_parts else 0)
-        if buf_parts and (projected_lines > max_lines or projected_chars > max_chars):
-            _flush()
-
-        if buf_start is None:
-            buf_start = s_start
-        buf_end = s_end
-        buf_parts.append(s_text)
-        buf_lines = (buf_lines + 1 if buf_lines else 0) + s_line_count
-        buf_chars = (buf_chars + 2 if buf_chars else 0) + s_char_count
-
-    _flush()
-    return chunks
 
 
 @router.post("/ocr/extract", response_model=OcrDocument)
@@ -228,10 +135,12 @@ async def page_transliterate_endpoint(
         )
 
     max_lines = payload.chunk_max_lines or settings.page_chunk_max_lines
+    effective_max_lines = min(max_lines, settings.max_transliterate_lines)
+    effective_max_chars = min(settings.page_chunk_max_chars, settings.max_transliterate_chars)
     chunks_spec = split_poetry_into_chunks(
         payload.text,
-        max_lines=min(max_lines, settings.max_transliterate_lines),
-        max_chars=min(settings.page_chunk_max_chars, settings.max_transliterate_chars),
+        max_lines=effective_max_lines,
+        max_chars=effective_max_chars,
     )
     if not chunks_spec:
         raise HTTPException(status_code=422, detail="No non-empty poetry lines found.")
@@ -244,111 +153,53 @@ async def page_transliterate_endpoint(
             ),
         )
 
-    chunk_results: list[PageChunkResult] = []
-    warnings: list[str] = []
-    t_all = time.perf_counter()
-    total_cost: float = 0.0
-    any_cost = False
-    succeeded = 0
-    failed = 0
-
-    for idx, (s_line, e_line, chunk_text) in enumerate(chunks_spec):
-        if (
-            idx > 0
-            and requested_mode is PipelineMode.HYBRID
-            and settings.page_chunk_pacing_seconds > 0
-        ):
-            time.sleep(settings.page_chunk_pacing_seconds)
-
-        t0 = time.perf_counter()
-        try:
-            res = run_hybrid_pipeline(
-                chunk_text,
-                mode=requested_mode,
-                store=store,
-                provider=provider,
-                model_id=settings.hybrid_default_model,
-                enable_fallback_fix=True,
-                include_lexical_meta=True,
-                include_grammar_constraints=True,
-                enable_mwe_evidence=True,
-                enable_morph_hints=True,
-                enable_persian_plural=True,
-                enable_joint_phrase=settings.enable_contrastive_boundary,
-                enable_contrastive_boundary=settings.enable_contrastive_boundary,
-                contrastive_model_id=settings.hybrid_default_model,
-                max_contrastive_calls=settings.max_contrastive_calls,
-                include_diagnostics=False,
-                verified_bahr=payload.verified_bahr,
-                experiment_id="api_page_transliterate",
-            )
-            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
-            raw_cost = res.metadata.get("estimated_cost_inr")
-            chunk_cost: float | None = (
-                float(raw_cost) if isinstance(raw_cost, (int, float)) else None
-            )
-            if chunk_cost is not None:
-                total_cost += chunk_cost
-                any_cost = True
-            exec_status = str(res.metadata.get("execution_status") or res.status)
-            chunk_results.append(
-                PageChunkResult(
-                    chunk_index=idx,
-                    start_line=s_line,
-                    end_line=e_line,
-                    original=res.original,
-                    devanagari=res.devanagari,
-                    roman=res.roman,
-                    status=res.status,
-                    execution_status=exec_status,
-                    warnings=list(res.warnings),
-                    unresolved=list(res.unresolved),
-                    latency_ms=elapsed,
-                    estimated_cost_inr=chunk_cost,
-                )
-            )
-            succeeded += 1
-        except Exception:
-            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
-            failed += 1
-            msg = f"Chunk {idx + 1} (lines {s_line + 1}–{e_line + 1}) failed to transliterate."
-            warnings.append(msg)
-            chunk_results.append(
-                PageChunkResult(
-                    chunk_index=idx,
-                    start_line=s_line,
-                    end_line=e_line,
-                    original=chunk_text,
-                    devanagari="",
-                    roman="",
-                    status="failed",
-                    execution_status="failed",
-                    warnings=[],
-                    unresolved=[],
-                    error=msg,
-                    latency_ms=elapsed,
-                )
-            )
-
-    total_latency = round((time.perf_counter() - t_all) * 1000.0, 2)
-    if failed == 0:
-        overall: Literal["complete", "partial", "failed"] = "complete"
-    elif succeeded > 0:
-        overall = "partial"
-    else:
-        overall = "failed"
-
+    doc = orchestrate_poetry_document(
+        payload.text,
+        mode=requested_mode,
+        store=store,
+        provider=provider,
+        model_id=settings.hybrid_default_model,
+        chunk_max_lines=effective_max_lines,
+        chunk_max_chars=effective_max_chars,
+        pacing_seconds=settings.page_chunk_pacing_seconds,
+        enable_morph=settings.enable_morph_candidates,
+        dedupe_canonical_roman=settings.dedupe_canonical_roman,
+        enable_contrastive_boundary=settings.enable_contrastive_boundary,
+        max_contrastive_per_chunk=min(6, settings.max_contrastive_calls),
+        max_contrastive_document=settings.max_document_contrastive_calls,
+        include_diagnostics=False,
+        verified_bahr=payload.verified_bahr,
+        experiment_id="api_page_transliterate",
+        pipeline_fn=run_hybrid_pipeline,
+    )
     return PageTransliterateResponse(
-        original="\n\n".join(c.original for c in chunk_results),
-        devanagari="\n\n".join(c.devanagari for c in chunk_results if c.devanagari),
-        roman="\n\n".join(c.roman for c in chunk_results if c.roman),
-        overall_status=overall,
+        original=doc.original,
+        devanagari=doc.devanagari,
+        roman=doc.roman,
+        overall_status=doc.overall_status,
         mode_requested=payload.mode,
-        chunks=chunk_results,
-        total_chunks=len(chunk_results),
-        succeeded_chunks=succeeded,
-        failed_chunks=failed,
-        total_latency_ms=total_latency,
-        total_estimated_cost_inr=round(total_cost, 6) if any_cost else None,
-        warnings=warnings,
+        chunks=[
+            PageChunkResult(
+                chunk_index=c.chunk_index,
+                start_line=c.start_line,
+                end_line=c.end_line,
+                original=c.original,
+                devanagari=c.devanagari,
+                roman=c.roman,
+                status=c.status,
+                execution_status=c.execution_status,
+                warnings=c.warnings,
+                unresolved=c.unresolved,
+                error=c.error,
+                latency_ms=c.latency_ms,
+                estimated_cost_inr=c.estimated_cost_inr,
+            )
+            for c in doc.chunks
+        ],
+        total_chunks=doc.total_chunks,
+        succeeded_chunks=doc.succeeded_chunks,
+        failed_chunks=doc.failed_chunks,
+        total_latency_ms=doc.total_latency_ms,
+        total_estimated_cost_inr=doc.total_estimated_cost_inr,
+        warnings=doc.warnings,
     )

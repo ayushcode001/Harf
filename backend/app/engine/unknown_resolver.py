@@ -24,10 +24,15 @@ from app.schemas.ir import SourceToken
 L3_PROMPT_VERSION = "l3_prompt_v2"
 
 
-def compute_context_fingerprint(context_text: str) -> str:
-    """Return non-reversible SHA-256 fingerprint (avoids storing raw private verses)."""
+def compute_context_fingerprint(context_text: str, *, line_id: str = "") -> str:
+    """Return non-reversible SHA-256 fingerprint (avoids storing raw private verses).
+
+    Including `line_id` prevents identical words at identical line-local character
+    offsets across different misras from sharing contextual pronunciation decisions.
+    """
     normalised = " ".join(context_text.split())
-    return hashlib.sha256(normalised.encode("utf-8")).hexdigest()[:32]
+    payload = f"{line_id}::{normalised}" if line_id else normalised
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:32]
 
 
 _PERSO_ARABIC_RE = re.compile(
@@ -103,9 +108,11 @@ def resolve_unknown_tokens(
     if not unknown_tokens:
         return resolved, meta
 
-    ctx_fp = compute_context_fingerprint(context_text)
     need_api: list[SourceToken] = []
+    fp_by_tok: dict[str, str] = {}
     for tok in unknown_tokens[:max_unknowns]:
+        ctx_fp = compute_context_fingerprint(context_text, line_id=tok.line_id)
+        fp_by_tok[tok.token_id] = ctx_fp
         if use_cache:
             cached = store.get_l3_decision(
                 context_fingerprint=ctx_fp,
@@ -194,30 +201,31 @@ def resolve_unknown_tokens(
         ):
             meta["warnings"].append(f"l3_script_contamination:{tok.token_id}")
             continue
-        store.put_l3_candidate(
-            surface=tok.raw_surface,
-            vocalised_urdu=voc,
-            phonemic_reading=voc,
-            devanagari=dev,
-            roman=rom,
-            model_id=resp.model,
-            validation_status="valid",
-            created_at=now_iso,
-            normalisation_version=normalisation_version,
-            schema_version=L3_CACHE_SCHEMA_VERSION,
-        )
-        store.put_l3_decision(
-            context_fingerprint=ctx_fp,
-            token_position=tok.span.start,
-            surface=tok.raw_surface,
-            model_id=model_id,
-            prompt_version=prompt_version,
-            selected_vocalised_urdu=voc,
-            selected_devanagari=dev,
-            selected_roman=rom,
-            created_at=now_iso,
-            normalisation_version=normalisation_version,
-        )
+        if use_cache:
+            store.put_l3_candidate(
+                surface=tok.raw_surface,
+                vocalised_urdu=voc,
+                phonemic_reading=voc,
+                devanagari=dev,
+                roman=rom,
+                model_id=resp.model,
+                validation_status="valid",
+                created_at=now_iso,
+                normalisation_version=normalisation_version,
+                schema_version=L3_CACHE_SCHEMA_VERSION,
+            )
+            store.put_l3_decision(
+                context_fingerprint=fp_by_tok[tok.token_id],
+                token_position=tok.span.start,
+                surface=tok.raw_surface,
+                model_id=model_id,
+                prompt_version=prompt_version,
+                selected_vocalised_urdu=voc,
+                selected_devanagari=dev,
+                selected_roman=rom,
+                created_at=now_iso,
+                normalisation_version=normalisation_version,
+            )
         resolved[tok.token_id] = {"v": voc, "r": rom, "d": dev, "source": f"l3:{resp.model}"}
 
     return resolved, meta

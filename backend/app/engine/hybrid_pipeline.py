@@ -390,6 +390,8 @@ def run_hybrid_pipeline(
     include_grammar_constraints: bool = False,
     enable_mwe_evidence: bool = False,
     enable_morph_hints: bool = False,
+    enable_morph: bool = False,
+    dedupe_canonical_roman: bool = False,
     enable_contrastive_boundary: bool = False,
     enable_persian_plural: bool = False,
     enable_joint_phrase: bool = False,
@@ -400,6 +402,7 @@ def run_hybrid_pipeline(
     allowed_tiers: tuple[str, ...] = ("A", "B"),
     verified_bahr: str | None = None,
     candidate_weights: str | None = None,
+    use_cache: bool = True,
     experiment_id: str = "m6_pipeline",
 ) -> PipelineResult:
     """Execute the end-to-end Harf hybrid pipeline without cyclic fallbacks."""
@@ -434,6 +437,8 @@ def run_hybrid_pipeline(
                 store,
                 max_candidates=max_candidates,
                 allowed_tiers=allowed_tiers,
+                enable_morph=enable_morph,
+                dedupe_canonical_roman=dedupe_canonical_roman,
             )
             pruned_total += tset.pruned_count
             line_cands.extend(tset.candidates)
@@ -558,6 +563,7 @@ def run_hybrid_pipeline(
             store=store,
             provider=provider,
             model_id=model_id,
+            use_cache=use_cache,
             experiment_id=f"{experiment_id}_l3",
         )
         total_in += l3_meta.get("input_tokens", 0)
@@ -1004,6 +1010,11 @@ def run_hybrid_pipeline(
         "mwe_matches_count": len(mwe_summary),
         "cross_script_issues": cross_script_issues,
         "prosody_check": prosody_check,
+        "feature_flags": {
+            "enable_morph_candidates": enable_morph,
+            "dedupe_canonical_roman": dedupe_canonical_roman,
+            "use_cache": use_cache,
+        },
     }
     diag_payload = (
         _build_safe_diagnostics(
