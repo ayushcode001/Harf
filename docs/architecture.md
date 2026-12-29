@@ -1,6 +1,6 @@
 # Architecture
 
-*Status: M9.6.2 implemented (single-page Nastaliq OCR + advisory OCR review diagnostics, source-aware idempotent Roman canonicaliser incl. `U+0360`, fixed `ئی` single-vowel & native `-nā/-nī/-ne` Devanagari rendering, `Tier C` lexical quarantine in isolated replacement DB, feature-flagged safe lemma-backed morphology, context-safe versioned `l3_candidate_cache` + `l3_decision_cache`, and React 19 **Page** & **Text** modes). Reserved-page blind check (`scan_04.png`), DB swap decision, & submission prep next.*
+*Status: M9.6.3–M12 release candidate (shared couplet-preserving `poetry_orchestrator.py` across Text & Page APIs, end-to-end `enable_morph_candidates` & `dedupe_canonical_roman` flag propagation, cross-line `l3_decision_cache` isolation, `use_cache=False` zero-read/zero-write eval guard, single-page Nastaliq OCR + advisory OCR review diagnostics, source-aware idempotent Roman canonicaliser incl. `U+0360`, fixed `ئی` single-vowel & native `-nā/-nī/-ne` Devanagari rendering, `Tier C` lexical quarantine in isolated replacement DB, and React 19 literary **Page** & **Text** modes). Reserved-page blind check (`scan_04.png`) remains unexecuted.*
 
 ## High-Level Linguistic Pipeline
 

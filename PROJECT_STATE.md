@@ -2,9 +2,19 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (**complete offline; Checkpoint 3 GitHub synchronisation; `₹0.00` spend**)
-- **Last updated**: 2026-12-28 (IST)
-- **Exact resume point**: Swap `LEXICON_DB_PATH` to `local_cache/lexicon_m9_6_2.sqlite3` (after stopping dev backend) and run owner-authorised live/held-out check comparing `enable_morph_candidates=false` vs `true`, review `discovery_review_queue_v2.tsv` (`100` rows), or authorise single blind `scan_04.png` evaluation
+- **Current milestone**: M9.6.3 → M12 — Final Product Engineering & Release Prep (**complete offline; `₹0.00` spend**)
+- **Last updated**: 2026-12-29 (IST)
+- **Exact resume point**: Owner final review, optional push to `origin/main`, 2-minute demo recording (`docs/release_readiness.md`), and portal submission
+
+## Completed (M9.6.3 → M12 — offline release prep, `₹0.00` spend)
+- **M9.6.3 Production Engine Repairs**:
+  - Created shared couplet-preserving orchestrator `backend/app/engine/poetry_orchestrator.py` used by both `POST /api/transliterate` and `POST /api/page/transliterate` (removed 99 lines of duplicated chunker logic in `page.py`, kept `pipeline_fn` hook for monkeypatched tests, globally unique `L{n}`/`token_id`/`boundary_id` rekeying, blank-line preservation, fair per-chunk + `max_document_contrastive_calls=24` budget cap, `prosody_check` + `diagnostics` forwarding for `mode="diagnostic"`).
+  - Wired `enable_morph_candidates`, `dedupe_canonical_roman`, and `use_cache` end-to-end through `config.py`, `hybrid_pipeline.py`, `api/transliterate.py`, and `api/page.py`.
+  - Fixed cross-line `l3_decision_cache` collision (`compute_context_fingerprint(..., line_id=tok.line_id)`) and `use_cache=False` write leak in `unknown_resolver.py` (cold-cache runs perform zero reads and zero writes).
+  - Verified local SQLite DBs read-only (original untouched as rollback): `lexicon.sqlite3` (`13,824` rows: `110 L1:A`, `8,513 L2:A`, `5,201 L2:B`, `83` legacy cache) vs `lexicon_m9_6_2.sqlite3` (`13,871` rows: `120 L1:A`, `8,447 L2:A`, `5,237 L2:B`, `67 L2:C` quarantined, `0` legacy cache).
+- **M9.7 / M10 Offline Tests**: Added `backend/tests/test_m9_6_3_orchestration.py` (Text/Page/single-couplet parity, `enable_morph` propagation, standalone misra, budget cap, cross-line cache isolation + `use_cache=False` no-write, shared-renderer-bug proof, and offline synthetic linguistic matrix incl. explicit silent-he Izāfat, compound, conservative bare `و`, aspirated/nasal, `رائیگاں`, and Persian plural `ہائے`). Offline backend suite: **`218 passed, 1 deselected`**.
+- **M10.5 Frontend Literary UX Polish**: Refined `UrduInput.tsx` (calm serif intro `"Read Urdu poetry in the script you know."`, clearer Offline vs AI Hybrid helper text, highlighted `Try an Example`, inline `Upload a page` switch), `AnnotatedLine.tsx` (plain-language evidence/source explanations instead of raw internal tags), `ReadingView.tsx` (readable `curated`/`dictionary`/`fallback` footer), and `PageExport.tsx` (explicit `dir="ltr"` + screen-reader copy announcement; HTML escaping preserved).
+- **M11 & M12 Release Prep**: Clean-checkout `git archive HEAD` zip verified (zero `.env`/`data/private/`/`local_cache/`): Ruff `All checks passed!`, `91 files already formatted`, `pytest` **`216 passed, 2 skipped, 1 deselected`**. Headless Chrome visual QA captured 10 public-safe screenshots (`1440px`, `1280px`, `768px`, true iframe-framed `390px` & `360px`, light/dark, ghazal, interlinear annotations, Page Mode) — `ov=false`, `leak=false`; refined `.harf-tok-uncertain` from boxy wavy highlight to calm dotted underline + tightened `.harf-conn-btn` inline padding (`index.css`, rebuilt `288.09 kB`). Created `docs/release_readiness.md` (release summary, PowerShell startup commands, 2-minute demo storyboard, natural English voiceover script, copy-ready short/detailed descriptions, final submission checklist). Updated `README.md`, `docs/architecture.md`, `docs/roadmap.md`, `docs/decision_log.md` (`D049`–`D051`).
 
 ## Completed (M9.6.2 — local commit `3c83c02`, `₹0.00` spend)
 - **Production defects repaired** (zero private verses hardcoded, original `local_cache/lexicon.sqlite3` untouched for rollback):

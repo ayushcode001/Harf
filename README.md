@@ -20,8 +20,8 @@
 
 ## Status
 
-**Current milestone: M9.6.2 — Production Linguistic Engine Repair & Context-Safe Caching (Checkpoint 3 complete offline).**
-Includes all milestones through **M9.6-D1** (offline 3-script corpus audit & monotonic DP alignment), **M9.6-D2** (linguistic memory prototype integration & grammatical similarity retrieval), **M9.6-D3** (read-only `13,824`-row lexicon integrity audit, candidate oracle recall & `l3_fallback_cache` audit), and **M9.6.2** (lexical `Tier C` quarantine in isolated replacement DB, `U+0360` Roman normalisation, `ئی` single-vowel & native `-nā`/`-nī`/`-ne` halant renderer fixes, feature-flagged lemma-backed morphology, and context-safe v2 L3 caches — **`₹0.00` additional spend**). Reserved blind page evaluation (`scan_04.png`) has **not** been executed yet.
+**Current milestone: M9.6.3 → M12 — Final Product Engineering & Release Prep (complete offline; `₹0.00` additional spend).**
+Includes all milestones through **M9.6.3** (shared couplet-preserving Text/Page orchestrator `poetry_orchestrator.py`, end-to-end `enable_morph_candidates` & `dedupe_canonical_roman` flag propagation, cross-line `l3_decision_cache` isolation & `use_cache=False` zero-read/zero-write fix), **M9.7** (IR-vs-reference evaluation test), **M10** (synthetic offline linguistic matrix), **M10.5** (literary reading UX polish & plain-language annotations), **M11** (clean-checkout verification), and **M12** (responsive browser QA). See [`docs/release_readiness.md`](docs/release_readiness.md) for the demo storyboard, voiceover script, and submission checklist. Reserved blind page evaluation (`scan_04.png`) has **not** been executed.
 
 ## Architecture Overview
 
@@ -75,7 +75,7 @@ Verified against live Indus API calls (cumulative M0–M9.6 estimated spend: **�
 - **16 original dev probes (`R4`)**: `16/16 complete`, `0 unresolved`, `0 script leakage` (₹0.130448).
 - **Local SQLite lexical coverage** *(private `Harf_Reference` measured locally in aggregate only — zero verses exposed)*: token coverage **`33.85%` (M4) → `71.52%` (M5) → `78.22%` (M6)** (`758/969`); unique **`10.88%` → `55.86%` → `62.34%`** (`298/478`); plus `39` lemma-backed morphology-reachable tokens (`82.25%` combined reach).
 
-## Known Limitations
+- **Known release note**: Local `local_cache/lexicon.sqlite3` (`13,824` rows) stays intact for rollback; the M9.6.2 replacement DB (`local_cache/lexicon_m9_6_2.sqlite3`, `13,871` rows, `67` quarantined `Tier C`, `0` legacy cache rows) can be activated reversibly via `LEXICON_DB_PATH=local_cache/lexicon_m9_6_2.sqlite3` in local `.env`.
 
 ### M9.6 Human-Reviewed Development Results *(Development Data — NOT Held-Out)*
 

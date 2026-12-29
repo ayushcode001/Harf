@@ -186,8 +186,8 @@ body {
   border: 0;
   background: transparent;
   font: inherit;
-  line-height: 1.25;
-  padding: 0 2px;
+  line-height: 1.2;
+  padding: 0 1px;
   border-radius: 2px;
   cursor: help;
   touch-action: manipulation;
@@ -205,7 +205,7 @@ body {
   color: var(--harf-compound);
   background: var(--harf-compound-soft);
   box-shadow: inset 0 -1.5px 0 var(--harf-compound);
-  padding-inline: 3px;
+  padding-inline: 1.5px;
 }
 
 .harf-conn-atf {
@@ -217,15 +217,22 @@ body {
 .harf-tok-uncertain {
   appearance: none;
   border: 0;
-  background: var(--harf-warn-soft);
+  background: transparent;
   color: inherit;
   font: inherit;
-  padding: 0 2px;
+  padding: 0;
   border-radius: 2px;
-  text-decoration: underline wavy var(--harf-warn);
+  text-decoration: underline dotted var(--harf-warn);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   cursor: help;
   touch-action: manipulation;
+  transition: background-color 140ms ease;
+}
+
+.harf-tok-uncertain:hover,
+.harf-tok-uncertain:focus-visible {
+  background: var(--harf-warn-soft);
 }
 
 .harf-interactive:focus-visible {
