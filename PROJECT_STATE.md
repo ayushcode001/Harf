@@ -2,9 +2,18 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: Model-First Live Comparison Complete (`A3` decisively beat `A0` & `A5`; **`A0` still frozen in production**)
+- **Current milestone**: M10 — Model-First `A3` Production Integration & Low-Latency Reading Experience (**complete offline; `₹0.00` spend; `legacy_hybrid` kept as committed default rollback**)
 - **Last updated**: 2026-12-29 (IST)
-- **Exact resume point**: Owner decision to wire `A3` + deterministic validators behind opt-in flag (and verify on `dev_sher.json` + one live check) or ship frozen `A0` for demo/submission
+- **Exact resume point**: Flip `HYBRID_STRATEGY=model_first_a3` in local `.env` (restart `uvicorn`) for live `B5` check/demo recording (`~₹0.35–₹0.60`), or submit immediately with instant rollback preserved
+
+## Completed (M10 — `A3` Production Integration, Cache & Progressive SSE, `₹0.00` spend)
+- **Honest `A3` gap audit** (`docs/m10_a3_production_report.md`): `1` synthetic ref typo (`जब़ीं`→`जबीं`), `2` minor Roman diacritic omissions (`ṭhanḍī`, `rang`), `1` vowel-length note (`vāda` vs `va.da`), `3` editorial/classical variants (`sub.h`, `saf.ha`, `mutma.in`/`ga.e`/`ā.eñge`/`वो`). Zero omissions/insertions/grammar errors.
+- **Backend**:
+  - `backend/app/engine/a3_cache.py`: thread-safe LRU+TTL+singleflight cache keyed on full SHA-256 context + line boundaries + model + prompt + convention + params + pipeline version (never caches partial/malformed/error; `bypass_cache=True` zero reads/writes).
+  - `backend/app/engine/a3_production.py`: preserved `A3` baseline prompt (`B0`) + refined `A3_PROD_SYSTEM_PROMPT_V2`, monotonic stage timings, batch strategies `B0`–`B5` (default `B5`, `batch_shers=2`, `semaphore=2`, non-blocking `asyncio.to_thread`), strict deterministic validation (zero naive word-count equality), selective single-attempt repair, truthful `annotations_available=False`, and in-order progressive `iter_a3_stream_events`.
+  - Wired `hybrid_strategy` (`legacy_hybrid` | `model_first_a3`) across `config.py`, `schemas/common.py`, `api/health.py`, `api/transliterate.py` (+ singleton `SarvamClient` HTTP reuse + `POST /api/transliterate/stream`), and `api/page.py` (shared Text/Page parity!).
+- **Frontend**: native `fetch` SSE reader (`services/api.ts`), cancellation & stale-request guard (`useTransliteration.ts`), truthful progress & progressive sher preview (`LoadingState.tsx`), honest `"line-level contextual reading"` footer (`ReadingView.tsx`).
+- **Verification**: offline `pytest` **`235 passed, 1 deselected`** (incl. 7 new tests in `test_m10_a3_production.py`: 1/2/5/10/mixed shers, `<100ms` warm cache, singleflight coalescing, out-of-order `B5` ordering + SSE, partial 429 preservation, selective malformed repair, OCR segmentation validation, Text/Page parity, rollback/offline intact). Simulated `B5` beat `B0`–`B4` on combined total + `ttfb_sher` latency (`<0.5ms` validation/render overhead).
 
 ## Completed (Model-First Live Decisive Run — `₹1.442017` ex-GST, zero private data)
 - `deepseekv4.1-flash-1017` over 14 public-safe synthetic cases (`docs/model_first_live_results.md`):
