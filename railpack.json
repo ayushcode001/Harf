@@ -1,0 +1,13 @@
+{
+  "provider": "python",
+  "packages": {"node": "22"},
+  "steps": {
+    "build": {
+      "commands": ["...", "npm --prefix frontend ci --include=dev && npm --prefix frontend run build && rm -rf frontend/node_modules"]
+    }
+  },
+  "deploy": {
+    "aptPackages": ["tesseract-ocr", "tesseract-ocr-urd"],
+    "startCommand": "python server.py"
+  }
+}

@@ -11,6 +11,7 @@ import type { TransliterateMode } from '@/types/api'
 
 export function App() {
   const [workspace, setWorkspace] = useState<'text' | 'page'>('text')
+  const [pastedPage, setPastedPage] = useState<File | null>(null)
   const [inputText, setInputText] = useState('')
   const [mode, setMode] = useState<TransliterateMode>('offline')
   const [modeTouched, setModeTouched] = useState(false)
@@ -66,9 +67,11 @@ export function App() {
     clearResult()
   }, [clearResult])
 
+  const landing = workspace === 'text' && !result
+
   return (
     <div
-      className={`mx-auto min-h-screen w-full px-4 pt-6 pb-16 sm:px-6 sm:pt-8 ${
+      className={`${landing ? 'folio' : ''} mx-auto min-h-screen w-full px-4 pt-6 pb-16 sm:px-6 sm:pt-8 ${
         workspace === 'page' ? 'max-w-[1080px]' : 'max-w-[780px]'
       }`}
     >
@@ -79,14 +82,17 @@ export function App() {
       <AppHeader
         resolvedTheme={resolvedTheme}
         workspace={workspace}
-        onWorkspaceChange={setWorkspace}
+        onWorkspaceChange={(next) => {
+          setPastedPage(null)
+          setWorkspace(next)
+        }}
         onToggleTheme={toggleTheme}
         onResetHome={workspace === 'text' && result ? handleEditInput : undefined}
       />
 
       <main id="harf-main">
         {workspace === 'page' ? (
-          <PageWorkspace health={health} />
+          <PageWorkspace health={health} initialFile={pastedPage} />
         ) : !result ? (
           <>
             <UrduInput
@@ -102,7 +108,10 @@ export function App() {
                 setInputText('')
                 clearResult()
               }}
-              onSwitchToPage={() => setWorkspace('page')}
+              onSwitchToPage={(file) => {
+                setPastedPage(file ?? null)
+                setWorkspace('page')
+              }}
             />
 
             {loading ? (

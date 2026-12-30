@@ -404,3 +404,39 @@ describe('Harf M7 Reading Interface', () => {
     expect(document.body.innerHTML).not.toContain('deepseek')
   })
 })
+
+describe('Folio input', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('previews a screenshot in Page without submitting or losing the text draft', async () => {
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL() { return 'blob:preview' }
+      static revokeObjectURL() {}
+    })
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(HEALTH_OFFLINE)),
+    )
+    render(<App />)
+    const box = screen.getByRole('textbox')
+    fireEvent.change(box, { target: { value: 'اردو' } })
+    expect(fireEvent.paste(box, { clipboardData: { files: [] } })).toBe(true)
+    const file = new File(['test'], 'shot.png', { type: 'image/png' })
+    fireEvent.paste(box, { clipboardData: { files: [file] } })
+    await screen.findByAltText('Preview of shot.png')
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }))
+    expect(screen.getByRole('textbox')).toHaveValue('اردو')
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps unsupported pasted images out of the OCR flow', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify(HEALTH_OFFLINE)))
+    render(<App />)
+    const file = new File(['test'], 'shot.gif', { type: 'image/gif' })
+    fireEvent.paste(screen.getByRole('textbox'), { clipboardData: { files: [file] } })
+    await screen.findByText(/Unsupported file type/)
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+  })
+})

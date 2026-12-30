@@ -269,3 +269,60 @@ body {
     transition: none;
   }
 }
+
+/* Album leaf on the entry screen only. */
+@font-face { font-family: HarfTitle; src:url('/folio/harf.ttf'); font-display:swap }
+@font-face { font-family: HarfUrdu; src:url('/folio/gulzar.ttf'); font-display:swap }
+@font-face { font-family: HarfSher; src:url('/folio/tiro.ttf'); font-display:swap }
+body:has(.folio) {
+  --folio-gold:#b18b50;
+  background:var(--harf-bg);
+}
+:root:has(meta[content="light"]) body:has(.folio) {
+  --harf-bg:#fcf7eb;
+  --harf-ink:#322420;
+  --harf-accent:#732a3c;
+}
+.folio {position:relative; padding-top:24px; padding-bottom:40px}
+.folio header {display:flex; flex-direction:column; border:none; gap:12px; padding:0}
+.folio h1 {align-items:center; gap:0}
+.folio h1 span:first-child {font:clamp(46px,6vw,64px)/1.35 HarfTitle,serif}
+.folio h1 span[lang] {font:clamp(38px,5vw,52px)/1 HarfUrdu,serif;display:flex;align-items:center}
+.folio h1 span:first-child::after {
+  content:'';display:inline-block;height:.57em;width:1px;background:var(--folio-gold);margin:0 .33em;
+}
+.folio header > div:last-child > span {display:none}
+.folio header > div:last-child > button {position:absolute;right:20px;top:28px}
+.folio-verse {text-align:center;font:clamp(21px,4vw,33px)/1.55 HarfSher,serif}
+.folio-verse div {font:16px/2 serif;color:var(--folio-gold)}
+.folio-verse div::before,.folio-verse div::after {
+  content:'';display:inline-block;background:currentColor;width:54px;height:1px;vertical-align:middle;margin:0 10px;
+}
+.folio nav button {min-width:78px;min-height:34px;font-size:.9rem}
+.folio-editor {border:1px solid var(--harf-rule);border-radius:5px;background:var(--harf-surface-elevated);padding:6px 12px}
+.folio-editor textarea {display:block;font-family:var(--harf-font-urdu),HarfUrdu,serif}
+.folio-editor:focus-within {border-color:var(--harf-accent)}
+.folio-hint,.folio p[id] {text-align:center;color:var(--harf-ink-secondary);font: .85rem/1.6 var(--harf-font-ui);margin:16px auto 0}
+.folio p[id] {border:0;background:none;padding:0;margin-top:6px;max-width:580px}
+.folio main button {min-height:36px}
+@media (min-width:1024px) {
+  .folio::before,.folio::after {
+    content:'';position:absolute;top:clamp(36px,10vh,112px);width:min(15vw, (100vw - 820px)/2);
+    aspect-ratio:1/3;background:center/contain no-repeat;pointer-events:none;
+  }
+  .folio::before {right:100%;background-image:url('/folio/tulip.png')}
+  .folio::after {left:100%;background-image:url('/folio/bulbul.png')}
+}
+@media (max-width:640px) {
+  .folio-actions {justify-content:center}
+  .folio-actions > div {justify-content:center}
+  .folio-editor textarea {min-height:130px;line-height:2.1}
+  .folio header > div:last-child > button {right:12px}
+}
+@media (prefers-color-scheme: light) {
+  :root:has(meta[content="light dark"]) body:has(.folio) {
+    --harf-bg:#fcf7eb;
+    --harf-ink:#322420;
+    --harf-accent:#732a3c;
+  }
+}

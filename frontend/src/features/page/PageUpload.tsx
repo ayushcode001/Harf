@@ -1,3 +1,4 @@
+import { imageError, useImagePaste } from './useImagePaste'
 import { FileImage, ShieldAlert, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { HealthResponse, OcrProvider, PreprocessingVariant } from '@/types/api'
@@ -14,8 +15,6 @@ interface PageUploadProps {
   onPreprocessingChange: (variant: PreprocessingVariant) => void
   onExtract: () => void
 }
-
-const ACCEPTED_TYPES = ['image/png', 'image/jpeg']
 
 const PREPROCESSING_OPTIONS: Array<{ value: PreprocessingVariant; label: string }> = [
   { value: 'P0', label: 'P0 — Original image' },
@@ -52,17 +51,15 @@ export function PageUpload({
       onFileSelect(null)
       return
     }
-    if (!ACCEPTED_TYPES.includes(candidate.type)) {
-      setValidationError('Unsupported file type. Please choose a PNG or JPEG scan of a single poetry page.')
-      return
-    }
-    if (candidate.size > maxBytes) {
-      const mb = (maxBytes / (1024 * 1024)).toFixed(0)
-      setValidationError(`Image exceeds the ${mb} MB upload limit.`)
+    const message = imageError(candidate, maxBytes)
+    if (message) {
+      setValidationError(message)
       return
     }
     onFileSelect(candidate)
   }
+
+  useImagePaste(!loading, handleCandidate)
 
   return (
     <section aria-labelledby="harf-page-upload-title" className="pt-8">
@@ -108,7 +105,7 @@ export function PageUpload({
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <FileImage className="h-7 w-7 text-[var(--harf-ink-secondary)]" aria-hidden="true" />
             <p className="mt-3 text-[0.9375rem] text-[var(--harf-ink)]">
-              Drop a PNG or JPEG poetry page here
+              Drop a PNG or JPEG poetry page here or paste a screenshot (Ctrl / ⌘ + V)
             </p>
             <p className="mt-1 text-[0.8125rem] text-[var(--harf-ink-secondary)]">
               Max {(maxBytes / (1024 * 1024)).toFixed(0)} MB · Single page only · Nothing is uploaded until you click Extract Urdu

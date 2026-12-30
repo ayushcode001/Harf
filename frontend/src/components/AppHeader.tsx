@@ -62,6 +62,12 @@ export function AppHeader({
         )}
       </div>
 
+      {workspace === 'text' && !onResetHome && (
+        <div className="folio-verse" translate="no">
+          <p lang="hi">ये तवह्हुम का कारख़ाना है<br />याँ वही है जो ऐतबार किया</p>
+          <div aria-hidden="true">✦</div>
+        </div>
+      )}
       <div className="flex items-center gap-3 shrink-0">
         {onWorkspaceChange ? (
           <nav aria-label="Workspace mode" className="inline-flex rounded border border-[var(--harf-rule)] p-0.5">

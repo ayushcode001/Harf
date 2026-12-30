@@ -14,11 +14,12 @@ import type {
 } from '@/types/api'
 
 interface PageWorkspaceProps {
+  initialFile?: File | null
   health: HealthResponse | null
 }
 
-export function PageWorkspace({ health }: PageWorkspaceProps) {
-  const [file, setFile] = useState<File | null>(null)
+export function PageWorkspace({ health, initialFile = null }: PageWorkspaceProps) {
+  const [file, setFile] = useState<File | null>(initialFile)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [provider, setProvider] = useState<OcrProvider>('tesseract_local')
   const [providerTouched, setProviderTouched] = useState(false)

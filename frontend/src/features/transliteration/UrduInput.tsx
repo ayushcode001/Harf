@@ -1,4 +1,5 @@
-import { useCallback, useId, useState, type KeyboardEvent } from 'react'
+import { imageError, useImagePaste } from '@/features/page/useImagePaste'
+import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { HealthResponse, TransliterateMode } from '@/types/api'
 
 /** Permission-cleared development fixture Urdu input only (no hardcoded outputs). */
@@ -15,7 +16,7 @@ interface UrduInputProps {
   onModeChange: (next: TransliterateMode) => void
   onSubmit: (textOverride?: string, modeOverride?: TransliterateMode) => void
   onClear: () => void
-  onSwitchToPage?: () => void
+  onSwitchToPage?: (file?: File) => void
 }
 
 export function UrduInput({
@@ -44,23 +45,15 @@ export function UrduInput({
   const overChars = charCount > maxChars
   const overLines = lineCount > maxLines
 
-  const handlePaste = useCallback(async () => {
-    setPasteError(null)
-    try {
-      if (!navigator.clipboard?.readText) {
-        throw new Error('Clipboard read unavailable')
-      }
-      const clip = await navigator.clipboard.readText()
-      if (clip) {
-        onChange(clip)
-        setValidationMsg(null)
-      }
-    } catch {
-      setPasteError('Clipboard access blocked. Use Ctrl+V inside the text box.')
-    }
-  }, [onChange])
+  const editor = useRef<HTMLTextAreaElement>(null)
+  useImagePaste(!loading && Boolean(onSwitchToPage), (file) => {
+    const message = imageError(file, health?.ocr_max_file_bytes ?? 10485760)
+    setPasteError(message)
+    if (!message) onSwitchToPage?.(file)
+  })
 
   const handleSubmit = useCallback(() => {
+    if (loading) return
     if (!value.trim()) {
       setValidationMsg('Enter Urdu poetry or select “Try an example” first.')
       return
@@ -75,11 +68,11 @@ export function UrduInput({
     }
     setValidationMsg(null)
     onSubmit()
-  }, [value, overChars, overLines, maxChars, maxLines, onSubmit])
+  }, [loading, value, overChars, overLines, maxChars, maxLines, onSubmit])
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTextAreaElement>) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if (!e.nativeEvent.isComposing && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault()
         handleSubmit()
       }
@@ -88,11 +81,7 @@ export function UrduInput({
   )
 
   return (
-    <section aria-labelledby={`${textareaId}-heading`} className="mt-7 sm:mt-9">
-      <p className="m-0 mb-5 font-roman text-[1.32rem] sm:text-[1.45rem] leading-[1.35] text-[var(--harf-ink)]">
-        Read Urdu poetry in the script you know.
-      </p>
-
+    <section aria-labelledby={`${textareaId}-heading`} className="mt-5">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <label
           id={`${textareaId}-heading`}
@@ -110,8 +99,9 @@ export function UrduInput({
         </span>
       </div>
 
-      <div className="border-t border-b border-[var(--harf-rule)] focus-within:border-t-[var(--harf-accent)] py-3">
+      <div className="folio-editor border-t border-b border-[var(--harf-rule)] focus-within:border-t-[var(--harf-accent)] py-3">
         <textarea
+          ref={editor}
           id={textareaId}
           name="urdu_poetry"
           dir="rtl"
@@ -121,12 +111,13 @@ export function UrduInput({
           aria-describedby={helperId}
           value={value}
           onChange={(e) => {
+            setPasteError(null)
             onChange(e.target.value)
             if (validationMsg) setValidationMsg(null)
           }}
           onKeyDown={handleKeyDown}
-          placeholder="یہاں اردو شعر یا غزل درج کریں…"
-          rows={4}
+          placeholder="یہاں اردو لکھیے…"
+          rows={3}
           className="harf-interactive w-full min-h-[168px] resize-y border-0 bg-transparent px-1.5 py-2 font-nastaliq text-[1.6rem] sm:text-[1.72rem] leading-[2.45] text-right text-[var(--harf-ink)] placeholder:text-[var(--harf-ink-placeholder)]"
         />
       </div>
@@ -142,18 +133,12 @@ export function UrduInput({
         </p>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="folio-actions mt-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="button"
-            onClick={() => void handlePaste()}
-            className="harf-btn harf-interactive border-0 border-b border-transparent bg-transparent px-0.5 py-1 text-[0.85rem] text-[var(--harf-ink-secondary)] hover:border-[var(--harf-rule)] hover:text-[var(--harf-ink)] cursor-pointer"
-          >
-            Paste
-          </button>
-          <button
-            type="button"
             onClick={() => {
+              editor.current?.focus()
               onClear()
               setValidationMsg(null)
               setPasteError(null)
@@ -176,7 +161,7 @@ export function UrduInput({
           {onSwitchToPage ? (
             <button
               type="button"
-              onClick={onSwitchToPage}
+              onClick={() => onSwitchToPage()}
               className="harf-btn harf-interactive border-0 border-b border-transparent bg-transparent px-0.5 py-1 text-[0.85rem] text-[var(--harf-ink-secondary)] hover:border-[var(--harf-rule)] hover:text-[var(--harf-ink)] cursor-pointer"
             >
               Upload a page
@@ -235,6 +220,7 @@ export function UrduInput({
         </div>
       </div>
 
+      <p className="folio-hint">Paste text or a screenshot with Ctrl / ⌘ + V</p>
       <p
         id={helperId}
         className="mt-7 border-l-2 border-[var(--harf-accent)] bg-[var(--harf-surface)] px-4 py-3.5 font-roman text-[1.06rem] leading-[1.6] text-[var(--harf-ink-secondary)]"
