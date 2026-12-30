@@ -2,9 +2,15 @@
 
 *Compact session recovery tracker. Update at the end of every milestone.*
 
-- **Current milestone**: M10 — Model-First `A3` Production Integration & Low-Latency Reading Experience (**complete offline; `₹0.00` spend; `legacy_hybrid` kept as committed default rollback**)
+## Demo packaging · 2026-12-30
+
+The Folio interface, image paste support and README screenshots accompany the M10 engine. The single-service wrapper serves `frontend/dist` and defaults to A3 with paid features disabled. The existing Railway demo uses a prebuilt snapshot. Verify the new Railpack source build and review service variables before changing the live deployment. See [deployment notes](README.md#deployment).
+
+## M10 engine checkpoint
+
+- **Milestone**: M10 — Model-First `A3` Production Integration & Low-Latency Reading Experience (**complete offline; `₹0.00` spend; `legacy_hybrid` kept as committed default rollback**)
 - **Last updated**: 2026-12-29 (IST)
-- **Exact resume point**: Flip `HYBRID_STRATEGY=model_first_a3` in local `.env` (restart `uvicorn`) for live `B5` check/demo recording (`~₹0.35–₹0.60`), or submit immediately with instant rollback preserved
+- **Options recorded at M10**: Flip `HYBRID_STRATEGY=model_first_a3` in local `.env` (restart `uvicorn`) for live `B5` check/demo recording (`~₹0.35–₹0.60`), or submit immediately with instant rollback preserved
 
 ## Completed (M10 — `A3` Production Integration, Cache & Progressive SSE, `₹0.00` spend)
 - **Honest `A3` gap audit** (`docs/m10_a3_production_report.md`): `1` synthetic ref typo (`जब़ीं`→`जबीं`), `2` minor Roman diacritic omissions (`ṭhanḍī`, `rang`), `1` vowel-length note (`vāda` vs `va.da`), `3` editorial/classical variants (`sub.h`, `saf.ha`, `mutma.in`/`ga.e`/`ā.eñge`/`वो`). Zero omissions/insertions/grammar errors.
